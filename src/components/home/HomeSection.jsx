@@ -1,11 +1,20 @@
-// The heading and spacing every home section shares.
-export default function HomeSection({ id, title, note, className = "", children }) {
+import SplitWords from "./SplitWords";
+
+// The heading and spacing every home section shares. `form` is the shape the 3D scene takes while the
+// section is on screen.
+export default function HomeSection({ id, title, note, form = "core", className = "", children }) {
   return (
-    <section className={`folio-section ${className}`} id={id} aria-labelledby={`${id}-title`}>
+    <section
+      className={`folio-section ${className}`}
+      id={id}
+      aria-labelledby={`${id}-title`}
+      data-three3d-surface="projects"
+      data-three3d-form={form}
+    >
       <div className="container">
-        <header className="folio-heading folio-reveal">
-          <h2 id={`${id}-title`}>{title}</h2>
-          {note && <p>{note}</p>}
+        <header className="folio-heading">
+          <h2 id={`${id}-title`}><SplitWords text={title} /></h2>
+          {note && <p className="folio-fade">{note}</p>}
         </header>
         {children}
       </div>

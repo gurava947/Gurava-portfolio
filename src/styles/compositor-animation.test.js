@@ -21,6 +21,7 @@ const COMPOSITED_PROPERTIES = new Set([
 // main-thread animation, so it has to be justified here; a stale entry fails too, which keeps this
 // list honest as animations get converted.
 const PAINT_ONLY_KEYFRAMES = {
+  "src/styles/experience.css#exp-gradient-text": "Colour moving through one word of the hero title. A clipped text background cannot be moved with a transform.",
   "src/styles/bootstrap-shim.css#progress-bar-stripes": "Stripe texture inside a fixed-height progress bar; a few elements, not a full-viewport layer.",
   "src/styles/bootstrap-shim.css#placeholder-wave": "Mask slide on a skeleton line; small and only present while content loads.",
   "src/styles/card-effects.css#fx-halo-pulse": "Border and shadow colour on one hovered card.",

@@ -11,6 +11,13 @@ export const PORTFOLIO = {
     role: "MERN Stack Developer Intern at NxtWave",
     name: ["Guravaiah", "Kukka"],
     statement: "I build web apps end to end, from the React screen to the database behind it.",
+    // The line that types itself. Each phrase describes a project further down the page.
+    typedLabel: "Recently built:",
+    typed: [
+      "a chat room with live calls",
+      "certificates you can check by QR code",
+      "a Python editor that runs in the browser",
+    ],
     primaryAction: "See my projects",
     resumeAction: "Resume",
   },
@@ -71,11 +78,18 @@ export const PORTFOLIO = {
 
   projectsTitle: "Projects",
   projectsNote: "The source for each one is on GitHub.",
+  projectHowAction: "How it works",
+  projectHowTitle: "How {title} works",
   projects: [
     {
       title: "InChat",
       summary: "A real-time chat room for two people, with messages, voice notes, file sharing and calls.",
-      flow: ["React client", "Nginx", "Express and Socket.IO", "Redis"],
+      flow: [
+        { name: "React client", note: "Messages, voice notes, files and calls for two people." },
+        { name: "Nginx", note: "Stands in front of the containers and passes requests on." },
+        { name: "Express and Socket.IO", note: "Checks every read, write and join against the room's members." },
+        { name: "Redis", note: "Keeps several servers in step on who is in the room." },
+      ],
       points: [
         "A pairing code admits the second person, and the server enforces the two-person limit.",
         "Several servers share room state through Redis.",
@@ -89,7 +103,12 @@ export const PORTFOLIO = {
       title: "Certificate Management System",
       status: "Prototype, uses sample data",
       summary: "An editor for creating certificates, publishing them and checking them with a QR code.",
-      flow: ["React editor", "Supabase Auth", "Edge Function", "PostgreSQL"],
+      flow: [
+        { name: "React editor", note: "Create a certificate and publish it." },
+        { name: "Supabase Auth", note: "Signs the editor in." },
+        { name: "Edge Function", note: "Signs the record on the server, so the key never reaches the browser." },
+        { name: "PostgreSQL", note: "Stores it behind Row Level Security and logs each publish and revoke." },
+      ],
       points: [
         "Anyone can scan the QR code to look up a published certificate.",
         "Records are signed on the server, so the signing key never reaches the browser.",
@@ -102,7 +121,12 @@ export const PORTFOLIO = {
     {
       title: "Coding Playground",
       summary: "Write, run and test Python 3.10 and JavaScript in the browser, with nothing to install.",
-      flow: ["Code editor", "Pyodide or JS sandbox", "Test cases", "Submission history"],
+      flow: [
+        { name: "Code editor", note: "Write Python 3.10 or JavaScript. It saves as you go." },
+        { name: "Pyodide or JS sandbox", note: "Python runs through WebAssembly. JavaScript runs in an isolated frame." },
+        { name: "Test cases", note: "Your own cases check the output." },
+        { name: "Submission history", note: "The last 50 submissions can be restored." },
+      ],
       points: [
         "Python runs through WebAssembly. JavaScript runs in an isolated frame.",
         "Code and test cases save automatically.",
@@ -116,7 +140,12 @@ export const PORTFOLIO = {
       title: "Practice.folio",
       status: "This website",
       summary: "The site you are on, with a searchable library of my practice builds that run in the page.",
-      flow: ["Project sources", "Catalogue build", "Static data", "React app"],
+      flow: [
+        { name: "Project sources", note: "My practice builds, each in its own folder." },
+        { name: "Catalogue build", note: "Turns them into short summaries and full records." },
+        { name: "Static data", note: "The list loads only the summaries." },
+        { name: "React app", note: "Loads the full record when a project opens, and runs it in the page." },
+      ],
       points: [
         "Only short summaries load for the list. Full details load when a project opens.",
         "Speed limits and a security audit run on every pull request.",
@@ -138,6 +167,7 @@ export const PORTFOLIO = {
 
   skillsTitle: "Skills",
   skillsNote: "Grouped by where they sit in an app, with the projects that use them.",
+  skillsGlobeHint: "Drag the globe, or tap a skill to find its group.",
   skillEvidence: {
     Frontend: ["InChat", "Coding Playground", "Practice.folio"],
     Backend: ["InChat", "Coding Playground"],

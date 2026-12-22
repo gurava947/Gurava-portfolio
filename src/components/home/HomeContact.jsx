@@ -1,27 +1,47 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { showToast } from "../../utils/toast";
 import ExternalLink from "./ExternalLink";
 import HomeSection from "./HomeSection";
+import MessageAnimation from "./MessageAnimation";
+
+const DONE_MS = 2200;
 
 export default function HomeContact({ copy, email, links }) {
-  const [message, setMessage] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return undefined;
+    const timer = window.setTimeout(() => setCopied(false), DONE_MS);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(email);
-      setMessage(copy.copied);
+      setCopied(true);
+      showToast(copy.copied);
     } catch {
-      setMessage(copy.copyFailed);
+      showToast(copy.copyFailed);
     }
   };
+
   return (
-    <HomeSection id="contact" title={copy.title} className="folio-contact">
-      <div className="folio-glass folio-contact-card folio-reveal">
-        <p>{copy.text}</p>
-        {email && <a className="folio-contact-email" href={`mailto:${email}`}>{email}</a>}
-        <div className="folio-actions">
-          {email && <button type="button" className="folio-button" onClick={copyEmail}>{copy.copyAction}</button>}
-          {links.map((link) => <ExternalLink key={link.label} href={link.href}>{link.label}</ExternalLink>)}
+    <HomeSection id="contact" title={copy.title} form="orbit" className="folio-contact">
+      <div className="folio-glass folio-contact-card folio-zoom">
+        <div>
+          <p>{copy.text}</p>
+          {email && <a className="folio-contact-email" href={`mailto:${email}`}>{email}</a>}
+          <div className="folio-actions">
+            {email && (
+              <button type="button" className={`folio-button folio-copy${copied ? " is-done" : ""}`} onClick={copyEmail}>
+                {copy.copyAction}
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.6L19 7.6" pathLength="1" /></svg>
+              </button>
+            )}
+            {links.map((link) => <ExternalLink key={link.label} href={link.href}>{link.label}</ExternalLink>)}
+          </div>
         </div>
-        <p className="folio-contact-message" role="status">{message}</p>
+        <MessageAnimation />
       </div>
     </HomeSection>
   );

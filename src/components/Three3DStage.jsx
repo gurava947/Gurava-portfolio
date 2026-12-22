@@ -1,3 +1,4 @@
+import "../styles/three-3d-stage.css";
 import { useEffect, useRef, useState } from "react";
 import { isThree3dActive, normalizeThree3d } from "../config/three3d";
 
@@ -7,6 +8,23 @@ import { isThree3dActive, normalizeThree3d } from "../config/three3d";
    it, which is what makes the modulation settle instead of flicker while scrolling. */
 const SURFACE_ROOT_MARGIN = "-45% 0px -45% 0px";
 const SURFACE_RESCAN_MS = 400;
+
+/* The first sign that somebody is using the page. The site-level stage waits for one, so the engine's
+   150KB never competes with the first paint. */
+const FIRST_USE_EVENTS = ["pointermove", "pointerdown", "touchstart", "wheel", "scroll", "keydown"];
+
+function useFirstUse(waiting) {
+  const [used, setUsed] = useState(!waiting);
+  useEffect(() => {
+    if (used) return undefined;
+    // Data saver on, or a device with very little memory: the page is complete without the stage.
+    if (navigator.connection?.saveData || navigator.deviceMemory < 2) return undefined;
+    const start = () => setUsed(true);
+    FIRST_USE_EVENTS.forEach((name) => window.addEventListener(name, start, { passive: true, once: true }));
+    return () => FIRST_USE_EVENTS.forEach((name) => window.removeEventListener(name, start));
+  }, [used]);
+  return used;
+}
 
 /* The React host for the 3D stage.
 
@@ -23,6 +41,8 @@ export default function Three3DStage({
   className = "",
   observeSurfaces = false,
   surface = null,
+  waitForUse = false,
+  form = "auto",
 }) {
   const canvasRef = useRef(null);
   const stageRef = useRef(null);
@@ -31,9 +51,10 @@ export default function Three3DStage({
      observation and the stats poll — can wait for it instead of racing the dynamic import. */
   const [readyAt, setReadyAt] = useState(0);
   const normalized = normalizeThree3d(settings);
-  const active = normalized.style !== "off";
+  const used = useFirstUse(waitForUse);
+  const active = normalized.style !== "off" && used;
   const latest = useRef(null);
-  latest.current = { settings: normalized, projects, palette, reducedMotion, onStats };
+  latest.current = { settings: normalized, projects, palette, reducedMotion, onStats, form };
 
   /* The engine compares its own settings, so it is driven by the values rather than by prop
      identity: the App passes a freshly built palette object on every render, and reacting to that
@@ -59,6 +80,7 @@ export default function Three3DStage({
           palette: latest.current.palette,
           settings: latest.current.settings,
           reducedMotion: latest.current.reducedMotion,
+          ...(latest.current.form === "auto" ? {} : { form: latest.current.form }),
         });
         if (!stage) {
           setUnsupported(true);
@@ -105,16 +127,27 @@ export default function Three3DStage({
     if (typeof IntersectionObserver === "undefined") return undefined;
     let observer = null;
     let timer = 0;
+    const inView = new Set();
 
     const apply = (entries) => {
       let chosen = null;
       let deepest = 0;
       entries.forEach((entry) => {
+        if (entry.isIntersecting) inView.add(entry.target);
+        else inView.delete(entry.target);
+      });
+      entries.forEach((entry) => {
         if (!entry.isIntersecting || entry.intersectionRatio < deepest) return;
         deepest = entry.intersectionRatio;
-        chosen = entry.target.dataset.three3dSurface;
+        chosen = entry.target;
       });
-      if (chosen) stageRef.current?.setSurface(chosen);
+      // Scrolling back up reports only the section that left. The one still there takes over.
+      if (!chosen) chosen = [...inView].filter((node) => node.isConnected).at(-1);
+      if (!chosen) return;
+      const surfaceId = chosen.dataset.three3dSurface;
+      const chosenForm = latest.current.form === "auto" ? chosen.dataset.three3dForm : latest.current.form;
+      stageRef.current?.setSurface(surfaceId);
+      if (chosenForm) stageRef.current?.setForm?.(chosenForm, surfaceId === "hero" ? "hero" : "page");
     };
 
     const attach = () => {
@@ -122,6 +155,7 @@ export default function Three3DStage({
       const nodes = Array.from(document.querySelectorAll("[data-three3d-surface]"));
       if (!nodes.length) return;
       observer?.disconnect();
+      inView.clear();
       observer = new IntersectionObserver(apply, { rootMargin: SURFACE_ROOT_MARGIN, threshold: [0, 0.5, 1] });
       nodes.forEach((node) => observer.observe(node));
     };
@@ -142,7 +176,7 @@ export default function Three3DStage({
       mutations?.disconnect();
       observer?.disconnect();
     };
-  }, [active, unsupported, observeSurfaces, readyAt]);
+  }, [active, unsupported, observeSurfaces, readyAt, form]);
 
   /* A stage that is not watching the page still has to be told which surface it is modelling — the
      studio preview asks for the landing profile, so the presence dials show the visitor what they are

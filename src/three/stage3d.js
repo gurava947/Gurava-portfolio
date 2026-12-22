@@ -24,6 +24,7 @@ import {
   resolveInstanceCount,
   resolvePixelRatio,
 } from "../config/three3d";
+import { buildSculpture } from "./sculpture";
 
 const FRAME_DELTA_CAP = 1 / 20;
 const POINTER_LERP = 8;
@@ -296,7 +297,7 @@ function shelfAtlas(projects, ramp, mode) {
   return { texture, columns, rows, cells };
 }
 
-export function createThree3DStage({ canvas, projects = [], palette = {}, settings, reducedMotion = false } = {}) {
+export function createThree3DStage({ canvas, projects = [], palette = {}, settings, reducedMotion = false, form = "core", place = "page" } = {}) {
   if (!canvas || !isThree3DSupported()) return null;
 
   let current = normalizeThree3d(settings);
@@ -309,6 +310,9 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
   let visible = true;
   let onScreen = true;
   let pixelRatio = 1;
+  let currentForm = form;
+  let currentPlace = place;
+  let scroll = window.scrollY || 0;
 
   /* Two multipliers that compose at draw time: the surface the reader is looking at, and whatever
      the frame-rate governor will currently allow. Keeping them separate means a visitor who asked
@@ -479,6 +483,38 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
       return;
     }
 
+    if (style.kind === "sculpture") {
+      const sculpture = buildSculpture({
+        instances: resolveInstanceCount(current),
+        ramp,
+        additive,
+        form: currentForm,
+        place: currentPlace,
+      });
+      const update = sculpture.update;
+      camera.position.set(0, 0, 15);
+      build = {
+        ...sculpture,
+        mesh: sculpture.mesh,
+        update: (t) => update(t, {
+          aspect: camera.aspect,
+          pixelRatio,
+          size: current.size,
+          spread: spread * modulation.depth,
+          pointer,
+          pointerOn: current.pointer && pointer.active && !motionOff,
+          scroll: motionOff ? 0 : scroll,
+          still: motionOff,
+        }),
+      };
+      scene.add(root);
+      root.add(sculpture.root);
+      build.root = root;
+      applyModulation();
+      build.update(elapsed);
+      return;
+    }
+
     const count = resolveInstanceCount(current);
     const data = {
       ...seedData(count),
@@ -634,6 +670,14 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
     }
   };
 
+  const setForm = (nextForm, nextPlace = "page") => {
+    currentForm = nextForm;
+    currentPlace = nextPlace;
+    if (!build?.setForm) return;
+    build.setForm(nextForm, nextPlace, motionOff || !frame);
+    if (!frame) render();
+  };
+
   const easeModulation = (ease) => {
     let changed = false;
     ["density", "depth"].forEach((key) => {
@@ -752,6 +796,13 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
     pointer.tx = 0;
     pointer.ty = 0;
   };
+  // A finger has no hover: once it lifts, or the touch turns into a scroll, nothing is pointing any more.
+  const onPointerEnd = (event) => {
+    if (event.pointerType === "touch") onPointerLeave();
+  };
+  const onScroll = () => {
+    scroll = window.scrollY;
+  };
   const onVisibility = () => {
     visible = document.visibilityState !== "hidden";
     if (visible && onScreen) start();
@@ -773,12 +824,23 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
       else stop();
     }, { threshold: 0 });
 
+  // The tween ends on the brightness the visitor chose and then lets go of the property, because an
+  // inline opacity would override --three3d-brightness for as long as the stage lives.
+  const fadeCanvasIn = (from, duration) => {
+    gsap.fromTo(canvas, from, {
+      opacity: current.brightness / 100,
+      duration,
+      ease: "power2.out",
+      clearProps: "opacity",
+    });
+  };
+
   sizeStage();
   buildScene();
 
   if (current.reveal) {
     reveal.value = 0;
-    gsap.fromTo(canvas, { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.out" });
+    fadeCanvasIn({ opacity: 0 }, 0.7);
     gsap.fromTo(reveal, { value: 0 }, { value: 1, duration: 1.1, ease: "power3.out", onUpdate: render });
   }
   start();
@@ -786,6 +848,9 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
   screenObserver?.observe(canvas);
   window.addEventListener("pointermove", onPointerMove, { passive: true });
   window.addEventListener("pointerdown", onPointerMove, { passive: true });
+  window.addEventListener("pointerup", onPointerEnd, { passive: true });
+  window.addEventListener("pointercancel", onPointerEnd, { passive: true });
+  window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("blur", onPointerLeave);
   document.addEventListener("visibilitychange", onVisibility);
 
@@ -804,7 +869,7 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
       onComplete: () => {
         buildScene();
         sizeStage();
-        gsap.to(canvas, { opacity: 1, duration: 0.5, ease: "power2.out" });
+        fadeCanvasIn({ opacity: 0.12 }, 0.5);
         gsap.to(reveal, { value: 1, duration: 1.1, ease: "power3.out", onUpdate: render });
       },
     });
@@ -845,6 +910,7 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
       else if (!frame) render();
     },
     setSurface,
+    setForm,
     getStats() {
       return {
         drawCalls: renderer.info.render.calls,
@@ -872,6 +938,9 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
       screenObserver?.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerdown", onPointerMove);
+      window.removeEventListener("pointerup", onPointerEnd);
+      window.removeEventListener("pointercancel", onPointerEnd);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("blur", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisibility);
       destroyBuild();

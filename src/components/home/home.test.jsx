@@ -7,6 +7,8 @@ import HeroStack from "./HeroStack";
 import HomeAchievements from "./HomeAchievements";
 import HomeContact from "./HomeContact";
 import HomeProjects from "./HomeProjects";
+import HomeSkills from "./HomeSkills";
+import ToastHost from "../motion/ToastHost";
 
 const titles = PORTFOLIO.projects.map((project) => project.title);
 
@@ -31,7 +33,11 @@ describe("HeroStack", () => {
     expect(data).toHaveAttribute("aria-pressed", "false");
     fireEvent.click(data);
     expect(data).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText(/Row Level Security/)).toBeInTheDocument();
+    const shown = document.querySelectorAll(".hero-stack-detail.is-active");
+    expect(shown).toHaveLength(1);
+    expect(shown[0]).toHaveTextContent(/Row Level Security/);
+    // Said aloud only because the visitor asked: the automatic steps stay silent.
+    expect(document.querySelector("[aria-live]")).toHaveTextContent(/^Data\./);
   });
 });
 
@@ -44,6 +50,33 @@ describe("HomeProjects", () => {
       if (project.live) expect(card.getByRole("link", { name: /live demo/ })).toHaveAttribute("href", project.live);
       else expect(card.queryByRole("link", { name: /live demo/ })).toBeNull();
     });
+  });
+});
+
+describe("How a project works", () => {
+  it("opens with the first step and explains the one that is picked", () => {
+    render(<HomeProjects copy={PORTFOLIO} githubUrl="https://github.com/gurava947" />);
+    expect(document.querySelector("dialog")).toBeNull();
+    const [project] = PORTFOLIO.projects;
+    fireEvent.click(screen.getByRole("button", { name: `How it works: ${project.title}` }));
+
+    const steps = within(document.querySelector("dialog")).getAllByRole("button", { hidden: true }).slice(0, project.flow.length);
+    expect(steps[0]).toHaveAttribute("aria-current", "step");
+    fireEvent.click(steps[2]);
+    expect(steps[2]).toHaveAttribute("aria-current", "step");
+    expect(steps[0]).not.toHaveAttribute("aria-current");
+    expect(steps[2]).toHaveTextContent(project.flow[2].note);
+  });
+});
+
+describe("HomeSkills", () => {
+  it("puts every skill on the globe once, and a tapped skill lights up its group", () => {
+    render(<HomeSkills copy={PORTFOLIO} />);
+    const words = [...document.querySelectorAll(".skill-globe span")];
+    expect(words.map((word) => word.textContent).sort()).toEqual([...RESUME_CONTENT.skills].sort());
+
+    fireEvent.click(words.find((word) => word.textContent === "Docker"));
+    expect(screen.getByRole("heading", { name: "Tools and delivery" }).closest("article")).toHaveClass("is-active");
   });
 });
 
@@ -63,7 +96,7 @@ describe("HomeContact", () => {
   it("copies the email address, and says so when it cannot", async () => {
     const writeText = vi.fn().mockResolvedValueOnce().mockRejectedValueOnce(new Error("denied"));
     vi.stubGlobal("navigator", { clipboard: { writeText } });
-    render(<HomeContact copy={PORTFOLIO.contact} email="me@example.com" links={[]} />);
+    render(<><HomeContact copy={PORTFOLIO.contact} email="me@example.com" links={[]} /><ToastHost /></>);
     fireEvent.click(screen.getByRole("button"));
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(PORTFOLIO.contact.copied));
     expect(writeText).toHaveBeenCalledWith("me@example.com");

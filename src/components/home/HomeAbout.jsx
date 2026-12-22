@@ -2,9 +2,9 @@ import HomeSection from "./HomeSection";
 
 export default function HomeAbout({ copy }) {
   return (
-    <HomeSection id="about" title={copy.title}>
+    <HomeSection id="about" title={copy.title} form="wave">
       <div className="folio-about">
-        <div className="folio-about-text folio-reveal">
+        <div className="folio-about-text folio-fade">
           {copy.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           <p className="folio-status">{copy.status}</p>
         </div>

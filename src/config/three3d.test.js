@@ -28,10 +28,10 @@ import {
 import { blendOver, contrastRatio } from "../utils/stageColor";
 
 describe("the 3D style list", () => {
-  it("offers ten modern styles and keeps the shipped flat look as the eleventh choice", () => {
-    expect(THREE_3D_STYLES).toHaveLength(10);
-    expect(THREE_3D_STYLE_OPTIONS).toHaveLength(11);
-    expect(new Set(THREE_3D_STYLE_OPTIONS.map(({ id }) => id)).size).toBe(11);
+  it("offers eleven modern styles and keeps the flat look as the twelfth choice", () => {
+    expect(THREE_3D_STYLES).toHaveLength(11);
+    expect(THREE_3D_STYLE_OPTIONS).toHaveLength(12);
+    expect(new Set(THREE_3D_STYLE_OPTIONS.map(({ id }) => id)).size).toBe(12);
   });
 
   it("carries exactly one interactive particle system and one fixed project shelf", () => {
@@ -44,9 +44,9 @@ describe("the 3D style list", () => {
   });
 
   it("gives every style a scene the engine knows how to build", () => {
-    const kinds = new Set(["particles", "grid", "shelf"]);
-    const arrangements = new Set(["field", "vortex", "orbit", "helix", "wave", "grid", "grid3d", "scatter", "deck"]);
-    const shapes = new Set(["sphere", "ribbon", "card", "box", "octahedron", "tetrahedron"]);
+    const kinds = new Set(["particles", "grid", "shelf", "sculpture"]);
+    const arrangements = new Set(["field", "vortex", "orbit", "helix", "wave", "grid", "grid3d", "scatter", "deck", "form"]);
+    const shapes = new Set(["sphere", "ribbon", "card", "box", "octahedron", "tetrahedron", "point"]);
     THREE_3D_STYLES.forEach(({ id, label, note, scene }) => {
       expect([id, label, note].every((part) => typeof part === "string" && part.length > 3), id).toBe(true);
       expect(kinds.has(scene.kind), `${id} kind`).toBe(true);

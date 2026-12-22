@@ -7,6 +7,7 @@ import "./styles/portfolio-effects.css";
 import "./styles/project-lab.css";
 import "./styles/unified.css";
 import "./styles/home.css";
+import "./styles/experience.css";
 import "./styles/card-layouts.css";
 import "./styles/layout-patterns.css";
 import "./styles/card-effects.css";
@@ -33,7 +34,11 @@ const SiteLookStudio = lazy(() => import("./components/SiteLookStudio"));
 const Shelf3DStudio = lazy(() => import("./components/Shelf3DStudio"));
 const FeatureRailStudio = lazy(() => import("./components/FeatureRailStudio"));
 const Three3DStudio = lazy(() => import("./components/Three3DStudio"));
-import Three3DStage from "./components/Three3DStage";
+import Backdrop from "./components/motion/Backdrop";
+import SiteStage from "./components/motion/SiteStage";
+import ToastHost from "./components/motion/ToastHost";
+import { ExperienceContext } from "./hooks/useAnimation";
+import { isAnimationOn } from "./config/experience";
 import FeatureRail from "./components/FeatureRail";
 import HomeAbout from "./components/home/HomeAbout";
 import HomeAchievements from "./components/home/HomeAchievements";
@@ -45,7 +50,8 @@ import HomeTimeline from "./components/home/HomeTimeline";
 import { PORTFOLIO } from "./data/portfolio";
 import { CARD_QUICK_CONTROLS, CARD_STYLE_PRESETS, getActiveCardPresetId } from "./config/cardPresets";
 import { playgroundThemeDrivesSite } from "./config/themeSync";
-import { resolveThree3dPalette } from "./config/three3d";
+import { prefersReducedMotion } from "./utils/motion";
+import { nameSharedTitle } from "./utils/sharedTitle";
 import { CARD_LAYOUTS, getCardStyleVariables, sameCardSettings } from "./utils/cardStyle";
 
 const PROFILE_STORAGE_KEY = "myapp.guravva.profile.v1";
@@ -74,6 +80,8 @@ const ProjectsCatalog = lazy(() => import("./components/ProjectsCatalog"));
 const CertificatesIndex = lazy(() => import("./components/CertificatesIndex"));
 const CertificateShowcase = lazy(() => import("./components/CertificateShowcase"));
 const ResumePage = lazy(() => import("./components/ResumePage"));
+const ExperienceStudio = lazy(() => import("./components/design/ExperienceStudio"));
+const DesignDock = lazy(() => import("./components/design/DesignDock"));
 
 function RouteFallback({ loader }) {
   return (
@@ -2005,7 +2013,14 @@ function App() {
     updateThree3dSettings,
     updateSiteLookSettings,
     updatePlaygroundThemeSettings,
+    updateExperienceSettings,
+    applyDesign,
+    resetDesign,
   } = useTheme();
+  const running = useMemo(
+    () => (settings.reducedMotion ? { ...settings.experience, motion: "off" } : settings.experience),
+    [settings.experience, settings.reducedMotion],
+  );
   const [route, setRoute] = useState(() => `${window.location.pathname}${window.location.search}`);
   const pendingScrollRestoreRef = useRef(null);
   const [resumeProjectLayout, setResumeProjectLayout] = useState(() => readResumePreference(
@@ -2163,8 +2178,18 @@ function App() {
           setRoute(nextRoute);
         });
       };
-      if (document.startViewTransition) document.startViewTransition(updateRoute);
-      else updateRoute();
+      const pageOn = isAnimationOn(running, "page");
+      const sharedOn = isAnimationOn(running, "shared");
+      if (!document.startViewTransition || (!pageOn && !sharedOn) || prefersReducedMotion()) {
+        updateRoute();
+        return;
+      }
+      const shared = sharedOn ? nameSharedTitle(event?.currentTarget, destinationUrl.pathname) : null;
+      const transition = document.startViewTransition(async () => {
+        updateRoute();
+        await shared?.arrive();
+      });
+      transition?.finished?.finally(() => shared?.clear());
     }
   };
 
@@ -2193,6 +2218,15 @@ function App() {
     onNavigate: navigate,
     themeMode: settings.mode,
     onCycleTheme: () => updateSettings({ mode: nextTheme }),
+  };
+  const designProps = {
+    settings,
+    onExperience: updateExperienceSettings,
+    onThree3d: updateThree3dSettings,
+    onLook: updateSiteLookSettings,
+    onSettings: updateSettings,
+    onApply: applyDesign,
+    onReset: resetDesign,
   };
   const pageClass = `project-detail-page lab-page theme-${settings.mode === "dark" ? "dark" : "light"}`;
   const viewError = error ? (
@@ -2285,8 +2319,12 @@ function App() {
           <header className="settings-page-heading">
             <p className="settings-page-eyebrow">Portfolio preferences</p>
             <h1>{site.profile.cardStudio?.title || "Design settings"}</h1>
-            <p>Preview and tune the portfolio’s cards, layouts, motion, and visual effects.</p>
+            <p>Changes show straight away and stay in this browser. Copy a design to make it the one every visitor sees.</p>
           </header>
+          <Suspense fallback={<RouteFallback loader={settings.loader} />}>
+            <ExperienceStudio {...designProps} sharedDesign={new URLSearchParams(routeSearch).get("design")} />
+          </Suspense>
+          <h2 className="settings-page-subheading">Cards, layouts and other details</h2>
           <div className="settings-workbench">
             <Suspense fallback={<RouteFallback loader={settings.loader} />}>
               <CardStudio
@@ -2427,23 +2465,19 @@ function App() {
   // visible on the catalog, the certificates and a 404 too — and so image surfaces are never
   // tinted, because they paint over it.
   return (
-    <>
+    <ExperienceContext.Provider value={running}>
       <span className="site-look-layer" aria-hidden="true" />
-      <Three3DStage
-        settings={settings.three3d}
-        projects={catalog.projects}
-        palette={resolveThree3dPalette(settings.three3d, {
-          primary: settings.primary,
-          secondary: settings.secondary,
-          accent: settings.accent,
-          mode: settings.mode,
-        })}
-        reducedMotion={settings.reducedMotion}
-        observeSurfaces
-      />
+      <Backdrop experience={running} />
+      <SiteStage settings={settings} projects={catalog.projects} />
       {viewError}
       {isLoading && !projects.length ? <AppGate loader={settings.loader} /> : page}
-    </>
+      {settings.dock && !isSettings && (
+        <Suspense fallback={null}>
+          <DesignDock {...designProps} />
+        </Suspense>
+      )}
+      <ToastHost />
+    </ExperienceContext.Provider>
   );
 }
 

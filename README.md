@@ -59,6 +59,8 @@ The catalog route (`/projects`) used to report NO_LCP, which left it with no tim
 ## Data sources
 
 - `src/data/portfolio.js` — all home page text: hero, about, featured projects, GitHub repositories and contact. Experience, education and skills come from `src/data/resume.js`; the email address and profile links come from `catalog/source/site.json`.
+- `src/data/design.json` — the design every visitor starts with. In `/settings`, choose **Copy design** and paste the result here. Anyone who has changed their own settings keeps them.
+- `src/config/experience.js` — the 30 animation switches, palettes and motion levels behind `/settings`. The CSS for each is in `src/styles/experience.css` under `[data-anim~="…"]`. All of it stops for visitors whose device asks for less motion.
 - `catalog/source/site.json` — navigation, hero copy, section copy, certificate labels.
 - `catalog/source/projects-responsive.json`, `catalog/source/projects-static.json` — project records and metadata.
 - `catalog/source/projects-python.json` — portfolio metadata for the 388 supplied Python practice questions.

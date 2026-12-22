@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef } from "react";
 import { prefersReducedMotion } from "../../utils/motion";
 
-// Writes the pointer's position inside an element to --px and --py (-1 to 1) for CSS to use. It skips
-// touch input, where there is no hover, and visitors who asked for less motion.
+const PROPERTIES = ["--px", "--py", "--pd"];
+
+// Writes the pointer's position inside an element to --px and --py (-1 to 1), and its distance from
+// the middle to --pd (0 to 1), for CSS to use. It skips touch input, where there is no hover, and
+// visitors who asked for less motion.
 export function usePointerVars() {
   const frame = useRef(0);
 
@@ -16,15 +19,17 @@ export function usePointerVars() {
     frame.current = window.requestAnimationFrame(() => {
       const box = node.getBoundingClientRect();
       if (!box.width || !box.height) return;
-      node.style.setProperty("--px", (((clientX - box.left) / box.width) * 2 - 1).toFixed(3));
-      node.style.setProperty("--py", (((clientY - box.top) / box.height) * 2 - 1).toFixed(3));
+      const x = ((clientX - box.left) / box.width) * 2 - 1;
+      const y = ((clientY - box.top) / box.height) * 2 - 1;
+      node.style.setProperty("--px", x.toFixed(3));
+      node.style.setProperty("--py", y.toFixed(3));
+      node.style.setProperty("--pd", Math.min(1, Math.hypot(x, y)).toFixed(3));
     });
   }, []);
 
   const onPointerLeave = useCallback((event) => {
     window.cancelAnimationFrame(frame.current);
-    event.currentTarget.style.removeProperty("--px");
-    event.currentTarget.style.removeProperty("--py");
+    PROPERTIES.forEach((name) => event.currentTarget.style.removeProperty(name));
   }, []);
 
   return { onPointerMove, onPointerLeave };
