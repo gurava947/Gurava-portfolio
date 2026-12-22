@@ -45,6 +45,35 @@ async function print(page, name) {
   console.log("END");
 }
 
+// What the page's canvases are doing: frames in half a second, and how much of each canvas is painted.
+async function state(page, name) {
+  const found = await page.evaluate(async () => {
+    let frames = 0;
+    const end = performance.now() + 500;
+    await new Promise((done) => {
+      const turn = (now) => {
+        frames += 1;
+        if (now < end) requestAnimationFrame(turn);
+        else done();
+      };
+      requestAnimationFrame(turn);
+    });
+    const canvases = [...document.querySelectorAll("canvas")].map((canvas) => {
+      const box = canvas.getBoundingClientRect();
+      const context = canvas.getContext("2d");
+      let painted = -1;
+      if (context && canvas.width && canvas.height) {
+        const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+        painted = 0;
+        for (let i = 3; i < data.length; i += 4) if (data[i] > 20) painted += 1;
+      }
+      return `${canvas.className || "?"} ${canvas.width}x${canvas.height} at ${Math.round(box.left)},${Math.round(box.top)} ${Math.round(box.width)}x${Math.round(box.height)} painted ${painted}${context?.isContextLost?.() ? " LOST" : ""}`;
+    });
+    return `${frames * 2} frames a second, ${canvases.join("; ")}, lit: ${document.querySelector("[data-lit]")?.className || "none"}, stage ${document.documentElement.dataset.three3dKind || "none"}`;
+  });
+  console.log(`STATE ${name}: ${found}`);
+}
+
 function report(page, name) {
   page.on("pageerror", (error) => console.log(`ERROR ${name}: ${error.message.slice(0, 300)}`));
   page.on("console", (message) => message.type() === "error" && console.log(`ERROR ${name}: ${message.text().slice(0, 300)}`));
@@ -92,6 +121,7 @@ for (const [screen, path, stops] of STOPS) {
       await page.waitForTimeout(1800);
     }
     await print(page, `${label}-${String(index).padStart(2, "0")}`);
+    await state(page, `${label}-${String(index).padStart(2, "0")} ${stop}`);
   }
   await context.close();
 }

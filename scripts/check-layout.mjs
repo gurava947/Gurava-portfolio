@@ -463,6 +463,7 @@ async function settingsPage(screen) {
     for (const row of rows) {
       const title = row.querySelector("legend").textContent;
       const labels = [...row.querySelectorAll("button[aria-pressed]")].map((button) => button.textContent.trim());
+      const first = row.querySelector('button[aria-pressed="true"]')?.textContent.trim();
       for (const label of labels) {
         const button = () => [...row.querySelectorAll("button[aria-pressed]")].find((node) => node.textContent.trim() === label);
         if (!button() || button().getAttribute("aria-pressed") === "true") continue;
@@ -472,6 +473,9 @@ async function settingsPage(screen) {
         const taken = await until(() => button()?.getAttribute("aria-pressed") === "true" && stored() !== before);
         if (!taken) bad.push(`${title}: ${label}`);
       }
+      // As it was, because one row can decide which others are shown.
+      [...row.querySelectorAll("button[aria-pressed]")].find((node) => node.textContent.trim() === first)?.click();
+      await wait(120);
     }
     for (const input of document.querySelectorAll('.design-panels input[type="range"]')) {
       const before = stored();

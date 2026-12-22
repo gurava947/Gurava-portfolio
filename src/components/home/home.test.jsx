@@ -47,6 +47,15 @@ describe("HomeHero", () => {
     expect([...document.querySelectorAll(".hero-stats dd .visually-hidden")].map((number) => number.textContent)).toEqual(["463", "3", "8"]);
   });
 
+  it("prints the name for everyone, whether or not the lights ever write it", () => {
+    render(withHero("lights", (
+      <HomeHero copy={PORTFOLIO.hero} stack={PORTFOLIO.stack} projects={PORTFOLIO.projects} links={[]} counts={{ builds: 463 }} onNavigate={() => {}} />
+    )));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(PORTFOLIO.hero.name.join(" "));
+    expect(screen.getByText(/^463 lights/)).toBeInTheDocument();
+    expect(document.querySelectorAll("[data-lights-line]")).toHaveLength(PORTFOLIO.hero.name.length);
+  });
+
   it("leaves out a number that is not known yet", () => {
     render(hero({ builds: 0, live: 3, certificates: 8 }));
     expect(document.querySelectorAll(".hero-stats dd")).toHaveLength(2);

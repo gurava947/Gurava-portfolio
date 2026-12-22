@@ -169,7 +169,8 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
     formation = next && members.length ? buildFormation(next.node.dataset.lights, describe(next.node, next.box, members, projects)) : null;
     if (formation) {
       const order = next.node.dataset.lights === "groups" ? members.map((_, i) => i) : mixOrder(members.length);
-      members.forEach((index, i) => { slot[index] = order[i]; });
+      const places = formation.at.length / 3;
+      members.forEach((index, i) => { slot[index] = order[i] < places ? order[i] : -1; });
     }
     if (moved) {
       // A push to one side, so the flight curves instead of running straight at the target.
@@ -217,9 +218,11 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
 
     const box = formation && active ? readBox(active) : null;
     const time = now / 1000;
-    const { spin = 0, tilt = 0, cx = 0, cy = 0, roll = 0 } = formation || {};
-    const cos = Math.cos(time * spin);
-    const sin = Math.sin(time * spin);
+    const { spin = 0, sway = false, tilt = 0, cx = 0, cy = 0, wind = false } = formation || {};
+    // A shape with a front only looks from side to side.
+    const turned = sway ? Math.sin(time * spin * 1.6) * 0.42 : time * spin;
+    const cos = Math.cos(turned);
+    const sin = Math.sin(turned);
     const tiltCos = Math.cos(tilt);
     const tiltSin = Math.sin(tilt);
     const steps = Math.max(1, Math.round(elapsed / STEP));
@@ -251,7 +254,7 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
           py = cy + ry * tiltCos - pz * tiltSin;
           pz = pz * tiltCos + ry * tiltSin;
         }
-        if (roll) py += Math.sin(px * 0.011 + time * 1.1) * roll * Math.sin((px / box.width) * Math.PI);
+        if (wind) py += Math.sin(px * 0.008 + time * 0.9) * 7;
         const near = LENS / (LENS - pz);
         goalX = box.left + (spin ? cx + (px - cx) * near : px);
         goalY = box.top + (spin ? cy + (py - cy) * near : py);

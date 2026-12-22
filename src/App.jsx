@@ -15,6 +15,7 @@ import "./styles/card-effects.css";
 import "./styles/site-look.css";
 import "./styles/text-treatments.css";
 import "./styles/footer-credits.css";
+import "./styles/site-nav.css";
 import { useTheme } from "./hooks/useTheme";
 import { useResumeLayout } from "./hooks/useResumeLayout";
 import { useCatalog } from "./hooks/useCatalog";
@@ -288,6 +289,7 @@ function SiteNav({
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [tucked, setTucked] = useState(false);
   const navRef = useRef(null);
   const profileTriggerRef = useRef(null);
   const copy = site.navigation;
@@ -312,7 +314,15 @@ function SiteNav({
   };
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 18);
+    let last = window.scrollY;
+    const onScroll = () => {
+      const at = window.scrollY;
+      setScrolled(at > 18);
+      // On a phone the first row slides away on the way down and is back on the way up (site-nav.css).
+      if (at < 160) setTucked(false);
+      else if (Math.abs(at - last) > 6) setTucked(at > last);
+      last = at;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -340,7 +350,7 @@ function SiteNav({
   }, [profileOpen]);
 
   return (
-    <nav className={`navbar portfolio-nav${scrolled ? " is-scrolled" : ""}`} aria-label="Primary">
+    <nav className={`navbar portfolio-nav${activeNav === "certificates" ? "" : " is-matched"}${scrolled ? " is-scrolled" : ""}${tucked && !profileOpen ? " is-tucked" : ""}`} aria-label="Primary">
       <div className="container portfolio-nav-inner" ref={navRef}>
         <div className="portfolio-brand">
           <button

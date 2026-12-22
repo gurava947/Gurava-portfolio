@@ -266,6 +266,8 @@
 .layer-tour-shape {
   position: relative;
   aspect-ratio: 1;
+  /* The widest shapes reach a little past this box. */
+  margin-left: clamp(0px, 3vw, 56px);
 }
 
 .layer-tour-shape::before {

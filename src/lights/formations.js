@@ -1,7 +1,9 @@
 // Where the project lights stand for each part of the site. Pure maths: a formation takes the size of the
 // element it stands in and returns one place per light, in pixels from that element's top left corner.
-// `z` is towards the reader. The engine turns, projects and draws.
+// `z` is towards the reader. The engine turns, projects and draws. A formation may use fewer lights than it
+// is given; the rest stay in the sky.
 
+import { FORM_RADIUS, fillForm, isFacing } from "../three/forms";
 import { spreadAlong, strokeText } from "./letters";
 
 const TAU = Math.PI * 2;
@@ -12,6 +14,9 @@ export const FEWEST_FOR_DIGITS = 14;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const u = (i) => (0.5 + i * 0.6180339887498949) % 1;
 const v = (i) => (0.5 + i * 0.7548776662466927) % 1;
+
+// Closer together than this, single lights melt into a bar.
+const NEAREST = 3.4;
 
 function flat(points, count) {
   const at = new Float32Array(count * 3);
@@ -28,8 +33,13 @@ function words({ lines, count }) {
     const { strokes, width: natural } = strokeText(text);
     return { strokes, x, y, scaleX: natural ? width / natural : 0, scaleY: height };
   });
-  const { points, spacing } = spreadAlong(placed, count);
-  return { at: flat(points, count), size: clamp(spacing * 0.27, 1.15, 3.6) };
+  let used = count;
+  let { points, spacing } = spreadAlong(placed, used);
+  if (spacing && spacing < NEAREST) {
+    used = Math.max(FEWEST_FOR_DIGITS, Math.floor((count * spacing) / NEAREST));
+    ({ points, spacing } = spreadAlong(placed, used));
+  }
+  return { at: flat(points, used), size: clamp(spacing * 0.27, 1.15, 3.6) };
 }
 
 // A number as wide as its digits need, at the left of the box.
@@ -104,27 +114,48 @@ function ring({ width, height, count }) {
   return { at, size: 1.8, spin: 0.16, tilt: 0.36, cx: width / 2, cy: height / 2 };
 }
 
-// A line across the box that rolls like a rope.
+// Strands wound round each other, `along` one side of the box. Long enough for every light, or as many
+// as fit side by side.
+function strands({ along, across, count, ways, turns }) {
+  const each = Math.min(Math.floor(count / ways), Math.floor(along / (NEAREST * 1.7)));
+  const at = new Float32Array(each * ways * 3);
+  for (let i = 0; i < each * ways; i += 1) {
+    const share = (Math.floor(i / ways) + 0.5) / each;
+    const angle = share * TAU * turns + ((i % ways) / ways) * TAU;
+    // Together at both ends, apart in the middle.
+    const reach = (across / 2) * Math.sin(share * Math.PI) ** 0.6;
+    at[i * 3] = share * along;
+    at[i * 3 + 1] = across / 2 + Math.sin(angle) * reach;
+    at[i * 3 + 2] = Math.cos(angle) * 60;
+  }
+  return at;
+}
+
+// Across the box, rolling like a rope.
 function line({ width, height, count }) {
-  const at = new Float32Array(count * 3);
-  for (let i = 0; i < count; i += 1) {
-    at[i * 3] = ((i + 0.5) / count) * width;
-    at[i * 3 + 1] = height / 2 + (v(i) - 0.5) * 3;
-  }
-  return { at, size: 1.5, roll: Math.min(16, height / 2) };
+  return { at: strands({ along: width, across: height, count, ways: 3, turns: Math.max(1, width / 420) }), size: 1.45, wind: true };
 }
 
-// A line down the box, for the timeline.
+// Down the box, for the timeline.
 function thread({ width, height, count }) {
-  const at = new Float32Array(count * 3);
-  for (let i = 0; i < count; i += 1) {
-    at[i * 3] = width / 2 + (v(i) - 0.5) * (i % 4 ? 3 : 26);
-    at[i * 3 + 1] = ((i + 0.5) / count) * height;
-  }
-  return { at, size: 1.5 };
+  const at = strands({ along: height, across: width, count, ways: 2, turns: Math.max(1, height / 260) });
+  for (let i = 0; i < at.length; i += 3) [at[i], at[i + 1]] = [at[i + 1], at[i]];
+  return { at, size: 1.45 };
 }
 
-const FORMATIONS = { name: words, count: number, groups, door, ring, line, thread };
+// One of the shapes from the 3D scene, for the layers of an app.
+function form({ text, width, height, count }) {
+  const at = fillForm(text, count);
+  const unit = Math.min(width, height) / (FORM_RADIUS * 2);
+  for (let i = 0; i < at.length; i += 3) {
+    at[i] = width / 2 + at[i] * unit;
+    at[i + 1] = height / 2 - at[i + 1] * unit;
+    at[i + 2] *= unit;
+  }
+  return { at, size: 1.5, spin: 0.3, sway: isFacing(text), tilt: 0.14, cx: width / 2, cy: height / 2 };
+}
+
+const FORMATIONS = { name: words, count: number, groups, door, ring, line, thread, form };
 
 export const FORMATION_IDS = Object.keys(FORMATIONS);
 

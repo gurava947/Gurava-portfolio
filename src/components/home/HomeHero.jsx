@@ -72,13 +72,14 @@ function HeroFoot({ copy, links, counts, onNavigate }) {
 // The name, written by one light for each project. It is printed first; the lights take its place once
 // they have arrived (motion/ProjectLights.jsx), and without them it simply stays printed.
 function LightsHero({ copy, links, counts, onNavigate }) {
+  const letters = Math.max(...copy.name.map((word) => word.length));
   return (
     <section className="home-hero folio-hero is-lights" data-three3d-surface="hero" data-three3d-form="halo">
       <div className="container hero-lights-layout">
         <div className="hero-lights-stage">
           <span className="hero-lights-halo" data-three3d-anchor aria-hidden="true" />
           <p className="folio-role folio-enter" style={{ "--step": 0 }}>{copy.role}</p>
-          <h1 className="hero-title home-hero-title lights-name" data-lights="name">
+          <h1 className="hero-title home-hero-title lights-name" data-lights="name" style={{ "--letters": letters }}>
             {copy.name.map((word, index) => (
               <Fragment key={word}>
                 {index > 0 && " "}

@@ -247,6 +247,7 @@ export function getExperienceAttributes(value) {
   return {
     "data-anim": ANIMATION_IDS.filter((id) => isAnimationOn(settings, id)).join(" "),
     "data-exp-hero": settings.hero,
+    "data-exp-palette": settings.palette,
     "data-exp-reveal": settings.reveal,
     "data-exp-page": settings.page,
     "data-exp-type": settings.type,

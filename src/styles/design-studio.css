@@ -199,45 +199,55 @@
   line-height: 1.4;
 }
 
-/* Three glass plates in the world's own colours. */
+/* The top of the home page in the design's own colours (design/HeroSketch.jsx). */
 .design-world-art {
-  display: grid;
-  height: 84px;
+  display: block;
+  overflow: hidden;
   border-radius: 8px;
   margin-bottom: 6px;
   background: var(--d);
-  perspective: 400px;
-  place-items: center;
 }
 
-.design-world-art i {
-  grid-area: 1 / 1;
-  width: 54px;
-  height: 54px;
-  border: 1.5px solid var(--a);
-  background: color-mix(in srgb, var(--a) 30%, transparent);
-  transform: rotateX(62deg) rotateZ(45deg) translateZ(-16px);
-  transition: transform 320ms cubic-bezier(0.2, 0.75, 0.3, 1);
+.hero-sketch {
+  --line: var(--a, var(--theme-primary));
+  display: block;
+  width: 100%;
+  fill: color-mix(in srgb, var(--line) 22%, transparent);
+  stroke: var(--line);
+  stroke-width: 1;
 }
 
-.design-world-art i:nth-child(2) {
-  border-color: var(--b);
-  background: color-mix(in srgb, var(--b) 30%, transparent);
-  transform: rotateX(62deg) rotateZ(45deg) translateZ(2px);
+.hero-sketch-dots {
+  stroke-linecap: round;
+  stroke-width: 2.4;
 }
 
-.design-world-art i:nth-child(3) {
-  border-color: var(--c);
-  background: color-mix(in srgb, var(--c) 30%, transparent);
-  transform: rotateX(62deg) rotateZ(45deg) translateZ(20px);
+.hero-sketch-strand {
+  fill: none;
 }
 
-.design-worlds button:hover i:first-child {
-  transform: rotateX(62deg) rotateZ(75deg) translateZ(-24px);
+.hero-sketch :is(rect, path:not(.hero-sketch-dots)):nth-child(2) {
+  --line: var(--b, var(--theme-secondary));
+  stroke: var(--line);
 }
 
-.design-worlds button:hover i:nth-child(3) {
-  transform: rotateX(62deg) rotateZ(75deg) translateZ(30px);
+.hero-sketch :is(rect, path:not(.hero-sketch-dots)):nth-child(3) {
+  --line: var(--c, var(--theme-accent));
+  stroke: var(--line);
+}
+
+.hero-sketch ellipse {
+  fill: none;
+  stroke-width: 0.7;
+}
+
+.design-preview > .hero-sketch {
+  margin-block: 12px 24px;
+  filter: drop-shadow(0 0 calc(var(--exp-glow, 0.5) * 14px) var(--theme-primary));
+}
+
+.design-preview > .hero-sketch .hero-sketch-dots {
+  stroke-width: 1.5;
 }
 
 .design-palettes {
@@ -518,7 +528,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .design-world-art i,
   .design-switch input::before {
     transition: none;
   }

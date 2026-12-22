@@ -549,6 +549,8 @@
 
 .skill-globe {
   position: relative;
+  /* Its words are stacked by depth, and that order is only its own. */
+  isolation: isolate;
   width: min(100%, 560px);
   aspect-ratio: 1;
   margin: 0 auto;

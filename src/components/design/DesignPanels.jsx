@@ -1,10 +1,12 @@
 import { startTransition } from "react";
 import { ANIMATION_CATALOG } from "../../config/animationCatalog";
 import { DESIGN_WORLDS } from "../../config/designWorlds";
-import { ANIMATION_IDS, COLOR_KEYS, MOTION_LEVELS, PALETTES, RANGES } from "../../config/experience";
+import { ANIMATION_IDS, COLOR_KEYS, DEFAULT_EXPERIENCE, MOTION_LEVELS, PALETTES, RANGES } from "../../config/experience";
 import { BACKGROUND_PATTERNS, HERO_TEXT_STYLES } from "../../config/siteLook";
 import { THREE_3D_LIMITS, THREE_3D_STYLE_OPTIONS } from "../../config/three3d";
+import { PORTFOLIO } from "../../data/portfolio";
 import { Group, Segments, Slider, Switch } from "./controls";
+import HeroSketch from "./HeroSketch";
 
 const options = (labels) => Object.entries(labels).map(([id, label]) => ({ id, label }));
 
@@ -26,6 +28,8 @@ const LEVELS = options(Object.fromEntries(Object.entries(MOTION_LEVELS).map(([id
 const MORE_MOTION = options({ effects: "3D cards", motion: "Shelf motion", shelf3d: "3D shelf", rail: "Card slider", stage3d: "3D background" });
 const COLOR_LABELS = { primary: "Main", secondary: "Second", accent: "Accent", background: "Background" };
 
+const INITIALS = [PORTFOLIO.hero.name.map((word) => word[0]).join("")];
+
 function Worlds({ mode, onApply }) {
   return (
     <div className="design-worlds">
@@ -38,7 +42,7 @@ function Worlds({ mode, onApply }) {
             style={{ "--a": colors.primary, "--b": colors.secondary, "--c": colors.accent, "--d": colors.background }}
             onClick={() => startTransition(() => onApply({ experience: world.experience, look: world.look, three3d: world.three3d }))}
           >
-            <span className="design-world-art" aria-hidden="true"><i /><i /><i /></span>
+            <span className="design-world-art"><HeroSketch hero={world.experience.hero || DEFAULT_EXPERIENCE.hero} words={INITIALS} count={64} /></span>
             <strong>{world.label}</strong>
             <small>{world.note}</small>
           </button>

@@ -15,12 +15,21 @@ const box = {
 const pointsOf = ({ at }) => Array.from({ length: at.length / 3 }, (_, i) => [at[i * 3], at[i * 3 + 1], at[i * 3 + 2]]);
 
 describe("the project lights", () => {
-  it("gives every project exactly one place in every formation", () => {
+  it("never places a light twice, and leaves none out where every project is meant", () => {
     FORMATION_IDS.forEach((kind) => {
-      const points = pointsOf(buildFormation(kind, box));
-      expect(points, kind).toHaveLength(463);
+      const points = pointsOf(buildFormation(kind, { ...box, text: kind === "form" ? "cube" : box.text }));
+      expect(points.length, kind).toBeLessThanOrEqual(463);
+      expect(points.length, kind).toBeGreaterThan(60);
       expect(points.flat().every(Number.isFinite), kind).toBe(true);
+      if (["name", "groups", "door", "ring", "form"].includes(kind)) expect(points, kind).toHaveLength(463);
     });
+  });
+
+  it("keeps single lights apart where there is little room", () => {
+    const small = buildFormation("count", { ...box, width: 200, height: 84 });
+    const points = pointsOf(small);
+    expect(points.length).toBeLessThan(463);
+    expect(Math.hypot(points[1][0] - points[0][0], points[1][1] - points[0][1])).toBeGreaterThan(3);
   });
 
   it("writes the name inside its lines, evenly spaced", () => {

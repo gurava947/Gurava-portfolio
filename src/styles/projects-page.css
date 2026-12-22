@@ -442,9 +442,7 @@ html[data-fr-indicators="off"] .lab-card-rail-shell .lab-card-rail-page {
 
 .lab-catalog-hero {
   padding: 48px 0 26px;
-  background:
-    radial-gradient(780px 400px at 92% -10%, color-mix(in srgb, var(--theme-primary) 10%, transparent), transparent 62%),
-    var(--theme-background);
+  background: radial-gradient(780px 400px at 92% -10%, color-mix(in srgb, var(--theme-primary) 10%, transparent), transparent 62%);
 }
 
 .lab-catalog-hero h1 {

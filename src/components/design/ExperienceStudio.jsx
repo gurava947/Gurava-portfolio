@@ -8,6 +8,7 @@ import { showToast } from "../../utils/toast";
 import HeroStack from "../home/HeroStack";
 import DesignPanels from "./DesignPanels";
 import DesignToolbar from "./DesignToolbar";
+import HeroSketch from "./HeroSketch";
 import SavedDesigns from "./SavedDesigns";
 
 // The first thing on the settings page. Every change applies to the whole site at once.
@@ -16,6 +17,8 @@ export default function ExperienceStudio({ sharedDesign, onOpenSection, ...desig
   const [answered, setAnswered] = useState(false);
   const shared = useMemo(() => (sharedDesign ? designFromParam(sharedDesign, DESIGN_GROUPS) : null), [sharedDesign]);
   const [firstName, lastName] = PORTFOLIO.hero.name;
+  const { hero } = settings.experience;
+  const layered = ["stack", "ring", "deck"].includes(hero);
 
   return (
     <section className="design-studio" aria-label="Site design">
@@ -46,10 +49,14 @@ export default function ExperienceStudio({ sharedDesign, onOpenSection, ...desig
           <SavedDesigns settings={settings} onApply={onApply} />
         </div>
         <div className="design-preview folio-scope">
-          <p className="design-preview-name hero-title" aria-hidden="true">
-            {firstName} <span className="hero-word"><span className="folio-gradient-text">{lastName}</span></span>
-          </p>
-          <HeroStack layers={PORTFOLIO.stack} />
+          {layered ? (
+            <>
+              <p className="design-preview-name hero-title" aria-hidden="true">
+                {firstName} <span className="hero-word"><span className="folio-gradient-text">{lastName}</span></span>
+              </p>
+              <HeroStack layers={PORTFOLIO.stack} />
+            </>
+          ) : <HeroSketch hero={hero} words={PORTFOLIO.hero.name} count={300} />}
           <p className="design-hint">
             {settings.dock
               ? "Open any page. The design panel is at the bottom of the screen."

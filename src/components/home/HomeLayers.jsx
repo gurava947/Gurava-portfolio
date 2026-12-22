@@ -1,14 +1,18 @@
-import { useContext, useEffect, useRef, useState } from "react";
-import { ExperienceContext } from "../../hooks/useAnimation";
+import { useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ExperienceContext, useAnimation } from "../../hooks/useAnimation";
+import { readStageForms, subscribeStageForms } from "../../utils/stageForms";
 import ParticleForm from "../motion/ParticleForm";
 import SplitWords from "./SplitWords";
 
 // The layers of an app, one card each, with a particle shape beside them that turns into each layer in
 // turn. While the section is pinned, scrolling moves through the cards: the invisible marks are spread
 // down its height, and whichever one crosses the middle of the screen is the active layer. The 3D scene
-// watches the same marks. When pinning is off this is a plain grid of cards (see video-look.css).
+// watches the same marks, and until it runs the project lights make the shape, or a small canvas does when
+// they are switched off. When pinning is off this is a plain grid of cards (see video-look.css).
 export default function HomeLayers({ copy }) {
-  const { hero } = useContext(ExperienceContext);
+  const { hero, lights } = useContext(ExperienceContext);
+  const lit = useAnimation("particle") && lights !== "off";
+  const inScene = useSyncExternalStore(subscribeStageForms, readStageForms, () => false);
   const [active, setActive] = useState(0);
   const marks = useRef(null);
   const layers = copy.stack;
@@ -36,8 +40,8 @@ export default function HomeLayers({ copy }) {
       </div>
       <div className="layer-tour-view">
         <div className="container layer-tour-grid">
-          <div className="layer-tour-shape" data-three3d-anchor>
-            <ParticleForm form={layers[active].form} count={900} />
+          <div className="layer-tour-shape" data-three3d-anchor data-lights={lit && !inScene ? "form" : undefined} data-lights-text={layers[active].form}>
+            {!lit && <ParticleForm form={layers[active].form} count={900} />}
           </div>
           <div className="layer-tour-main">
             <header className="folio-heading">
