@@ -6,6 +6,7 @@ import "./styles/material-symbols.css";
 import "./styles/portfolio-effects.css";
 import "./styles/project-lab.css";
 import "./styles/unified.css";
+import "./styles/home-intro.css";
 import "./styles/card-layouts.css";
 import "./styles/layout-patterns.css";
 import "./styles/card-effects.css";
@@ -35,6 +36,7 @@ const Three3DStudio = lazy(() => import("./components/Three3DStudio"));
 import Three3DStage from "./components/Three3DStage";
 import FeatureRail from "./components/FeatureRail";
 import HeroWords from "./components/HeroWords";
+import { HomeAbout, HomeApps } from "./components/HomeIntro";
 import { CARD_QUICK_CONTROLS, CARD_STYLE_PRESETS, getActiveCardPresetId } from "./config/cardPresets";
 import { playgroundThemeDrivesSite } from "./config/themeSync";
 import { resolveThree3dPalette } from "./config/three3d";
@@ -1867,11 +1869,11 @@ function PortfolioHome({
                 </h1>
                 <p className="hero-description home-hero-description">{copy.hero.description}</p>
                 <div className="home-hero-actions">
-                  <a className="btn btn-dark rounded-pill hero-cta" href="/projects" onClick={(event) => navigate(event, "/projects")}>
+                  <a className="btn btn-dark rounded-pill hero-cta" href="/resume" onClick={(event) => navigate(event, "/resume")}>
                     {copy.hero.action} <span className="hero-cta-icon" aria-hidden="true">→</span>
                   </a>
-                  <a className="home-hero-secondary" href="/certificates" onClick={(event) => navigate(event, "/certificates")}>
-                    {copy.hero.secondaryAction} <span aria-hidden="true">→</span>
+                  <a className="home-hero-secondary" href="/projects" onClick={(event) => navigate(event, "/projects")}>
+                    {copy.hero.secondaryAction.replace("{count}", String(catalog.counts.projects))} <span aria-hidden="true">→</span>
                   </a>
                 </div>
                 <dl className="home-hero-stats" aria-label="Portfolio totals">
@@ -1883,39 +1885,13 @@ function PortfolioHome({
               <div className="home-hero-visual">
                 <span className="home-hero-orbit is-one" aria-hidden="true" />
                 <span className="home-hero-orbit is-two" aria-hidden="true" />
-                <div className="home-shelf-panel">
-                  <header className="home-shelf-panel-head">
-                    <span>{copy.hero.kicker}</span>
-                    <span>{String(catalog.counts.projects).padStart(2, "0")} builds</span>
-                  </header>
-                  <div className="home-shelf-list">
-                    {collections.map((collection, index) => (
-                      <a
-                        key={collection.id}
-                        className={`home-shelf-row is-${collection.id}`}
-                        href={`/projects?collection=${collection.id}`}
-                        onClick={(event) => navigate(event, `/projects?collection=${collection.id}`)}
-                      >
-                        <span className="home-shelf-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                        <span className="home-shelf-name">
-                          <strong>{collection.label}</strong>
-                          <small>{collection.description}</small>
-                        </span>
-                        <span className="home-shelf-count">{String(collection.count).padStart(2, "0")}</span>
-                        <span className="home-shelf-arrow" aria-hidden="true">↗</span>
-                      </a>
-                    ))}
-                  </div>
-                  <footer className="home-shelf-panel-foot">
-                    <span>{copy.hero.caption}</span>
-                    <span>{copy.hero.footnote}</span>
-                  </footer>
-                </div>
-                <span className="home-hero-seal" aria-hidden="true">{String(catalog.counts.projects).padStart(2, "0")}<small>builds</small></span>
+                <HomeApps copy={copy.hero} />
               </div>
             </div>
           </div>
         </section>
+
+        <HomeAbout copy={copy.about} onNavigate={navigate} />
 
         <section className="home-collections-section" id="collections" data-three3d-surface="projects">
           <div className="container">
@@ -2007,7 +1983,7 @@ function PortfolioHome({
   );
 }
 
-const HOME_TITLE = "Practice.folio — Python, static & responsive builds";
+const HOME_TITLE = "Guravaiah Kukka — MERN Stack Developer";
 
 function decodeRouteSegment(value) {
   try {

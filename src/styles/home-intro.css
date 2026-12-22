@@ -1,0 +1,141 @@
+/* Home introduction: the live-apps panel in the hero and the experience/skills band below it.
+   Loaded after unified.css. The smallest text here is 0.78rem (12.5px), so it stays readable on a phone. */
+
+.home-hero-copy .hero-eyebrow {
+  color: var(--theme-text);
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  text-transform: none;
+}
+
+.theme-dark .home-hero-copy .hero-eyebrow {
+  border-color: rgb(255 255 255 / 18%);
+  background: rgb(255 255 255 / 7%);
+  box-shadow: none;
+}
+
+.home-hero-stats dt {
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.home-apps-title {
+  margin: 0;
+  padding-bottom: 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
+  color: inherit;
+  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.home-app-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.home-app-row .home-shelf-name small {
+  display: block;
+  overflow: visible;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.home-app-meta {
+  color: color-mix(in srgb, var(--theme-primary) 72%, var(--theme-text));
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.home-app-row .home-shelf-arrow {
+  display: grid;
+}
+
+.home-apps-note {
+  margin: 0;
+  padding-top: 13px;
+  color: var(--theme-muted-text);
+  font-size: 0.78rem;
+}
+
+.home-about-section {
+  padding: clamp(64px, 7vw, 100px) 0;
+}
+
+.home-about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(36px, 5vw, 76px);
+}
+
+.home-about-label {
+  margin: 0 0 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--theme-text) 20%, transparent);
+  color: var(--theme-text);
+  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.home-about-entry {
+  margin-bottom: 28px;
+}
+
+.home-about-entry h4,
+.home-about-skill-group h4 {
+  margin: 0 0 4px;
+  color: var(--theme-text);
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.home-about-entry p {
+  margin: 0;
+  color: var(--theme-muted-text);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.home-about-entry ul {
+  margin: 10px 0 0;
+  padding-left: 1.15rem;
+  color: var(--theme-text);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.home-about-skill-group {
+  margin-bottom: 22px;
+}
+
+.home-about-skill-group ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-about-skill-group li {
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, var(--theme-text) 16%, transparent);
+  border-radius: 10px;
+  background: var(--theme-card-bg);
+  color: var(--theme-text);
+  font-size: 0.86rem;
+}
+
+@media (max-width: 767.98px) {
+  .home-about-section {
+    padding: 54px 0;
+  }
+
+  .home-about-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}

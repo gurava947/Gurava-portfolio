@@ -31,6 +31,13 @@ export const RESUME_CONTENT = {
     "Supabase Auth",
     "MongoDB (learning)",
   ],
+  // The same skills, grouped for the home page. resume.test.js keeps the two lists in step.
+  skillGroups: [
+    { label: "Frontend", skills: ["React.js", "TypeScript", "JavaScript", "HTML/CSS", "Next.js (App Router)"] },
+    { label: "Backend", skills: ["Node.js", "Express.js", "REST APIs", "Socket.IO", "WebRTC", "Python", "Pyodide"] },
+    { label: "Data", skills: ["SQL", "PostgreSQL", "Supabase", "Supabase Auth", "Row-Level Security (RLS)", "Redis", "MongoDB (learning)"] },
+    { label: "Tools and delivery", skills: ["Git/GitHub", "API testing", "GitHub Actions", "CI/CD", "Docker", "Kubernetes", "Nginx", "Vercel"] },
+  ],
   experience: {
     title: "MERN Stack Developer Intern",
     company: "NxtWave",
