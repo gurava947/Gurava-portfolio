@@ -1,3 +1,4 @@
+import { startTransition } from "react";
 import { CHOICES, RANGES } from "../../config/experience";
 import { BACKGROUND_PATTERNS } from "../../config/siteLook";
 import { THREE_3D_STYLES } from "../../config/three3d";
@@ -36,11 +37,11 @@ export default function DesignToolbar({ settings, onSettings, onApply, onReset, 
   const dark = settings.mode === "dark";
   return (
     <div className="design-toolbar" role="group" aria-label="Design tools">
-      <button type="button" onClick={history.undo} disabled={!history.canUndo}>Undo</button>
-      <button type="button" onClick={history.redo} disabled={!history.canRedo}>Redo</button>
-      <button type="button" onClick={() => onApply(surprise())}>Surprise me</button>
-      <button type="button" onClick={() => onSettings({ mode: dark ? "light" : "dark" })}>{dark ? "Light" : "Dark"}</button>
-      <button type="button" onClick={onReset}>Reset</button>
+      <button type="button" onClick={() => startTransition(history.undo)} disabled={!history.canUndo}>Undo</button>
+      <button type="button" onClick={() => startTransition(history.redo)} disabled={!history.canRedo}>Redo</button>
+      <button type="button" onClick={() => startTransition(() => onApply(surprise()))}>Surprise me</button>
+      <button type="button" onClick={() => startTransition(() => onSettings({ mode: dark ? "light" : "dark" }))}>{dark ? "Light" : "Dark"}</button>
+      <button type="button" onClick={() => startTransition(onReset)}>Reset</button>
       {children}
     </div>
   );

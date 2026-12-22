@@ -147,7 +147,7 @@ function SiteLookStudio({ settings, onApply, onPreviewChange }) {
       data-look-gradient={draft.gradient}
     >
       <div className="card-studio-block-head">
-        <h3 id="card-studio-look">Site look</h3>
+        <h3 id="card-studio-look">Background and titles</h3>
         <span>Previewed before Apply</span>
       </div>
       <p className="look-studio-note">

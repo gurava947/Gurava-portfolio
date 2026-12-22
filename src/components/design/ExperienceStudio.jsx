@@ -11,7 +11,7 @@ import DesignToolbar from "./DesignToolbar";
 import SavedDesigns from "./SavedDesigns";
 
 // The first thing on the settings page. Every change applies to the whole site at once.
-export default function ExperienceStudio({ sharedDesign, ...design }) {
+export default function ExperienceStudio({ sharedDesign, onOpenSection, ...design }) {
   const { settings, onApply, onSettings } = design;
   const [answered, setAnswered] = useState(false);
   const shared = useMemo(() => (sharedDesign ? designFromParam(sharedDesign, DESIGN_GROUPS) : null), [sharedDesign]);
@@ -42,7 +42,7 @@ export default function ExperienceStudio({ sharedDesign, ...design }) {
       </DesignToolbar>
       <div className="design-columns">
         <div>
-          <DesignPanels {...design} />
+          <DesignPanels {...design} onOpenSection={onOpenSection} />
           <SavedDesigns settings={settings} onApply={onApply} />
         </div>
         <div className="design-preview folio-scope">

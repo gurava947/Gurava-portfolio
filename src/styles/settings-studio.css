@@ -5,9 +5,8 @@
 
 /* Card studio: the settings page scrolls as one document, not as nested pane-sized viewports. */
 .card-studio {
-  display: grid;
-  grid-template-rows: auto auto auto;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 13px;
   width: 100%;
   min-width: 0;
@@ -88,21 +87,23 @@
 .card-studio-controls > .card-ui-settings {
   flex: 0 0 auto;
   min-width: 0;
-  scroll-margin-top: 52px;
-}
+  }
 
+/* Sticks right under the site menu. CardStudio measures the menu, which has one row or two. */
 .card-studio-nav {
   position: sticky;
-  top: 88px;
-  z-index: 4;
-  flex: 0 0 auto;
+  top: calc(var(--studio-header, 88px) - 6px);
+  z-index: 6;
   display: grid;
   width: 100%;
   min-width: 0;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  padding: 8px 0 9px;
-  background: linear-gradient(180deg, var(--theme-card-bg) 74%, transparent);
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 6px 18px;
+  padding: 9px 11px 11px;
+  border: 1px solid color-mix(in srgb, var(--theme-text) 10%, transparent);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--theme-card-bg) 97%, var(--theme-text));
 }
 
 .card-studio-nav-group {
@@ -119,8 +120,9 @@
 }
 
 .card-studio-nav-chip {
-  min-height: 32px;
-  padding: 4px 10px;
+  position: relative;
+  min-height: 34px;
+  padding: 4px 12px;
   border: 1px solid color-mix(in srgb, var(--theme-text) 12%, transparent);
   border-radius: 999px;
   background: color-mix(in srgb, var(--theme-text) 3%, transparent);
@@ -144,13 +146,24 @@
   color: color-mix(in srgb, var(--theme-primary) 72%, var(--theme-text));
 }
 
+/* A change in this section is still a draft. */
+.card-studio-nav-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d97706;
+}
+
 .card-studio-rail {
   position: sticky;
-  top: 88px;
+  top: calc(var(--studio-header, 88px) + var(--studio-nav, 70px) + 8px);
   display: flex;
   min-width: 0;
   min-height: 0;
-  max-height: calc(100dvh - 108px);
+  max-height: calc(100dvh - var(--studio-header, 88px) - var(--studio-nav, 70px) - 24px);
   align-self: start;
   flex-direction: column;
   gap: 12px;
@@ -822,11 +835,6 @@
 }
 
 @container studio (max-width: 1039.98px) {
-  .card-studio {
-    grid-template-rows: auto auto auto;
-    align-content: start;
-  }
-
   .card-studio-panes {
     min-height: auto;
     display: flex;
@@ -846,6 +854,41 @@
     border-bottom: 1px solid color-mix(in srgb, var(--theme-text) 9%, transparent);
   }
 
+  /* The section below draws its own preview, next to the controls that change it. */
+  .card-studio-panes[data-own-preview] > .card-studio-rail {
+    display: none;
+  }
+
+  /* One row to swipe, so the buttons never cover the settings they open. */
+  .card-studio-nav {
+    display: flex;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 7px 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .card-studio-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .card-studio-nav-group,
+  .card-studio-nav-group-chips {
+    display: contents;
+  }
+
+  .card-studio-nav-group-label {
+    display: none;
+  }
+
+  .card-studio-nav-chip {
+    min-height: 42px;
+    flex: 0 0 auto;
+    padding-inline: 15px;
+  }
+
   .card-studio-controls {
     flex: 0 0 auto;
     overflow: visible;
@@ -858,18 +901,6 @@
 }
 
 @media (max-width: 679.98px) {
-  .card-studio-nav {
-    top: 98px;
-  }
-
-  .card-studio-nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .card-studio-nav-group:last-child {
-    grid-column: 1 / -1;
-  }
-
   .card-studio-actions {
     align-items: flex-start;
     flex-direction: column;
@@ -970,9 +1001,17 @@
 
 .card-studio-quick-row {
   display: grid;
-  grid-template-columns: 58px minmax(0, 1fr);
+  grid-template-columns: 92px minmax(0, 1fr);
   align-items: center;
   gap: 8px;
+}
+
+/* The label goes above its options where the two would share too little room. */
+@container studio (max-width: 519.98px) {
+  .card-studio-quick-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
 }
 
 .card-studio-segments {
@@ -1129,7 +1168,7 @@
 .card-ui-range input {
   width: 100%;
   min-width: 0;
-  min-height: 22px;
+  min-height: 28px;
   margin: 0;
   appearance: none;
   background: transparent;

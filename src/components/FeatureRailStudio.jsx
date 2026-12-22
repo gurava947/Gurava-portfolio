@@ -59,14 +59,14 @@ function FeatureRailStudio({ settings, onChange, onPreviewChange, projects = [],
   return (
     <section className="card-studio-block rail-studio" aria-labelledby="card-studio-rail">
       <div className="card-studio-block-head">
-        <h3 id="card-studio-rail">Project card layout</h3>
+        <h3 id="card-studio-rail">Card slider</h3>
         <span>Applies immediately</span>
       </div>
       <p className="rail-studio-note">
         The suggested-builds rail on the home page, the &quot;More from&quot; rail on a project page,
         the catalogue&apos;s scrolling band and the 3D collection shelf. Every control changes them as
         you move it — there is nothing to apply. Two things keep their own mind: a size you set in
-        3D Settings wins here, because the shelf&apos;s posters are measured for depth, and the
+        The 3D shelf section wins here, because the shelf&apos;s posters are measured for depth, and the
         catalogue band is a grid whose paging is measured against its columns, so the direction and
         the arrows belong to the two card rails.
       </p>

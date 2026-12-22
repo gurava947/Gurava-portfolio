@@ -563,6 +563,7 @@
 
 .resume-certificate-title {
   display: inline-block;
+  padding-block: 4px;
   color: var(--theme-text, #18231d);
   font-size: 0.84rem;
   line-height: 1.45;

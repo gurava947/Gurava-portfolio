@@ -196,10 +196,11 @@ export const THREE_3D_GOVERNOR = Object.freeze({
   minTargetFrameMs: 16.7,
   maxTargetFrameMs: 33,
   step: 0.12,
-  bigStep: 0.4,
   floor: 0.35,
   ceiling: 1,
   samplesPerWindow: 30,
+  farOver: 1.4,
+  samplesWhenFar: 10,
   settleMs: 500,
   slowestEvery: 3,
 });

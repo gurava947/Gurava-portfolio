@@ -1,5 +1,5 @@
 import "../styles/settings-studio.css";
-import { lazy, memo, Suspense, useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
+import { Activity, lazy, memo, Suspense, useCallback, useDeferredValue, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CARD_QUICK_CONTROLS, CARD_STYLE_PRESETS, getActiveCardPresetId } from "../config/cardPresets";
 import { DEFAULT_CARD_UI_SETTINGS, DEFAULT_LOADER_SETTINGS, normalizeCardUISettings, normalizeLoaderSettings } from "../hooks/useTheme";
 import { getCardStyleVariables, sameCardSettings } from "../utils/cardStyle";
@@ -332,25 +332,26 @@ const CardUISettings = memo(function CardUISettings({ settings, onChange, themeM
 /* The studio sections, in the order they are mounted. `headingId` is the
  * `aria-labelledby` target already on each panel, so the jump list does not have to own those ids;
  * `selector` covers the one block (fine-tune) that has no heading of its own. */
+/* `ownPreview`: the panel draws a preview of its own, so a narrow screen leaves the shared one out. */
 const STUDIO_SECTIONS = [
-  { id: "presets", label: "Looks", headingId: "card-studio-presets" },
-  { id: "quick", label: "Quick style", headingId: "card-studio-quick" },
-  { id: "loader", label: "Loading", headingId: "card-studio-loader" },
-  { id: "look", label: "Site look", headingId: "card-studio-look" },
-  { id: "layout", label: "Layout", headingId: "card-studio-layout" },
-  { id: "effects", label: "Effects", headingId: "card-studio-effects" },
-  { id: "motion", label: "Motion", headingId: "card-studio-motion" },
-  { id: "shelf3d", label: "Shelf 3D", headingId: "card-studio-shelf-3d" },
-  { id: "rail", label: "Card rail", headingId: "card-studio-rail" },
-  { id: "stage3d", label: "Stage 3D", headingId: "card-studio-three-3d" },
-  { id: "resume", label: "Resume", headingId: "resume-project-presentation-heading" },
-  { id: "fine", label: "Fine-tune", selector: ".card-ui-settings" },
+  { id: "presets", label: "Card looks" },
+  { id: "quick", label: "Quick card style" },
+  { id: "fine", label: "Card details" },
+  { id: "effects", label: "3D cards", ownPreview: true },
+  { id: "motion", label: "Shelf motion", ownPreview: true },
+  { id: "shelf3d", label: "3D shelf", ownPreview: true },
+  { id: "rail", label: "Card slider", ownPreview: true },
+  { id: "stage3d", label: "3D background" },
+  { id: "look", label: "Background and titles" },
+  { id: "layout", label: "Page layouts", ownPreview: true },
+  { id: "resume", label: "Resume page" },
+  { id: "loader", label: "Loading signs", ownPreview: true },
 ];
 
 const STUDIO_SECTION_GROUPS = [
-  { id: "design", label: "Design", sectionIds: ["presets", "quick", "look", "layout", "resume", "fine"] },
-  { id: "motion-depth", label: "Motion & depth", sectionIds: ["effects", "motion", "shelf3d", "rail", "stage3d"] },
-  { id: "loading", label: "Loading", sectionIds: ["loader"] },
+  { id: "cards", label: "Cards", sectionIds: ["presets", "quick", "fine"] },
+  { id: "motion-depth", label: "Motion and 3D", sectionIds: ["effects", "motion", "shelf3d", "rail", "stage3d"] },
+  { id: "pages", label: "Pages", sectionIds: ["look", "layout", "resume", "loader"] },
 ].map((group) => ({
   ...group,
   sections: group.sectionIds
@@ -358,20 +359,28 @@ const STUDIO_SECTION_GROUPS = [
     .filter(Boolean),
 }));
 
-const STUDIO_NAV_FALLBACK_OFFSET = 48;
-const STUDIO_PAGE_HEADER_OFFSET = 96;
+// One empty list for every render: the panels redraw their previews when a list changes.
+const NONE = [];
 
-function studioSectionElement(section, pane) {
-  if (!pane) return null;
-  if (section.selector) return pane.querySelector(section.selector);
-  const heading = document.getElementById(section.headingId);
-  return (heading?.closest("section") || heading) ?? null;
-}
+/* The sections whose changes wait for the Apply button at the foot of the studio. */
+const CARD_SECTIONS = ["presets", "quick", "fine"];
 
-function studioNavOffset(pane) {
-  const nav = pane?.querySelector(".card-studio-nav");
-  const pageOffset = pane?.closest(".settings-workbench") ? STUDIO_PAGE_HEADER_OFFSET : 8;
-  return nav ? nav.getBoundingClientRect().height + pageOffset : STUDIO_NAV_FALLBACK_OFFSET;
+/* The section buttons and the preview stick below the site menu, which is one row on some screens and
+   two on others, so its height is measured. */
+function useStickyOffsets(studioRef, navRef) {
+  useEffect(() => {
+    const studio = studioRef.current;
+    const header = document.querySelector(".portfolio-nav");
+    if (!studio || typeof ResizeObserver === "undefined") return undefined;
+    const measure = () => {
+      if (header) studio.style.setProperty("--studio-header", `${header.offsetHeight}px`);
+      studio.style.setProperty("--studio-nav", `${navRef.current?.offsetHeight || 0}px`);
+    };
+    const observer = new ResizeObserver(measure);
+    if (header) observer.observe(header);
+    if (navRef.current) observer.observe(navRef.current);
+    return () => observer.disconnect();
+  }, [studioRef, navRef]);
 }
 
 export default function CardStudio({
@@ -379,8 +388,8 @@ export default function CardStudio({
   onApply,
   themeMode,
   previewProject,
-  previewProjects = [],
-  previewCertificates = [],
+  previewProjects = NONE,
+  previewCertificates = NONE,
   copy = {},
   loaderSettings,
   layoutSettings,
@@ -399,8 +408,8 @@ export default function CardStudio({
   reducedMotion = false,
   lookSettings,
   onLookApply,
-  shelfCollections = [],
-  shelfProjects = [],
+  shelfCollections = NONE,
+  shelfProjects = NONE,
   resumeProjectLayout,
   onResumeProjectLayoutChange,
   resumeProjectDensity,
@@ -409,6 +418,7 @@ export default function CardStudio({
   onResumeLayoutModeChange,
   resumeSurface,
   onResumeSurfaceChange,
+  wanted = null,
 }) {
   const appliedLoader = loaderSettings || DEFAULT_LOADER_SETTINGS;
   const [draftCardUI, setDraftCardUI] = useState(settings);
@@ -417,8 +427,13 @@ export default function CardStudio({
   const [previewOpen, setPreviewOpen] = useState(false);
   const appliedCardRef = useRef(settings);
   const appliedLoaderRef = useRef(appliedLoader);
-  const controlsRef = useRef(null);
-  const [activeSection, setActiveSection] = useState(STUDIO_SECTIONS[0].id);
+  const studioRef = useRef(null);
+  const navRef = useRef(null);
+  const panesRef = useRef(null);
+  /* One section is on the page at a time. The button answers at once and the section follows. */
+  const [picked, setPicked] = useState(STUDIO_SECTIONS[0].id);
+  const activeSection = useDeferredValue(picked);
+  const [opened, setOpened] = useState([STUDIO_SECTIONS[0].id]);
   const [studioPreviews, setStudioPreviews] = useState({});
   const cardDirty = !sameCardSettings(draftCardUI, settings);
   const loaderDirty = !sameCardSettings(draftLoader, appliedLoader);
@@ -451,67 +466,34 @@ export default function CardStudio({
     appliedLoaderRef.current = appliedLoader;
   }, [settings, appliedLoader, draftCardUI, draftLoader]);
 
-  /* Which section the viewport is currently showing. Observed rather than measured on scroll:
-     the column is tall enough that a scroll handler would run layout on every frame of a flick.
-     Of the panels crossing the band, the one whose top edge sits nearest the line under the chip
-     row wins; sorting by the band instead highlighted the tall panel before the one asked for.
-     Re-attached when the pane resizes so its active-section measure follows the responsive layout. */
-  useEffect(() => {
-    const pane = controlsRef.current;
-    if (!pane || typeof IntersectionObserver === "undefined") return undefined;
-    let observer = null;
-    const crossing = new Set();
-    const attach = () => {
-      const sections = STUDIO_SECTIONS
-        .map((section) => studioSectionElement(section, pane))
-        .filter(Boolean);
-      crossing.clear();
-      observer?.disconnect();
-      observer = new IntersectionObserver((entries) => {
-        const navOffset = studioNavOffset(pane);
-        let line = navOffset;
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) crossing.add(entry.target);
-          else crossing.delete(entry.target);
-          if (entry.rootBounds) line = entry.rootBounds.top + navOffset;
-        });
-        let nearest = null;
-        let nearestGap = Number.POSITIVE_INFINITY;
-        crossing.forEach((element) => {
-          const gap = Math.abs(element.getBoundingClientRect().top - line);
-          if (gap < nearestGap) {
-            nearestGap = gap;
-            nearest = element;
-          }
-        });
-        if (!nearest) return;
-        const match = STUDIO_SECTIONS.find((section) => studioSectionElement(section, pane) === nearest);
-        if (match) setActiveSection(match.id);
-      }, { rootMargin: "-24% 0px -60% 0px", threshold: 0 });
-      sections.forEach((el) => observer.observe(el));
-    };
-    attach();
-    let resize;
-    if (typeof ResizeObserver !== "undefined") {
-      resize = new ResizeObserver(attach);
-      resize.observe(pane);
-    }
-    return () => {
-      resize?.disconnect();
-      observer?.disconnect();
-    };
+  useStickyOffsets(studioRef, navRef);
+
+  const pickSection = useCallback((id) => {
+    setPicked(id);
+    setOpened((current) => (current.includes(id) ? current : [...current, id]));
   }, []);
 
-  const focusSection = (section) => {
-    const pane = controlsRef.current;
-    const target = studioSectionElement(section, pane);
-    if (!pane || !target) return;
-    setActiveSection(section.id);
-    window.scrollTo({
-      top: window.scrollY + target.getBoundingClientRect().top - studioNavOffset(pane),
-      behavior: "instant",
-    });
-  };
+  // A button in the upper half of the page asked for one of these sections.
+  useEffect(() => {
+    if (!wanted) return;
+    pickSection(wanted.section);
+    studioRef.current.scrollIntoView({ block: "start" });
+    navRef.current.querySelector(`[data-section="${wanted.section}"]`)?.focus({ preventScroll: true });
+  }, [wanted, pickSection]);
+
+  // A section opened from halfway down the last one starts at its top, right under the buttons.
+  const shownRef = useRef(activeSection);
+  useLayoutEffect(() => {
+    if (shownRef.current === activeSection) return;
+    shownRef.current = activeSection;
+    const nav = navRef.current;
+    const hidden = panesRef.current.getBoundingClientRect().top - nav.getBoundingClientRect().bottom;
+    if (hidden < 0) window.scrollBy({ top: hidden, behavior: "instant" });
+    const chip = nav.querySelector('[aria-current="true"]');
+    if (chip && nav.scrollWidth > nav.clientWidth) {
+      nav.scrollTo({ left: chip.offsetLeft - (nav.clientWidth - chip.offsetWidth) / 2, behavior: "instant" });
+    }
+  }, [activeSection]);
 
   /* Stable because every fine-tune row is memoised against it: a new closure per render would make
      all thirty rows look changed on each dial tick, which is the cost this whole pass removes. */
@@ -566,10 +548,10 @@ export default function CardStudio({
 
   const activeSectionDetails = STUDIO_SECTIONS.find((section) => section.id === activeSection);
   const activeSectionPreview = studioPreviews[activeSection];
-  const usesCardPreview = ["presets", "quick", "fine"].includes(activeSection);
-  const previewIsDirty = activeSectionPreview?.dirty ?? (
-    usesCardPreview ? cardDirty : activeSection === "loader" ? loaderDirty : false
-  );
+  const usesCardPreview = CARD_SECTIONS.includes(activeSection);
+  const isUnsaved = (id) => studioPreviews[id]?.dirty
+    ?? (CARD_SECTIONS.includes(id) ? cardDirty : id === "loader" && loaderDirty);
+  const previewIsDirty = isUnsaved(activeSection);
   const previewStatus = previewIsDirty
     ? (copy.previewDirty || "Unsaved draft")
     : activeSection === "rail"
@@ -634,330 +616,358 @@ export default function CardStudio({
     )
   );
 
+  const panels = {
+    presets: (
+      <section className="card-studio-block card-studio-presets-block" aria-labelledby="card-studio-presets">
+        <div className="card-studio-block-head">
+          <h3 id="card-studio-presets">{copy.presetsLabel || "Card looks"}</h3>
+          <span>{copy.presetsHint || "Complete styles you can adjust"}</span>
+        </div>
+        <div className="card-studio-presets" role="group" aria-label={copy.presetsLabel || "Card looks"}>
+          {CARD_STYLE_PRESETS.map((preset) => {
+            const active = activePresetId === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                className={`card-studio-preset${active ? " is-active" : ""}`}
+                aria-pressed={active}
+                onClick={() => applyPreset(preset)}
+              >
+                <span className={`card-studio-swatch is-${preset.id}`} aria-hidden="true"><span /><span /></span>
+                <span className="card-studio-preset-copy">
+                  <strong>{preset.label}</strong>
+                  <small>{preset.note}</small>
+                </span>
+                {active && <span className="card-studio-preset-check" aria-hidden="true"><ProfileIcon name="check" /></span>}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    ),
+    quick: (
+      <section className="card-studio-block card-studio-quick-block" aria-labelledby="card-studio-quick">
+        <div className="card-studio-block-head">
+          <h3 id="card-studio-quick">{copy.quickLabel || "Quick card style"}</h3>
+          <span>{copy.quickHint || "Common adjustments, one tap away"}</span>
+        </div>
+        <div className="card-studio-quick">
+          {CARD_QUICK_CONTROLS.map((control) => {
+            const activeValue = control.getActive(draftCardUI);
+            return (
+              <div className="card-studio-quick-row" key={control.id}>
+                <span className="card-studio-quick-label">{control.label}</span>
+                <div className="card-studio-segments" role="group" aria-label={control.label}>
+                  {control.options.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      className="card-studio-segment"
+                      aria-pressed={activeValue === option.value}
+                      onClick={() => applyQuick(control, option)}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    ),
+    loader: (
+      <section className="card-studio-block card-studio-loader-block" aria-labelledby="card-studio-loader">
+        <div className="card-studio-block-head">
+          <h3 id="card-studio-loader">{copy.loaderLabel || "Loading signs"}</h3>
+          <span>{copy.loaderHint || "Previewed before Apply"}</span>
+        </div>
+        <div className="loader-studio">
+          <div className="loader-studio-controls">
+            <div className="card-studio-quick-row">
+              <span className="card-studio-quick-label">Display</span>
+              <div className="card-studio-segments" role="group" aria-label="Loading indicator display">
+                <button
+                  type="button"
+                  className="card-studio-segment"
+                  aria-pressed={loader.enabled}
+                  onClick={() => updateDraftLoader({ enabled: true })}
+                >
+                  On
+                </button>
+                <button
+                  type="button"
+                  className="card-studio-segment"
+                  aria-pressed={!loader.enabled}
+                  onClick={() => updateDraftLoader({ enabled: false })}
+                >
+                  Off
+                </button>
+              </div>
+            </div>
+            <div className="card-studio-quick-row">
+              <span className="card-studio-quick-label">Style</span>
+              <div className="card-studio-segments" role="group" aria-label="Loading indicator style">
+                {[["ring", "Ring"], ["dots", "Dots"], ["bar", "Bar"]].map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className="card-studio-segment"
+                    aria-pressed={loader.style === value}
+                    onClick={() => updateDraftLoader({ style: value })}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="card-studio-quick-row">
+              <span className="card-studio-quick-label">Speed</span>
+              <div className="card-studio-segments" role="group" aria-label="Loading indicator speed">
+                {[["calm", "Calm"], ["normal", "Normal"], ["fast", "Fast"]].map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className="card-studio-segment"
+                    aria-pressed={loader.speed === value}
+                    onClick={() => updateDraftLoader({ speed: value })}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <label className="card-ui-toggle" htmlFor="card-ui-loader-labels">
+              <input
+                id="card-ui-loader-labels"
+                type="checkbox"
+                checked={loader.labels}
+                onChange={(event) => updateDraftLoader({ labels: event.target.checked })}
+              />
+              <span>{copy.loaderText || "Show loading text"}</span>
+            </label>
+          </div>
+          <div className="loader-studio-sample" aria-hidden="true">
+            <span className="loader-studio-sample-label">{copy.loaderSample || "Live sample"}</span>
+            <LoadSpinner settings={loader} label={copy.loaderSampleLabel || "Loading your content"} size="lg" />
+            {!loader.enabled && !loader.labels && (
+              <span className="loader-studio-off">{copy.loaderOff || "Indicators are off"}</span>
+            )}
+          </div>
+        </div>
+      </section>
+    ),
+    look: (
+      <SiteLookStudio
+        settings={lookSettings}
+        onApply={onLookApply}
+        onPreviewChange={updateStudioPreview}
+      />
+    ),
+    layout: (
+      <LayoutStudio
+        settings={layoutSettings}
+        onApply={onLayoutApply}
+        previewProject={previewProject}
+        previewProjects={previewProjects}
+        previewCertificates={previewCertificates}
+        cardUI={previewCardUI}
+        collections={shelfCollections}
+        onPreviewChange={updateStudioPreview}
+      />
+    ),
+    resume: (
+      <section className="card-studio-block" aria-labelledby="resume-project-presentation-heading">
+        <div className="card-studio-block-head">
+          <h3 id="resume-project-presentation-heading">Resume page</h3>
+          <span>Applies across /resume</span>
+        </div>
+        <div className="card-studio-quick">
+          <div className="card-studio-quick-row">
+            <span className="card-studio-quick-label">Sections</span>
+            <div className="card-studio-segments resume-studio-segments" role="group" aria-label="Resume section layout">
+              {[
+                ["cards", "Cards", "grid_view"],
+                ["tree", "Tree", "account_tree"],
+                ["horizontal", "Horizontal", "view_carousel"],
+              ].map(([value, label, icon]) => (
+                <button
+                  key={value}
+                  type="button"
+                  className="card-studio-segment"
+                  aria-pressed={resumeLayoutMode === value}
+                  onClick={() => onResumeLayoutModeChange?.(value)}
+                >
+                  <MaterialSymbol name={icon} /> {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="card-studio-quick-row">
+            <span className="card-studio-quick-label">Background</span>
+            <div className="card-studio-segments resume-studio-segments" role="group" aria-label="Resume card background">
+              {[
+                ["theme", "Theme", "palette"],
+                ["soft", "Soft", "blur_on"],
+                ["glass", "Glass", "layers"],
+                ["contrast", "Tint", "contrast"],
+              ].map(([value, label, icon]) => (
+                <button
+                  key={value}
+                  type="button"
+                  className="card-studio-segment"
+                  aria-pressed={resumeSurface === value}
+                  onClick={() => onResumeSurfaceChange?.(value)}
+                >
+                  <MaterialSymbol name={icon} /> {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="card-studio-quick-row">
+            <span className="card-studio-quick-label">Layout</span>
+            <div className="card-studio-segments resume-studio-segments" role="group" aria-label="Resume project layout">
+              {[
+                ["cards", "Cards", "grid_view"],
+                ["tree", "Tree", "account_tree"],
+                ["list", "List", "view_list"],
+              ].map(([value, label, icon]) => (
+                <button
+                  key={value}
+                  type="button"
+                  className="card-studio-segment"
+                  aria-pressed={resumeProjectLayout === value}
+                  onClick={() => onResumeProjectLayoutChange?.(value)}
+                >
+                  <MaterialSymbol name={icon} /> {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="card-studio-quick-row">
+            <span className="card-studio-quick-label">Density</span>
+            <div className="card-studio-segments resume-studio-segments" role="group" aria-label="Resume project density">
+              {[
+                ["comfortable", "Comfortable", "density_medium"],
+                ["compact", "Compact", "density_small"],
+              ].map(([value, label, icon]) => (
+                <button
+                  key={value}
+                  type="button"
+                  className="card-studio-segment"
+                  aria-pressed={resumeProjectDensity === value}
+                  onClick={() => onResumeProjectDensityChange?.(value)}
+                >
+                  <MaterialSymbol name={icon} /> {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    ),
+    effects: (
+      <CardEffectsStudio
+        settings={effectsSettings}
+        onApply={onEffectsApply}
+        cardUI={previewCardUI}
+        previewProject={previewProject}
+        previewProjects={previewProjects}
+        previewCertificates={previewCertificates}
+        onPreviewChange={updateStudioPreview}
+      />
+    ),
+    motion: (
+      <CardMotionStudio
+        settings={motionSettings}
+        onApply={onMotionApply}
+        collections={shelfCollections}
+        projects={shelfProjects}
+        shelf3d={shelf3dSettings}
+        onPreviewChange={updateStudioPreview}
+      />
+    ),
+    shelf3d: (
+      <Shelf3DStudio
+        settings={shelf3dSettings}
+        onApply={onShelf3dApply}
+        collections={shelfCollections}
+        projects={shelfProjects}
+        motion={motionSettings}
+        onPreviewChange={updateStudioPreview}
+      />
+    ),
+    rail: (
+      <FeatureRailStudio
+        settings={featureRailSettings}
+        onChange={onFeatureRailChange}
+        onPreviewChange={updateStudioPreview}
+        projects={previewProjects}
+        cardUI={previewCardUI}
+        fx={effectsSettings}
+      />
+    ),
+    stage3d: (
+      <Three3DStudio
+        settings={three3dSettings}
+        onApply={onThree3dApply}
+        onPreviewChange={updateStudioPreview}
+        previewInRail
+        projects={shelfProjects}
+        palette={three3dPalette}
+        reducedMotion={reducedMotion}
+      />
+    ),
+    fine: (
+      <CardUISettings settings={draftCardUI} onChange={updateDraftCardUI} themeMode={themeMode} />
+    ),
+  };
+
   return (
-    <div className="card-studio">
+    <div className="card-studio" ref={studioRef}>
       <div className="card-studio-intro">
         <p>{copy.description || "Preview a look on a real card, then Apply to keep it everywhere."}</p>
         <span className="card-studio-scope"><ProfileIcon name="sliders" /> {copy.scope || "Global card style"}</span>
       </div>
 
-      {/* Keep the full controls in the document flow. The preview rail sticks beside them on wide
-          screens and moves above them when the workbench narrows. */}
-      <div className="card-studio-panes">
-        <div className="card-studio-controls" ref={controlsRef}>
-          <nav className="card-studio-nav" aria-label="Studio sections">
-            {STUDIO_SECTION_GROUPS.map((group) => (
-              <div className="card-studio-nav-group" key={group.id}>
-                <span className="card-studio-nav-group-label">{group.label}</span>
-                <div className="card-studio-nav-group-chips">
-                  {group.sections.map((section) => (
-                    <button
-                      key={section.id}
-                      type="button"
-                      className="card-studio-nav-chip"
-                      aria-current={activeSection === section.id ? "true" : undefined}
-                      onClick={() => focusSection(section)}
-                    >
-                      {section.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </nav>
-
-          <section className="card-studio-block card-studio-presets-block" aria-labelledby="card-studio-presets">
-            <div className="card-studio-block-head">
-              <h3 id="card-studio-presets">{copy.presetsLabel || "Curated looks"}</h3>
-              <span>{copy.presetsHint || "Complete styles you can adjust"}</span>
+      <nav className="card-studio-nav" aria-label="Studio sections" ref={navRef}>
+        {STUDIO_SECTION_GROUPS.map((group) => (
+          <div className="card-studio-nav-group" key={group.id}>
+            <span className="card-studio-nav-group-label">{group.label}</span>
+            <div className="card-studio-nav-group-chips">
+              {group.sections.map((section) => (
+                <button
+                  key={section.id}
+                  type="button"
+                  className="card-studio-nav-chip"
+                  aria-current={picked === section.id ? "true" : undefined}
+                  data-section={section.id}
+                  onClick={() => pickSection(section.id)}
+                >
+                  {section.label}
+                  {isUnsaved(section.id) && (
+                    <span className="card-studio-nav-dot"><span className="visually-hidden">, not applied yet</span></span>
+                  )}
+                </button>
+              ))}
             </div>
-            <div className="card-studio-presets" role="group" aria-label={copy.presetsLabel || "Curated looks"}>
-              {CARD_STYLE_PRESETS.map((preset) => {
-                const active = activePresetId === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    className={`card-studio-preset${active ? " is-active" : ""}`}
-                    aria-pressed={active}
-                    onClick={() => applyPreset(preset)}
-                  >
-                    <span className={`card-studio-swatch is-${preset.id}`} aria-hidden="true"><span /><span /></span>
-                    <span className="card-studio-preset-copy">
-                      <strong>{preset.label}</strong>
-                      <small>{preset.note}</small>
-                    </span>
-                    {active && <span className="card-studio-preset-check" aria-hidden="true"><ProfileIcon name="check" /></span>}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
+          </div>
+        ))}
+      </nav>
 
-          <section className="card-studio-block card-studio-quick-block" aria-labelledby="card-studio-quick">
-            <div className="card-studio-block-head">
-              <h3 id="card-studio-quick">{copy.quickLabel || "Quick style"}</h3>
-              <span>{copy.quickHint || "Common adjustments, one tap away"}</span>
-            </div>
-            <div className="card-studio-quick">
-              {CARD_QUICK_CONTROLS.map((control) => {
-                const activeValue = control.getActive(draftCardUI);
-                return (
-                  <div className="card-studio-quick-row" key={control.id}>
-                    <span className="card-studio-quick-label">{control.label}</span>
-                    <div className="card-studio-segments" role="group" aria-label={control.label}>
-                      {control.options.map((option) => (
-                        <button
-                          key={option.value}
-                          type="button"
-                          className="card-studio-segment"
-                          aria-pressed={activeValue === option.value}
-                          onClick={() => applyQuick(control, option)}
-                        >
-                          {option.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          <section className="card-studio-block card-studio-loader-block" aria-labelledby="card-studio-loader">
-            <div className="card-studio-block-head">
-              <h3 id="card-studio-loader">{copy.loaderLabel || "Loading indicators"}</h3>
-              <span>{copy.loaderHint || "Previewed before Apply"}</span>
-            </div>
-            <div className="loader-studio">
-              <div className="loader-studio-controls">
-                <div className="card-studio-quick-row">
-                  <span className="card-studio-quick-label">Display</span>
-                  <div className="card-studio-segments" role="group" aria-label="Loading indicator display">
-                    <button
-                      type="button"
-                      className="card-studio-segment"
-                      aria-pressed={loader.enabled}
-                      onClick={() => updateDraftLoader({ enabled: true })}
-                    >
-                      On
-                    </button>
-                    <button
-                      type="button"
-                      className="card-studio-segment"
-                      aria-pressed={!loader.enabled}
-                      onClick={() => updateDraftLoader({ enabled: false })}
-                    >
-                      Off
-                    </button>
-                  </div>
-                </div>
-                <div className="card-studio-quick-row">
-                  <span className="card-studio-quick-label">Style</span>
-                  <div className="card-studio-segments" role="group" aria-label="Loading indicator style">
-                    {[["ring", "Ring"], ["dots", "Dots"], ["bar", "Bar"]].map(([value, label]) => (
-                      <button
-                        key={value}
-                        type="button"
-                        className="card-studio-segment"
-                        aria-pressed={loader.style === value}
-                        onClick={() => updateDraftLoader({ style: value })}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="card-studio-quick-row">
-                  <span className="card-studio-quick-label">Speed</span>
-                  <div className="card-studio-segments" role="group" aria-label="Loading indicator speed">
-                    {[["calm", "Calm"], ["normal", "Normal"], ["fast", "Fast"]].map(([value, label]) => (
-                      <button
-                        key={value}
-                        type="button"
-                        className="card-studio-segment"
-                        aria-pressed={loader.speed === value}
-                        onClick={() => updateDraftLoader({ speed: value })}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <label className="card-ui-toggle" htmlFor="card-ui-loader-labels">
-                  <input
-                    id="card-ui-loader-labels"
-                    type="checkbox"
-                    checked={loader.labels}
-                    onChange={(event) => updateDraftLoader({ labels: event.target.checked })}
-                  />
-                  <span>{copy.loaderText || "Show loading text"}</span>
-                </label>
-              </div>
-              <div className="loader-studio-sample" aria-hidden="true">
-                <span className="loader-studio-sample-label">{copy.loaderSample || "Live sample"}</span>
-                <LoadSpinner settings={loader} label={copy.loaderSampleLabel || "Loading your content"} size="lg" />
-                {!loader.enabled && !loader.labels && (
-                  <span className="loader-studio-off">{copy.loaderOff || "Indicators are off"}</span>
-                )}
-              </div>
-            </div>
-          </section>
-
-          <SiteLookStudio
-            settings={lookSettings}
-            onApply={onLookApply}
-            onPreviewChange={updateStudioPreview}
-          />
-
-          <LayoutStudio
-            settings={layoutSettings}
-            onApply={onLayoutApply}
-            previewProject={previewProject}
-            previewProjects={previewProjects}
-            previewCertificates={previewCertificates}
-            cardUI={previewCardUI}
-            collections={shelfCollections}
-            onPreviewChange={updateStudioPreview}
-          />
-
-          <section className="card-studio-block" aria-labelledby="resume-project-presentation-heading">
-            <div className="card-studio-block-head">
-              <h3 id="resume-project-presentation-heading">Resume presentation</h3>
-              <span>Applies across /resume</span>
-            </div>
-            <div className="card-studio-quick">
-              <div className="card-studio-quick-row">
-                <span className="card-studio-quick-label">Sections</span>
-                <div className="card-studio-segments resume-studio-segments" role="group" aria-label="Resume section layout">
-                  {[
-                    ["cards", "Cards", "grid_view"],
-                    ["tree", "Tree", "account_tree"],
-                    ["horizontal", "Horizontal", "view_carousel"],
-                  ].map(([value, label, icon]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      className="card-studio-segment"
-                      aria-pressed={resumeLayoutMode === value}
-                      onClick={() => onResumeLayoutModeChange?.(value)}
-                    >
-                      <MaterialSymbol name={icon} /> {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="card-studio-quick-row">
-                <span className="card-studio-quick-label">Background</span>
-                <div className="card-studio-segments resume-studio-segments" role="group" aria-label="Resume card background">
-                  {[
-                    ["theme", "Theme", "palette"],
-                    ["soft", "Soft", "blur_on"],
-                    ["glass", "Glass", "layers"],
-                    ["contrast", "Tint", "contrast"],
-                  ].map(([value, label, icon]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      className="card-studio-segment"
-                      aria-pressed={resumeSurface === value}
-                      onClick={() => onResumeSurfaceChange?.(value)}
-                    >
-                      <MaterialSymbol name={icon} /> {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="card-studio-quick-row">
-                <span className="card-studio-quick-label">Layout</span>
-                <div className="card-studio-segments resume-studio-segments" role="group" aria-label="Resume project layout">
-                  {[
-                    ["cards", "Cards", "grid_view"],
-                    ["tree", "Tree", "account_tree"],
-                    ["list", "List", "view_list"],
-                  ].map(([value, label, icon]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      className="card-studio-segment"
-                      aria-pressed={resumeProjectLayout === value}
-                      onClick={() => onResumeProjectLayoutChange?.(value)}
-                    >
-                      <MaterialSymbol name={icon} /> {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="card-studio-quick-row">
-                <span className="card-studio-quick-label">Density</span>
-                <div className="card-studio-segments resume-studio-segments" role="group" aria-label="Resume project density">
-                  {[
-                    ["comfortable", "Comfortable", "density_medium"],
-                    ["compact", "Compact", "density_small"],
-                  ].map(([value, label, icon]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      className="card-studio-segment"
-                      aria-pressed={resumeProjectDensity === value}
-                      onClick={() => onResumeProjectDensityChange?.(value)}
-                    >
-                      <MaterialSymbol name={icon} /> {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <CardEffectsStudio
-            settings={effectsSettings}
-            onApply={onEffectsApply}
-            cardUI={previewCardUI}
-            previewProject={previewProject}
-            previewProjects={previewProjects}
-            previewCertificates={previewCertificates}
-            onPreviewChange={updateStudioPreview}
-          />
-
-          <CardMotionStudio
-            settings={motionSettings}
-            onApply={onMotionApply}
-            collections={shelfCollections}
-            projects={shelfProjects}
-            shelf3d={shelf3dSettings}
-            onPreviewChange={updateStudioPreview}
-          />
-
-          <Shelf3DStudio
-            settings={shelf3dSettings}
-            onApply={onShelf3dApply}
-            collections={shelfCollections}
-            projects={shelfProjects}
-            motion={motionSettings}
-            onPreviewChange={updateStudioPreview}
-          />
-
-          <FeatureRailStudio
-            settings={featureRailSettings}
-            onChange={onFeatureRailChange}
-            onPreviewChange={updateStudioPreview}
-            projects={previewProjects}
-            cardUI={previewCardUI}
-            fx={effectsSettings}
-          />
-
-          <Three3DStudio
-            settings={three3dSettings}
-            onApply={onThree3dApply}
-            onPreviewChange={updateStudioPreview}
-            previewInRail={activeSection === "stage3d"}
-            projects={shelfProjects}
-            palette={three3dPalette}
-            reducedMotion={reducedMotion}
-          />
-
-          <CardUISettings settings={draftCardUI} onChange={updateDraftCardUI} themeMode={themeMode} />
+      {/* One section at a time. The others keep their drafts but draw nothing, so the page stays short
+          and quick to scroll. The preview sits beside the controls on wide screens and above them on
+          narrow ones. */}
+      <div className="card-studio-panes" ref={panesRef} data-own-preview={activeSectionDetails.ownPreview || undefined}>
+        <div className="card-studio-controls">
+          {STUDIO_SECTIONS.filter((section) => opened.includes(section.id)).map((section) => (
+            <Activity key={section.id} mode={section.id === activeSection ? "visible" : "hidden"}>
+              <Suspense fallback={<LoadSpinner settings={appliedLoader} label="Loading these settings" />}>
+                {panels[section.id]}
+              </Suspense>
+            </Activity>
+          ))}
         </div>
 
         <aside className="card-studio-rail" aria-label="Live preview">
@@ -965,7 +975,7 @@ export default function CardStudio({
             <div className="card-studio-block-head">
               <h3 id="card-studio-preview">{copy.previewLabel || "Live preview"}</h3>
               <span className={`card-studio-preview-hint${dirty ? " is-dirty" : ""}`}>
-                <i aria-hidden="true" /> {activeSectionDetails?.label || "Style"} · {previewStatus}
+                <i aria-hidden="true" /> {activeSectionDetails.label} · {previewStatus}
               </span>
             </div>
             <div className="card-studio-preview">
@@ -986,26 +996,28 @@ export default function CardStudio({
         </aside>
       </div>
 
-      <div className="card-studio-actions">
-        <div className="card-studio-actions-status">
-          <span className={`card-studio-actions-dot${dirty ? " is-dirty" : ""}`} aria-hidden="true" />
-          <span>{dirty ? (copy.unsaved || "Unsaved preview") : (copy.saved || "All changes applied")}</span>
+      {(usesCardPreview || activeSection === "loader" || dirty) && (
+        <div className="card-studio-actions">
+          <div className="card-studio-actions-status">
+            <span className={`card-studio-actions-dot${dirty ? " is-dirty" : ""}`} aria-hidden="true" />
+            <span>{dirty ? (copy.unsaved || "Unsaved preview") : (copy.saved || "All changes applied")}</span>
+          </div>
+          <div className="card-studio-actions-buttons">
+            <button type="button" className="card-studio-action is-preview" onClick={openPreview} disabled={!dialogProjects.length}>
+              <ProfileIcon name="eye" /> {copy.previewAction || "Preview"}
+            </button>
+            <button type="button" className="card-studio-action is-reset" onClick={resetDraft}>
+              {copy.resetDefault || "Reset to default"}
+            </button>
+            <button type="button" className="card-studio-action is-cancel" onClick={cancelDraft}>
+              {copy.cancel || "Cancel"}
+            </button>
+            <button type="button" className="card-studio-action is-apply" onClick={applyDraft} disabled={!dirty}>
+              <ProfileIcon name="check" /> {copy.apply || "Apply"}
+            </button>
+          </div>
         </div>
-        <div className="card-studio-actions-buttons">
-          <button type="button" className="card-studio-action is-preview" onClick={openPreview} disabled={!dialogProjects.length}>
-            <ProfileIcon name="eye" /> {copy.previewAction || "Preview"}
-          </button>
-          <button type="button" className="card-studio-action is-reset" onClick={resetDraft}>
-            {copy.resetDefault || "Reset to default"}
-          </button>
-          <button type="button" className="card-studio-action is-cancel" onClick={cancelDraft}>
-            {copy.cancel || "Cancel"}
-          </button>
-          <button type="button" className="card-studio-action is-apply" onClick={applyDraft} disabled={!dirty}>
-            <ProfileIcon name="check" /> {copy.apply || "Apply"}
-          </button>
-        </div>
-      </div>
+      )}
       <p className="visually-hidden" role="status" aria-live="polite">{announcement}</p>
       <CardPreviewDialog
         open={previewOpen}

@@ -459,6 +459,10 @@ html[data-fr-indicators="off"] .lab-card-rail-shell .lab-card-rail-page {
   line-height: 1.68;
 }
 
+.lab-catalog-hero .lab-eyebrow {
+  margin-bottom: 18px;
+}
+
 .lab-catalog-section {
   padding-top: 20px;
   padding-bottom: 56px;

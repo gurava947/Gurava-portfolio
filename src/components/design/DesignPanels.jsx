@@ -1,3 +1,4 @@
+import { startTransition } from "react";
 import { ANIMATION_CATALOG } from "../../config/animationCatalog";
 import { DESIGN_WORLDS } from "../../config/designWorlds";
 import { ANIMATION_IDS, COLOR_KEYS, MOTION_LEVELS, PALETTES, RANGES } from "../../config/experience";
@@ -20,6 +21,7 @@ const FORMS = options({
   brackets: "Code", cube: "Cube", bubble: "Chat", database: "Database", infinity: "Loop", chart: "Chart",
 });
 const LEVELS = options(Object.fromEntries(Object.entries(MOTION_LEVELS).map(([id, level]) => [id, level.label])));
+const MORE_MOTION = options({ effects: "3D cards", motion: "Shelf motion", shelf3d: "3D shelf", rail: "Card slider", stage3d: "3D background" });
 const COLOR_LABELS = { primary: "Main", secondary: "Second", accent: "Accent", background: "Background" };
 
 function Worlds({ mode, onApply }) {
@@ -32,7 +34,7 @@ function Worlds({ mode, onApply }) {
             key={world.id}
             type="button"
             style={{ "--a": colors.primary, "--b": colors.secondary, "--c": colors.accent, "--d": colors.background }}
-            onClick={() => onApply({ experience: world.experience, look: world.look, three3d: world.three3d })}
+            onClick={() => startTransition(() => onApply({ experience: world.experience, look: world.look, three3d: world.three3d }))}
           >
             <span className="design-world-art" aria-hidden="true"><i /><i /><i /></span>
             <strong>{world.label}</strong>
@@ -56,7 +58,7 @@ function Palettes({ experience, mode, current, onChange }) {
         <legend>Palette</legend>
         <div className="design-palettes">
           {Object.entries(PALETTES).map(([id, palette]) => (
-            <button key={id} type="button" aria-pressed={experience.palette === id} onClick={() => onChange({ palette: id })}>
+            <button key={id} type="button" aria-pressed={experience.palette === id} onClick={() => startTransition(() => onChange({ palette: id }))}>
               <span aria-hidden="true">
                 {COLOR_KEYS.map((key) => <i key={key} style={{ background: palette[mode][key] }} />)}
               </span>
@@ -91,8 +93,8 @@ function Animations({ experience, onChange }) {
   return (
     <>
       <div className="design-actions">
-        <button type="button" onClick={() => setMany(ANIMATION_IDS, true)}>Turn all on</button>
-        <button type="button" onClick={() => setMany(ANIMATION_IDS, false)}>Turn all off</button>
+        <button type="button" onClick={() => startTransition(() => setMany(ANIMATION_IDS, true))}>Turn all on</button>
+        <button type="button" onClick={() => startTransition(() => setMany(ANIMATION_IDS, false))}>Turn all off</button>
       </div>
       {experience.motion === "off" && <p className="design-hint">Motion is off, so none of these run until you pick another motion level.</p>}
       {ANIMATION_CATALOG.map((group) => {
@@ -117,7 +119,7 @@ function Animations({ experience, onChange }) {
 }
 
 // Every control for the site's design. The settings page and the floating panel both use it.
-export default function DesignPanels({ settings, onExperience, onThree3d, onLook, onApply }) {
+export default function DesignPanels({ settings, onExperience, onThree3d, onLook, onApply, onOpenSection }) {
   const { experience, three3d, look, mode } = settings;
   const set = (key) => (value) => onExperience({ [key]: value });
   const setScene = (key) => (value) => onThree3d({ [key]: value });
@@ -161,6 +163,16 @@ export default function DesignPanels({ settings, onExperience, onThree3d, onLook
         <Segments label="Name in the hero" options={HERO_TEXT_STYLES} value={look.heroText} onChange={(heroText) => onLook({ heroText })} />
         <Segments label="Between pages" options={PAGES} value={experience.page} onChange={set("page")} />
         <Segments label="Mouse pointer" options={POINTERS} value={experience.pointer} onChange={set("pointer")} />
+        {onOpenSection && (
+          <fieldset className="design-row">
+            <legend>Cards and shelves have their own motion</legend>
+            <div className="design-actions">
+              {MORE_MOTION.map(({ id, label }) => (
+                <button key={id} type="button" onClick={() => onOpenSection(id)}>{label}</button>
+              ))}
+            </div>
+          </fieldset>
+        )}
       </Group>
 
       <Group title="All 30 animations" note={`${running} of ${ANIMATION_IDS.length} on`}>

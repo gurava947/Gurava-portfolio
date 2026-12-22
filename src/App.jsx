@@ -702,6 +702,8 @@ function App() {
      memoised studio panels, and a fresh array identity makes every panel re-render as though the
      settings changed. It is also the difference between a settings commit costing milliseconds or
      seconds once the catalogue grows past a few thousand projects. */
+  // A new object each time, so asking for the same section twice scrolls to it twice.
+  const [wantedSection, setWantedSection] = useState(null);
   const sortedProjects = useMemo(
     () => [...projects].sort((left, right) => left.sortOrder - right.sortOrder),
     [projects],
@@ -909,9 +911,9 @@ function App() {
             <p>Changes show straight away and stay in this browser. Copy a design to make it the one every visitor sees.</p>
           </header>
           <Suspense fallback={<RouteFallback loader={settings.loader} />}>
-            <ExperienceStudio {...designProps} sharedDesign={new URLSearchParams(routeSearch).get("design")} />
+            <ExperienceStudio {...designProps} onOpenSection={(section) => setWantedSection({ section })} sharedDesign={new URLSearchParams(routeSearch).get("design")} />
           </Suspense>
-          <h2 className="settings-page-subheading">Cards, layouts and other details</h2>
+          <h2 className="settings-page-subheading">Cards, shelves and pages</h2>
           <div className="settings-workbench">
             <Suspense fallback={<RouteFallback loader={settings.loader} />}>
               <CardStudio
@@ -952,6 +954,7 @@ function App() {
                 onResumeLayoutModeChange={resume.setLayoutMode}
                 resumeSurface={resume.surface}
                 onResumeSurfaceChange={resume.setSurface}
+                wanted={wantedSection}
               />
             </Suspense>
           </div>

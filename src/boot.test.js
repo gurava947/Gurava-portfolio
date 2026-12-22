@@ -92,10 +92,22 @@ describe("the script that runs before the first paint", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
-  it("starts them on load where paints are not reported, and leaves a stored catalog alone", () => {
-    window.sessionStorage.setItem("practicefolio.catalog.v9", "{}");
+  it("waits for the paint when the page has loaded before it, but not for ever", () => {
+    vi.stubGlobal("PerformanceObserver", class { observe() {} });
     boot();
     window.dispatchEvent(new Event("load"));
+    vi.advanceTimersByTime(1000);
+    expect(scripts()).toEqual([]);
+    vi.advanceTimersByTime(1000);
+    expect(scripts()).toHaveLength(1);
+  });
+
+  it("starts them on load where paints are not reported, and leaves a stored catalog alone", () => {
+    window.sessionStorage.setItem("practicefolio.catalog.v9", "{}");
+    vi.stubGlobal("PerformanceObserver", undefined);
+    boot();
+    window.dispatchEvent(new Event("load"));
+    vi.advanceTimersByTime(1);
     expect(scripts()).toHaveLength(1);
     expect(fetch).not.toHaveBeenCalled();
   });

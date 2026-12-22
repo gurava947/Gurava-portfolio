@@ -869,3 +869,8 @@
 .msg-line path {
   stroke: color-mix(in srgb, var(--theme-secondary) 55%, var(--theme-card-bg));
 }
+
+/* "full-stack" stays in one piece at the end of a line. */
+.folio-word {
+  white-space: nowrap;
+}

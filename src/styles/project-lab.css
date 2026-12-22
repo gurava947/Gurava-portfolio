@@ -217,7 +217,7 @@
 .lab-project-grid.is-card-rail .lab-card-description {
   display: var(--rail-body-display);
   overflow-wrap: anywhere;
-  font-size: calc(var(--rail-body-size) * var(--portfolio-card-font-scale, 1));
+  font-size: max(0.75rem, calc(var(--rail-body-size) * var(--portfolio-card-font-scale, 1)));
   -webkit-line-clamp: var(--rail-body-lines);
   line-clamp: var(--rail-body-lines);
 }

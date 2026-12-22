@@ -302,7 +302,7 @@ function LayoutStudio({
   return (
     <section className="card-studio-block layout-studio" aria-labelledby="card-studio-layout">
       <div className="card-studio-block-head">
-        <h3 id="card-studio-layout">Page &amp; card layout</h3>
+        <h3 id="card-studio-layout">Page layouts</h3>
         <span>Previewed before Apply</span>
       </div>
       <p className="layout-studio-note">

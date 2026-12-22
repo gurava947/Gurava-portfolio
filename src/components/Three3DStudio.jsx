@@ -213,8 +213,8 @@ function Three3DStudio({
   return (
     <section className="card-studio-block three-3d-studio" aria-labelledby="card-studio-three-3d">
       <div className="card-studio-block-head">
-        <h3 id="card-studio-three-3d">3D Stage</h3>
-        <span>Off by default</span>
+        <h3 id="card-studio-three-3d">3D background</h3>
+        <span>Previewed before Apply</span>
       </div>
       <p className="three-3d-note">
         Nothing here is live until you choose a style: while it reads <strong>Off</strong> the site is the same
@@ -346,7 +346,7 @@ function Three3DStudio({
           <strong>{describeThree3d(draft, window.devicePixelRatio || 1)}</strong>
         </div>
         {previewInRail ? (
-          <p className="three-3d-governor">The live scene is shown in the preview rail.</p>
+          <p className="three-3d-governor">The live scene plays in the Live preview panel.</p>
         ) : (
           <>
             <Three3DStage

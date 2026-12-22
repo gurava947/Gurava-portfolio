@@ -736,18 +736,24 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
     );
     governor.windowFrames += 1;
     governor.windowSumMs += frameMs;
-    if (governor.windowFrames < THREE_3D_GOVERNOR.samplesPerWindow) return;
+    const far = governor.windowSumMs / governor.windowFrames > governor.targetMs * THREE_3D_GOVERNOR.farOver;
+    if (governor.windowFrames < (far ? THREE_3D_GOVERNOR.samplesWhenFar : THREE_3D_GOVERNOR.samplesPerWindow)) return;
     governor.meanMs = governor.windowSumMs / governor.windowFrames;
     governor.windowFrames = 0;
     governor.windowSumMs = 0;
     if (nowMs - governor.lastChangeAt < THREE_3D_GOVERNOR.settleMs) return;
-    const { floor, ceiling } = THREE_3D_GOVERNOR;
-    // Far over budget, small corrections would take ten seconds of stutter to arrive.
-    const step = governor.meanMs > governor.targetMs * 1.6 ? THREE_3D_GOVERNOR.bigStep : THREE_3D_GOVERNOR.step;
+    const { floor, ceiling, step } = THREE_3D_GOVERNOR;
     // Giving work up needs 10% over budget. Taking it back needs a full window at the display's own
     // rate, and never returns to an amount that has already failed, so the field cannot oscillate.
     if (governor.meanMs > governor.targetMs * 1.1) {
-      if (governor.scale > floor) {
+      if (far && governor.every < THREE_3D_GOVERNOR.slowestEvery) {
+        // Small corrections would take ten seconds of stutter to get there.
+        governor.tooMuch = Math.min(governor.tooMuch, governor.scale);
+        governor.scale = floor;
+        governor.pixelRatioScale = 0.75;
+        governor.every += 1;
+        sizeStage();
+      } else if (governor.scale > floor) {
         governor.tooMuch = Math.min(governor.tooMuch, governor.scale);
         governor.scale = Math.max(floor, governor.scale * (1 - step));
       } else if (governor.pixelRatioScale > 0.75) {
@@ -799,6 +805,7 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
     pointer.y += (pointer.ty - pointer.y) * ease;
     if (easeModulation(1 - Math.exp(-MODULATION_LERP * delta))) applyModulation();
     sampleFrameBudget(rawDelta * 1000, time);
+    // With no picture to draw, the page has the whole frame to itself.
     if (governor.frames % governor.every === 0) render();
   }
 

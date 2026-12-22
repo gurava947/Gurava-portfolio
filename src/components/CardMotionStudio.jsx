@@ -110,7 +110,7 @@ function CardMotionStudio({
   return (
     <section className="card-studio-block motion-studio" aria-labelledby="card-studio-motion">
       <div className="card-studio-block-head">
-        <h3 id="card-studio-motion">Card motion</h3>
+        <h3 id="card-studio-motion">Shelf motion</h3>
         <span>Previewed before Apply</span>
       </div>
       <p className="motion-studio-note">

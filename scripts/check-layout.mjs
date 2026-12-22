@@ -31,6 +31,8 @@ const SCREENS = [
 ];
 const PHONE = SCREENS[2];
 const DESKTOP = SCREENS[9];
+// A phone with "Desktop site" switched on lays the page out about 980px wide.
+const DESKTOP_SITE = { name: "phone asking for the desktop site", width: 980, height: 1960, touch: true };
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 const lines = [];
@@ -67,7 +69,8 @@ async function open(screen, { path = "/", reducedMotion = "reduce", settings, sl
     new PerformanceObserver((list) => list.getEntries().forEach((entry) => {
       if (entry.interactionId && entry.duration > window.checks.slowest) {
         window.checks.slowest = entry.duration;
-        window.checks.slowestName = `${entry.name} on ${entry.target?.className || entry.target?.nodeName || "?"}`;
+        const target = entry.target?.closest?.("button, a, input") || entry.target;
+        window.checks.slowestName = `${entry.name} on ${target?.textContent.trim().slice(0, 30) || target?.className || "?"}, waited ${Math.round(entry.processingStart - entry.startTime)}, ran ${Math.round(entry.processingEnd - entry.processingStart)}`;
       }
     })).observe({ type: "event", buffered: true, durationThreshold: 16 });
   }, { saved: settings });
@@ -272,8 +275,9 @@ async function inspectScrolling() {
 
 async function frameRate() {
   say("\n## Frames while scrolling the home page (this machine has no graphics card, so WebGL runs on the processor)");
-  for (const [screen, slow] of [[DESKTOP, 1], [PHONE, 1], [PHONE, 4]]) {
-    const { context, page } = await open(screen, { reducedMotion: "no-preference", slow });
+  const noScene = { schema: 5, mode: "dark", customized: true, three3d: { style: "off" } };
+  for (const [screen, slow, settings] of [[DESKTOP, 1], [PHONE, 1], [PHONE, 4], [DESKTOP, 1, noScene], [PHONE, 4, noScene]]) {
+    const { context, page } = await open(screen, { reducedMotion: "no-preference", slow, settings });
     await page.waitForTimeout(1500);
     const measured = page.evaluate(() => new Promise((done) => {
       const times = [];
@@ -293,7 +297,7 @@ async function frameRate() {
     }
     const times = (await measured).sort((a, b) => a - b);
     const total = times.reduce((sum, value) => sum + value, 0);
-    say(`${screen.name}, processor ${slow}x slower: ${(times.length / (total / 1000)).toFixed(0)} frames a second, 95th percentile frame ${times[Math.floor(times.length * 0.95)].toFixed(0)} ms, slowest ${times.at(-1).toFixed(0)} ms`);
+    say(`${screen.name}, processor ${slow}x slower${settings ? ", 3D scene off in Settings" : ""}: ${(times.length / (total / 1000)).toFixed(0)} frames a second, 95th percentile frame ${times[Math.floor(times.length * 0.95)].toFixed(0)} ms, slowest ${times.at(-1).toFixed(0)} ms`);
     await context.close();
   }
 }
@@ -301,26 +305,26 @@ async function frameRate() {
 async function journey(screen, slow) {
   say(`\n## Using the site on ${screen.name}, processor ${slow}x slower`);
   const { context, page, errors } = await open(screen, { reducedMotion: "no-preference", slow });
+  const worst = { duration: 0, name: "" };
   const step = async (name, run) => {
+    await page.evaluate(() => { window.checks.slowest = 0; });
+    let result = "";
     try {
       await run();
-      say(`  ok ${name}`);
     } catch (error) {
-      fail(`${screen.name} journey: ${name}: ${String(error.message).split("\n")[0]}`);
+      result = String(error.message).split("\n")[0];
     }
+    await page.waitForTimeout(400);
+    const { slowest, slowestName } = await page.evaluate(() => window.checks);
+    if (slowest > worst.duration) Object.assign(worst, { duration: slowest, name: `${name}, ${slowestName}` });
+    if (result) fail(`${screen.name} journey: ${name}: ${result}`);
+    else say(`  ok ${name}, slowest tap ${Math.round(slowest)} ms${slowest > 100 ? ` (${slowestName})` : ""}`);
   };
   const expect = (value, message) => {
     if (!value) throw new Error(message);
   };
   const press = (locator) => (screen.touch ? locator.tap() : locator.click());
   const nav = (path) => page.locator(`header a[href="${path}"], nav a[href="${path}"]`).first();
-  const worst = { duration: 0, name: "" };
-  const readSlowest = async () => {
-    await page.waitForTimeout(250);
-    const now = await page.evaluate(() => ({ duration: window.checks.slowest, name: window.checks.slowestName }));
-    if (now.duration > worst.duration) Object.assign(worst, now);
-  };
-
   await step("the theme switch changes the theme", async () => {
     const before = await page.evaluate(() => document.documentElement.dataset.theme);
     await press(page.locator(".theme-toggle").first());
@@ -340,7 +344,6 @@ async function journey(screen, slow) {
     await page.waitForFunction(() => !document.querySelector("dialog[open]"), null, { timeout: 3000 });
     expect(await page.evaluate(() => document.activeElement?.textContent.includes("How it works") || document.activeElement?.getAttribute("aria-label")?.includes("How it works")), "focus did not return");
   });
-  await readSlowest();
   await step("the menu opens Projects", async () => {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(500);
@@ -363,7 +366,6 @@ async function journey(screen, slow) {
     await page.goBack();
     await page.locator("#catalog-search").waitFor({ timeout: 8000 });
   });
-  await readSlowest();
   await step("a certificate opens", async () => {
     await press(nav("/certificates"));
     await page.waitForURL("**/certificates", { timeout: 5000 });
@@ -376,7 +378,6 @@ async function journey(screen, slow) {
     await page.waitForURL("**/resume", { timeout: 5000 });
     await page.locator("main h1").first().waitFor({ timeout: 8000 });
   });
-  await readSlowest();
   await step("a palette can be changed in Settings and undone", async () => {
     await page.goto(`${origin}/settings`, { waitUntil: "load" });
     const primary = () => page.evaluate(() => document.documentElement.style.getPropertyValue("--theme-primary"));
@@ -392,10 +393,137 @@ async function journey(screen, slow) {
     await page.waitForTimeout(400);
     expect((await primary()) === before, "Undo did not bring the colour back");
   });
-  await readSlowest();
   say(`  slowest tap or key press: ${Math.round(worst.duration)} ms (${worst.name})`);
   if (worst.duration > 200) fail(`${screen.name}: slowest interaction took ${Math.round(worst.duration)} ms (${worst.name})`);
   [...new Set(errors)].forEach((error) => fail(`${screen.name} journey: ${error}`));
+  await context.close();
+}
+
+// Opens each Settings section, looks for one that moves by itself or slides under the menu, and presses
+// every choice to see that it is taken.
+async function settingsPage(screen) {
+  say(`\n## Settings on ${screen.name}`);
+  const { context, page, errors } = await open(screen, { path: "/settings", reducedMotion: "no-preference" });
+  const press = (locator) => (screen.touch ? locator.tap({ timeout: 4000 }) : locator.click({ timeout: 4000 }));
+  await page.locator(".card-studio-nav-chip").first().waitFor({ timeout: 15000 });
+
+  const names = await page.locator(".card-studio-nav-chip").evaluateAll((chips) => chips.map((chip) => chip.dataset.section));
+  for (const name of names) {
+    const chip = page.locator(`.card-studio-nav-chip[data-section="${name}"]`);
+    try {
+      await press(chip);
+      await page.locator(`.card-studio-nav-chip[data-section="${name}"][aria-current]`).waitFor({ timeout: 3000 });
+      await page.waitForTimeout(900);
+      const seen = await page.evaluate(async () => {
+        window.scrollBy(0, 260);
+        await new Promise((done) => setTimeout(done, 400));
+        const panel = [...document.querySelectorAll(".card-studio-controls > *")].find((node) => node.offsetHeight);
+        const heights = new Set();
+        for (let turn = 0; turn < 20; turn += 1) {
+          heights.add(Math.round(panel.getBoundingClientRect().height));
+          await new Promise((done) => setTimeout(done, 60));
+        }
+        const header = document.querySelector(".portfolio-nav").getBoundingClientRect();
+        const nav = document.querySelector(".card-studio-nav").getBoundingClientRect();
+        const crossed = [...panel.querySelectorAll(".card-studio-quick-row")].filter((row) => {
+          const [label, control] = [...row.children].map((node) => {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            return range.getBoundingClientRect();
+          });
+          return control && label.width && label.right > control.left + 1 && label.bottom > control.top + 1;
+        }).map((row) => row.firstElementChild.textContent);
+        return { heights: [...heights], hidden: Math.round(header.bottom - 8 - nav.top), crossed, height: panel.offsetHeight };
+      });
+      say(`  ${name}: ${seen.height}px tall`);
+      if (seen.heights.length > 2) fail(`${screen.name} Settings, ${name}: its height keeps changing: ${seen.heights.join(", ")}`);
+      if (seen.hidden > 2) fail(`${screen.name} Settings, ${name}: the section buttons are ${seen.hidden}px under the menu`);
+      if (seen.crossed.length) fail(`${screen.name} Settings, ${name}: labels under their options: ${seen.crossed.join(", ")}`);
+    } catch (error) {
+      fail(`${screen.name} Settings, ${name}: ${String(error.message).split("\n")[0]}`);
+    }
+  }
+
+  // Every choice: pressed the way a visitor would press it, and read back.
+  const tried = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    const until = async (test) => {
+      for (let turn = 0; turn < 60; turn += 1) {
+        if (test()) return true;
+        await wait(50);
+      }
+      return false;
+    };
+    const stored = () => localStorage.getItem("portfolio-theme-settings");
+    const bad = [];
+    let count = 0;
+    document.querySelectorAll(".design-panels details").forEach((details) => { details.open = true; });
+    await wait(300);
+    const rows = [...document.querySelectorAll(".design-panels fieldset.design-row")];
+    for (const row of rows) {
+      const title = row.querySelector("legend").textContent;
+      const labels = [...row.querySelectorAll("button[aria-pressed]")].map((button) => button.textContent.trim());
+      for (const label of labels) {
+        const button = () => [...row.querySelectorAll("button[aria-pressed]")].find((node) => node.textContent.trim() === label);
+        if (!button() || button().getAttribute("aria-pressed") === "true") continue;
+        const before = stored();
+        button().click();
+        count += 1;
+        const taken = await until(() => button()?.getAttribute("aria-pressed") === "true" && stored() !== before);
+        if (!taken) bad.push(`${title}: ${label}`);
+      }
+    }
+    for (const input of document.querySelectorAll('.design-panels input[type="range"]')) {
+      const before = stored();
+      const next = input.value === input.max ? input.min : input.max;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, next);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      count += 1;
+      if (!(await until(() => stored() !== before))) bad.push(`slider ${input.id}`);
+    }
+    for (const input of document.querySelectorAll('.design-panels input[role="switch"]')) {
+      const before = stored();
+      input.click();
+      count += 1;
+      if (!(await until(() => stored() !== before))) bad.push(`switch ${input.closest("label").textContent}`);
+    }
+    return { count, bad };
+  });
+  say(`  ${tried.count} choices for the whole site pressed, ${tried.bad.length} not taken`);
+  if (tried.bad.length) fail(`${screen.name} Settings: not taken: ${tried.bad.join(" | ")}`);
+
+  let pressed = 0;
+  for (const name of names) {
+    const result = await page.evaluate(async (section) => {
+      const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+      document.querySelector(`.card-studio-nav-chip[data-section="${section}"]`).click();
+      await wait(500);
+      const panel = [...document.querySelectorAll(".card-studio-controls > *")].find((node) => node.offsetHeight);
+      const bad = [];
+      let count = 0;
+      const groups = [...panel.querySelectorAll('[role="group"]')];
+      for (const group of groups) {
+        const labels = [...group.querySelectorAll("button[aria-pressed]")].map((button) => button.textContent.trim());
+        for (const label of labels) {
+          const button = () => [...group.querySelectorAll("button[aria-pressed]")].find((node) => node.textContent.trim().replace(/\W+$/, "") === label.replace(/\W+$/, ""));
+          if (!button() || button().disabled || button().getAttribute("aria-pressed") === "true") continue;
+          button().click();
+          count += 1;
+          let taken = false;
+          for (let turn = 0; turn < 40 && !taken; turn += 1) {
+            await wait(40);
+            taken = button()?.getAttribute("aria-pressed") === "true";
+          }
+          if (!taken) bad.push(`${group.getAttribute("aria-label")}: ${label.slice(0, 40)}`);
+        }
+      }
+      return { count, bad };
+    }, name);
+    pressed += result.count;
+    if (result.bad.length) fail(`${screen.name} Settings, ${name}: not taken: ${result.bad.join(" | ")}`);
+  }
+  say(`  ${pressed} choices for cards and pages pressed`);
+  [...new Set(errors)].forEach((error) => fail(`${screen.name} Settings: ${error}`));
   await context.close();
 }
 
@@ -479,6 +607,9 @@ const sections = [
   inspectScrolling,
   () => journey(PHONE, 4),
   () => journey(DESKTOP, 1),
+  () => settingsPage(PHONE),
+  () => settingsPage(DESKTOP_SITE),
+  () => settingsPage(DESKTOP),
   keyboard,
   reducedMotion,
   frameRate,

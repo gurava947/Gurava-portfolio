@@ -4,6 +4,7 @@
 (function boot() {
   var root = document.documentElement;
   var OPENING_MS = 2600;
+  var PAINT_MS = 1500;
 
   function read(storage, key) {
     try {
@@ -70,14 +71,20 @@
     // A tab opened in the background is not painted until someone looks at it.
     if (ownDesign || document.hidden) wake();
   });
-  window.addEventListener("load", wake);
+  // The page can finish loading before it is painted, so the load event is only for browsers that do not
+  // report paints, and for a paint that never comes.
+  var reports = false;
   try {
     new window.PerformanceObserver(function painted(list) {
       if (list.getEntriesByName("first-contentful-paint").length) wake();
     }).observe({ type: "paint", buffered: true });
+    reports = true;
   } catch {
     // The load event starts them instead.
   }
+  window.addEventListener("load", function loaded() {
+    window.setTimeout(wake, reports ? PAINT_MS : 0);
+  });
 
   // A button pressed before React is ready is pressed again by src/startPage.jsx once it is.
   document.addEventListener("click", function remember(event) {
