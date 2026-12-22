@@ -1,3 +1,4 @@
+import "../../styles/settings-studio.css";
 import { useMemo, useState } from "react";
 import "../../styles/design-studio.css";
 import { PORTFOLIO } from "../../data/portfolio";

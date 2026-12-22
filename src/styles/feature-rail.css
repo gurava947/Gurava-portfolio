@@ -161,23 +161,34 @@
 
 .feature-rail-dots {
   display: flex;
-  gap: 7px;
+  flex-wrap: wrap;
   justify-content: center;
-  margin-top: 12px;
+  margin-top: 6px;
 }
 
+/* The dot is small and the button around it is not, so a finger can hit it. */
 .feature-rail-dot {
-  width: 8px;
-  height: 8px;
+  display: grid;
+  min-width: 24px;
+  height: 28px;
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--theme-text, #172033) 24%, transparent);
+  background: none;
   cursor: pointer;
-  transition: width 160ms ease, background 160ms ease;
+  place-items: center;
 }
 
-.feature-rail-dot[aria-current="true"] {
+.feature-rail-dot::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--theme-text, #172033) 46%, transparent);
+  content: "";
+  transition: background 160ms ease;
+}
+
+.feature-rail-dot[aria-current="true"]::before {
   width: 22px;
   background: var(--theme-primary, #6d5ce8);
 }
@@ -204,7 +215,7 @@
 .rail-studio-note {
   margin: 0 0 14px;
   color: var(--theme-muted-text);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -230,13 +241,13 @@
 }
 
 .rail-studio-layout strong {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 800;
 }
 
 .rail-studio-layout small {
   color: var(--theme-muted-text);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   line-height: 1.45;
 }
 
@@ -280,9 +291,9 @@
   gap: 10px;
   margin-bottom: 10px;
   color: var(--theme-muted-text);
-  font-size: 0.56rem;
+  font-size: 0.75rem;
   font-weight: 800;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -314,7 +325,7 @@
   min-width: 0;
   margin: 0;
   color: var(--theme-muted-text);
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -324,7 +335,7 @@
   }
 
   .feature-rail-arrow,
-  .feature-rail-dot {
+  .feature-rail-dot::before {
     transition: none;
   }
 }

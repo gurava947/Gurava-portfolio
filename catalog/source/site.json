@@ -133,6 +133,22 @@
     "saveFailed": "Unable to save profile in this browser session."
   },
   "home": {
+    "hero": {
+      "eyebrow": "Three shelves, one practice",
+      "title": "Built, refined,",
+      "titleAccent": "kept in practice.",
+      "description": "A unified catalog of supplied builds across Python, static web, and responsive design — with every project one click from its live preview.",
+      "action": "Explore the catalog",
+      "secondaryAction": "See the certificates",
+      "stats": {
+        "builds": "builds in practice",
+        "collections": "collections",
+        "certificates": "certificates"
+      },
+      "kicker": "THE PRACTICE FILES",
+      "caption": "three shelves, one catalog",
+      "footnote": "PYTHON · STATIC · RESPONSIVE"
+    },
     "projectCount": {
       "single": "project",
       "plural": "projects"

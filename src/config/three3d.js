@@ -181,23 +181,27 @@ export const DEFAULT_THREE_3D_COLORS = Object.freeze({ primary: "", secondary: "
    These are engine constants, not preferences: the panel turns the governor on or off, and the engine
    decides with them. The target is derived from the display rather than assumed — `stage3d` measures
    the shortest frame interval it has seen, which on a vsync-locked page is the refresh period, and
-   asks for a frame budget of `targetMultiplier` times that. So a 60Hz screen starts degrading around
-   33ms of work per frame and a 120Hz screen around 16ms, which is the part of "adapt to the refresh
-   rate" a browser can actually observe: it cannot change the panel's rate, only whether it keeps up.
+   asks for a frame budget of `targetMultiplier` times that. So on a 60Hz screen the scene gives work up
+   once frames average about 23ms, which keeps scrolling smooth. A browser cannot change the panel's
+   rate, only whether it keeps up.
 
    `floor` is how far density may be cut before the stage stays there; `step` is multiplicative so one
    correction on a 1800-instance field removes the same proportion of work as on a 200-instance one.
    `settleMs` is the hysteresis: without it, one slow frame while the catalogue paints would start a
-   slide, because recovering density makes the next frame slow again. */
+   slide, because recovering density makes the next frame slow again. `slowestEvery` is the last
+   resort: with the field at its floor and still too slow, the scene draws on every second and then
+   every third frame, and the page keeps the frames in between. */
 export const THREE_3D_GOVERNOR = Object.freeze({
-  targetMultiplier: 2,
+  targetMultiplier: 1.25,
   minTargetFrameMs: 16.7,
   maxTargetFrameMs: 33,
   step: 0.12,
+  bigStep: 0.4,
   floor: 0.35,
   ceiling: 1,
-  samplesPerWindow: 45,
-  settleMs: 800,
+  samplesPerWindow: 30,
+  settleMs: 500,
+  slowestEvery: 3,
 });
 
 export const DEFAULT_THREE_3D = Object.freeze({

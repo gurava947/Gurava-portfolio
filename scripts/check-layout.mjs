@@ -156,6 +156,19 @@ function inspect({ within, touch }) {
     if (parseFloat(around.style.fontSize) < 12) small.push(`${describe(el)} ${parseFloat(around.style.fontSize).toFixed(1)}px`);
   });
 
+  // Text that scrolls under a menu or a stacked card is hidden by it, not on top of it.
+  const hiddenBetween = (one, two, x, y) => {
+    if (x < 0 || y < 0 || x > width || y > innerHeight) return false;
+    const stack = document.elementsFromPoint(x, y);
+    const places = [stack.indexOf(one.el), stack.indexOf(two.el)].sort((a, b) => a - b);
+    if (places[0] < 0) return false;
+    return stack.slice(places[0], places[1]).some((el) => {
+      const style = getComputedStyle(el);
+      const alpha = Number(style.backgroundColor.match(/[,/]\s*([\d.]+)\)$/)?.[1] ?? (style.backgroundColor === "transparent" ? 0 : 1));
+      return alpha > 0.85 || /blur/.test(style.backdropFilter);
+    });
+  };
+
   const covered = [];
   const still = texts.filter(({ around }) => within || !around.floating).slice(0, 1400);
   for (let a = 0; a < still.length; a += 1) {
@@ -168,7 +181,9 @@ function inspect({ within, touch }) {
       const h = Math.min(one.rect.bottom, two.rect.bottom, one.around.box[3], two.around.box[3]) - Math.max(one.rect.top, two.rect.top, one.around.box[1], two.around.box[1]);
       if (h < 6 || one.el.contains(two.el) || two.el.contains(one.el)) continue;
       const smaller = Math.min(one.rect.width * one.rect.height, two.rect.width * two.rect.height);
-      if ((w * h) / smaller > 0.25) covered.push(`${describe(one.el)} and ${describe(two.el)}`);
+      const x = Math.max(one.rect.left, two.rect.left) + w / 2;
+      const y = Math.max(one.rect.top, two.rect.top) + h / 2;
+      if ((w * h) / smaller > 0.25 && !hiddenBetween(one, two, x, y)) covered.push(`${describe(one.el)} and ${describe(two.el)}`);
     }
   }
 
@@ -180,8 +195,11 @@ function inspect({ within, touch }) {
       const rect = el.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const label = el.closest("label")?.getBoundingClientRect();
-      const w = Math.max(rect.width, label?.width || 0);
-      const h = Math.max(rect.height, label?.height || 0);
+      // A card link is often stretched over its whole card with ::after, and that is what gets tapped.
+      const after = getComputedStyle(el, "::after");
+      const stretched = after.content !== "none" && after.position === "absolute" && after.pointerEvents !== "none";
+      const w = Math.max(rect.width, label?.width || 0, stretched ? parseFloat(after.width) || 0 : 0);
+      const h = Math.max(rect.height, label?.height || 0, stretched ? parseFloat(after.height) || 0 : 0);
       // A link inside a sentence is exempt in WCAG 2.5.8.
       if (el.tagName === "A" && getComputedStyle(el).display === "inline" && el.parentElement.innerText.trim() !== el.innerText.trim()) return;
       if (w < 24 || h < 24) tiny.push(`${describe(el)} ${Math.round(w)}x${Math.round(h)}`);
@@ -213,6 +231,8 @@ async function inspectScreens(paths) {
         await page.waitForSelector("main h1, main h2", { timeout: 20000 });
         await page.waitForTimeout(400);
       }
+      // Sections far down the page have no real layout until they are scrolled to; here all of them do.
+      await page.addStyleTag({ content: "* { content-visibility: visible !important; }" });
       const found = await page.evaluate(inspect, { within: false, touch: Boolean(screen.touch) });
       reportInspection(`${screen.name} ${path}`, found);
       summary.push(`${path} text ${found.texts}, under 12px ${found.small.length}, controls under 44px ${found.below44}`);
@@ -360,9 +380,10 @@ async function journey(screen, slow) {
   await step("a palette can be changed in Settings and undone", async () => {
     await page.goto(`${origin}/settings`, { waitUntil: "load" });
     const primary = () => page.evaluate(() => document.documentElement.style.getPropertyValue("--theme-primary"));
-    const palette = page.getByRole("button", { name: "Emerald", exact: true });
-    await palette.waitFor({ state: "attached", timeout: 8000 });
+    await page.locator(".design-panels").waitFor({ state: "attached", timeout: 8000 });
     await page.evaluate(() => document.querySelectorAll("details").forEach((details) => { details.open = true; }));
+    const palette = page.getByRole("button", { name: "Emerald" }).first();
+    await palette.waitFor({ timeout: 8000 });
     const before = await primary();
     await press(palette);
     await page.waitForTimeout(400);

@@ -54,7 +54,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--theme-primary) 7%, var(--theme-card-bg));
   color: var(--theme-primary);
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   font-weight: 750;
   line-height: 1.25;
   text-overflow: ellipsis;
@@ -101,7 +101,7 @@
 .card-hover-preview-metrics dt {
   overflow: hidden;
   color: var(--theme-muted-text);
-  font-size: 0.58rem;
+  font-size: 0.75rem;
   font-weight: 750;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -129,7 +129,7 @@
   color: var(--theme-text);
   background: color-mix(in srgb, var(--theme-text) 5%, var(--theme-card-bg));
   border-color: color-mix(in srgb, var(--theme-text) 9%, transparent);
-  font-size: 0.61rem;
+  font-size: 0.75rem;
   font-weight: 650;
 }
 
@@ -138,7 +138,7 @@
   padding-top: 7px;
   border-top: 1px solid color-mix(in srgb, var(--theme-text) 8%, transparent);
   color: var(--theme-muted-text);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   line-height: 1.45;
 }
 

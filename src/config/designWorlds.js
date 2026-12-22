@@ -80,6 +80,14 @@ export const DESIGN_WORLDS = [
     three3d: { style: "sculpture", brightness: 40 },
   },
   {
+    id: "first",
+    label: "First design",
+    note: "Your site as it began: project shelves on top, certificates as cards",
+    experience: { palette: "classic", hero: "shelves", results: "cards", light: "none", type: "clean", motion: "calm", grain: 0, off: ["typewriter", "gradient-text", "kinetic", "parallax", "sticky"] },
+    look: {},
+    three3d: { style: "off" },
+  },
+  {
     id: "essential",
     label: "Essential",
     note: "Only hover, fades and reveals. The lightest on battery",

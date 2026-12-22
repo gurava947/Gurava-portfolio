@@ -1,0 +1,1048 @@
+/* The project catalog. Loaded with ProjectsCatalog. */
+.lab-card-rail-shell {
+  display: block;
+}
+
+.lab-card-rail-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 2px 4px;
+}
+
+.lab-card-rail-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--theme-muted-text);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lab-card-rail-hint::before {
+  width: 22px;
+  height: 1px;
+  flex: 0 0 22px;
+  background: linear-gradient(90deg, var(--theme-primary), transparent);
+  content: "";
+}
+
+.lab-card-rail-button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
+  border-radius: 50%;
+  background: var(--theme-card-bg);
+  color: var(--theme-text);
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease, opacity 180ms ease;
+}
+
+.lab-card-rail-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.lab-card-rail-button:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--theme-primary) 44%, transparent);
+  background: color-mix(in srgb, var(--theme-primary) 8%, var(--theme-card-bg));
+  transform: translateY(-1px);
+}
+
+.lab-card-rail-button:disabled {
+  opacity: 0.34;
+  cursor: not-allowed;
+}
+
+.lab-card-rail-viewport {
+  position: relative;
+}
+
+.lab-card-rail-fade {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  bottom: 22px;
+  width: 48px;
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.lab-card-rail-fade.is-start {
+  left: 0;
+  background: linear-gradient(90deg, var(--theme-background), color-mix(in srgb, var(--theme-background) 46%, transparent) 54%, transparent);
+}
+
+.lab-card-rail-fade.is-end {
+  right: 0;
+  background: linear-gradient(270deg, var(--theme-background), color-mix(in srgb, var(--theme-background) 46%, transparent) 54%, transparent);
+}
+
+.lab-card-rail-fade.is-hidden {
+  opacity: 0;
+}
+
+.lab-card-rail-progress {
+  position: relative;
+  height: 3px;
+  margin: 10px 2px 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--theme-text) 9%, transparent);
+}
+
+.lab-card-rail-progress i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: block;
+  border-radius: inherit;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--theme-primary) 88%, white),
+    color-mix(in srgb, var(--theme-secondary) 72%, var(--theme-primary)));
+  transition: left 200ms ease, width 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-card-rail-progress i {
+    transition-duration: 0.01ms;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .lab-card-rail-controls {
+    display: none;
+  }
+
+  .lab-card-rail-fade {
+    width: 26px;
+  }
+
+  .lab-card-rail-progress {
+    margin-top: 6px;
+  }
+}
+
+/* Projects catalogue grid.
+
+   The catalogue is a page, not a strip: --rail-cols cards side by side and --rail-rows of them
+   deep — 2×3 on a phone, 3×4 on a tablet, 4×6 on a desktop and 5×6 on a wide one, all declared in
+   theme.css. The band carries a definite height so the grid can divide *both* axes: the row
+   template splits the height and `grid-auto-columns` splits the content width, which is what keeps
+   exactly cols × rows tiles on screen with no sliver of the next column. Everything past them
+   stays in the scroller and is reached with the back/forward pair pinned to the edges of the band —
+   it floats over the cards, so paging can never cost a column.
+
+   A tile in this grid is much shorter than a rail tile, so the card body adapts to the shape it is
+   actually given: portrait below 1200px, where the tile is nearly square, and preview-beside-words
+   from a desktop up, where six rows leave about a hundred pixels of height to work with. */
+.lab-card-rail-shell .lab-project-grid.is-card-rail {
+  /* The card studio's numbers reach this strip through the `--fr-*` properties on the root, and only
+   * with the ones the visitor actually moved: an untouched catalog still divides its band by the
+   * per-device count and the clamped gap it shipped with. */
+  --rail-gap: var(--fr-gap, clamp(8px, var(--portfolio-card-gap, 20px), 14px));
+  --rail-band: clamp(430px, 76vh, 900px);
+  --rail-title-size: 0.94rem;
+  --rail-body-size: 0.7rem;
+  --rail-body-display: -webkit-box;
+  --rail-body-lines: 1;
+  --rail-meta-display: flex;
+  --rail-badge-display: none;
+  display: grid;
+
+  /* The catalogue grid brings its own auto-fill column template, which would fight the count. */
+  grid-template-columns: none;
+  grid-template-rows: repeat(var(--rail-rows), minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: var(--fr-card-basis, calc((100% - (var(--rail-cols) - 1) * var(--rail-gap)) / var(--rail-cols)));
+  gap: var(--rail-gap);
+  height: var(--rail-band);
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  /* The band hangs its box into the page gutter so a card can sit flush with the viewport, and pulls
+   * itself back with the same padding. A visitor's padding has to stay inside that gutter: at 320px
+   * the gutter is 12px, so a requested 48px inset must not drag the page into sideways scroll. */
+  --rail-bleed: min(calc(var(--fr-padding, 2px) + 2px), var(--lab-gutter, 12px));
+  padding: var(--fr-padding, 2px) calc(var(--fr-padding, 2px) + 2px);
+  margin: calc(var(--fr-padding, 2px) * -1) calc(var(--rail-bleed) * -1) -6px;
+  scroll-behavior: smooth;
+  scroll-padding-inline: calc(var(--fr-padding, 2px) + 2px);
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-color: color-mix(in srgb, var(--theme-text) 24%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
+.lab-card-rail-shell .lab-project-grid.is-card-rail .lab-project-card {
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  margin-inline: 0;
+  scroll-snap-align: start;
+}
+
+/* A picked card height is a floor per row, the same bargain the home rail strikes: the band gives up
+ * its fixed 76vh and grows by the rows it holds, because a card whose words are cut in half is a
+ * broken setting rather than a shorter design. */
+html[data-fr-tall="on"] .lab-card-rail-shell .lab-project-grid.is-card-rail {
+  height: auto;
+  overflow-y: visible;
+  grid-template-rows: repeat(var(--rail-rows), minmax(var(--fr-card-height, 0px), auto));
+}
+
+/* Drag is the one control a stylesheet cannot hand over on its own: the pointer gesture lives in the
+ * component, and the cursor is what tells the visitor it exists. It only promises a drag while there
+ * is a band to drag, which the wrapping rule below takes back. */
+html[data-fr-drag="on"] .lab-card-rail-shell .lab-project-grid.is-card-rail {
+  cursor: grab;
+}
+
+/* One studio, every strip. The rules below read the choices the theme hook puts on the root, so the
+ * scrolling catalogue band takes the same settings the home rail already does. Each one keeps the
+ * strip's own shipped value as its fallback, and each only fires on something the visitor picked —
+ * a studio nobody opened leaves this page exactly as it was built. */
+.lab-card-rail-shell .lab-project-grid.is-card-rail.is-dragging {
+  cursor: grabbing;
+  scroll-behavior: auto;
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+/* Wrapping is not scrolling. Grid, list and a wrapped carousel all lay the whole set out at once, so
+ * the band stops being a viewport and there is nothing left to page through. */
+html[data-fr-wrap="on"] .lab-card-rail-shell .lab-project-grid.is-card-rail {
+  cursor: auto;
+  height: auto;
+  overflow: visible;
+  margin-bottom: 0;
+  scroll-snap-type: none;
+  grid-auto-flow: row;
+  grid-template-rows: none;
+  grid-auto-rows: minmax(var(--fr-card-height, 0px), auto);
+  grid-template-columns: var(--fr-grid, repeat(var(--rail-cols), minmax(0, 1fr)));
+}
+
+html[data-fr-layout="list"] .lab-card-rail-shell .lab-project-grid.is-card-rail {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The chrome switches are the studio's, even though this strip draws its own: the arrows, the page
+ * counter and the progress bar all answer to them. `display: none` is enough to take a control out of
+ * the tab order, so a visitor who switched the arrows off never tabs through an invisible button.
+ *
+ * The direction switch in the look studio does not reach here. This band is a two-dimensional grid
+ * with a paging control measured against its columns; turning it sideways would move the whole shape
+ * of the catalogue page rather than one strip on it, so it keeps the axis the page was built on. */
+html[data-fr-arrows="off"] .lab-card-rail-shell .lab-card-rail-edges {
+  display: none;
+}
+
+html[data-fr-indicators="off"] .lab-card-rail-shell .lab-card-rail-progress,
+html[data-fr-indicators="off"] .lab-card-rail-shell .lab-card-rail-page {
+  display: none;
+}
+
+/* Portrait tile: the preview keeps the top half and the words take what is left. */
+.lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-media {
+  height: auto;
+
+  /* The print is the part that can give room. With the default shrink the two halves fight over a
+   * short card and the words lose: a description box ends up shorter than its own line box, which
+   * cuts the last line in half. The media takes the loss instead, because a smaller screenshot is
+   * still a screenshot. */
+  flex: 1 1 50%;
+  min-height: 0;
+  margin: 5px 5px 0;
+  border-radius: 10px 10px 6px 6px;
+}
+
+.lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-body {
+  min-height: 0;
+  flex: 0 0 auto;
+  gap: 3px;
+  padding: 7px 10px 8px;
+}
+
+/* No line of the body may be squeezed either — see the media above. */
+.lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-body > * {
+  flex: 0 0 auto;
+}
+
+.lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-heading {
+  overflow: hidden;
+}
+
+.lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-heading h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-terminal {
+  padding: 7px 8px;
+  gap: 4px;
+}
+
+/* The back/forward pair sits on top of the band rather than beside it, so the grid never has to
+ * give up a column to make room for the control. */
+.lab-card-rail-edges {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 6px;
+  pointer-events: none;
+}
+
+.lab-card-rail-edge {
+  position: relative;
+  inset: auto;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--theme-card-bg) 88%, transparent);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 20px rgb(2 8 16 / 26%);
+}
+
+.lab-card-rail-edge svg {
+  width: 18px;
+  height: 18px;
+}
+
+.lab-card-rail-edge:hover:not(:disabled) {
+  transform: scale(1.07);
+}
+
+.lab-card-rail-shell.is-single-page .lab-card-rail-edges {
+  display: none;
+}
+
+.lab-card-rail-page {
+  flex: 0 0 auto;
+  color: var(--theme-muted-text);
+  font-size: 0.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The band is the full height of the grid, so the edge fades have to span it rather than the short
+ * strip they were written for. */
+.lab-card-rail-shell .lab-card-rail-fade {
+  top: 2px;
+  bottom: 2px;
+  width: 42px;
+}
+
+.lab-card-rail-shell .lab-card-rail-controls {
+  display: flex;
+}
+
+@media (min-width: 1200px) {
+  .lab-card-rail-shell .lab-project-grid.is-card-rail {
+    --rail-title-size: 0.92rem;
+    --rail-body-size: 0.68rem;
+    --rail-body-lines: 2;
+    --rail-meta-display: none;
+  }
+
+  .lab-card-rail-shell .lab-project-grid.is-card-rail .lab-project-card {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-media {
+    height: auto;
+    flex: 0 0 clamp(104px, 32%, 172px);
+    margin: 5px 0 5px 5px;
+    border-radius: 10px 0 0 10px;
+  }
+
+  .lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-body {
+    min-width: 0;
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 6px 12px 7px;
+  }
+
+  .lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-heading h3 {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .lab-card-rail-shell .lab-project-grid.is-card-rail {
+    --rail-title-size: 0.82rem;
+    --rail-body-size: 0.62rem;
+    --rail-meta-display: none;
+    --rail-cols: 2;
+    --rail-rows: 3;
+    --rail-band: 650px;
+  }
+
+  .lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-media {
+    /* Same trade as the stacked tile: the print keeps its share but is allowed to give some of it
+     * back, so a short card never takes it out of the words' lines. */
+    flex: 1 1 54%;
+    min-height: 0;
+  }
+
+  .lab-card-rail-edge {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+
+    /* On a phone the control has to live on top of the tiles, so it stays translucent and keeps
+     * out of the way of the text as far as a thumb-size target allows. */
+    opacity: 0.9;
+  }
+
+  .lab-card-rail-edge svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* The tiles are narrow here, so the control is parked on the band's own edge instead of on top of
+   * a card: the fade darkens that strip anyway, and no text lives in it. */
+  .lab-card-rail-edges {
+    align-items: flex-end;
+    padding-inline: 2px;
+    padding-block-end: 14px;
+  }
+
+  .lab-card-rail-shell .lab-card-rail-fade {
+    width: 30px;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .lab-card-rail-shell .lab-project-grid.is-card-rail {
+    --rail-cols: 1;
+    --rail-rows: 6;
+    --rail-band: 1260px;
+  }
+}
+
+.lab-catalog-hero {
+  padding: 48px 0 26px;
+  background:
+    radial-gradient(780px 400px at 92% -10%, color-mix(in srgb, var(--theme-primary) 10%, transparent), transparent 62%),
+    var(--theme-background);
+}
+
+.lab-catalog-hero h1 {
+  margin: 0;
+}
+
+.lab-catalog-hero p {
+  max-width: 40rem;
+  margin: 0 0 4px;
+  color: var(--theme-muted-text);
+  font-size: 0.95rem;
+  line-height: 1.68;
+}
+
+.lab-catalog-section {
+  padding-top: 20px;
+  padding-bottom: 56px;
+}
+
+.lab-catalog-controls {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.6fr) repeat(3, minmax(145px, 0.72fr));
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--theme-primary) 7%, transparent), transparent 38%),
+    linear-gradient(180deg, color-mix(in srgb, var(--theme-card-bg) 98%, #ffffff), var(--theme-card-bg));
+  box-shadow: 0 16px 40px rgb(13 22 33 / 7%), inset 0 1px 0 rgb(255 255 255 / 55%);
+}
+
+.lab-catalog-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+}
+
+.lab-catalog-control {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 46px;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--theme-background) 54%, var(--theme-card-bg));
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.lab-catalog-control:focus-within {
+  border-color: color-mix(in srgb, var(--theme-primary) 46%, transparent);
+  background: var(--theme-card-bg);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-primary) 12%, transparent);
+}
+
+.lab-catalog-control.is-select:hover:not(.is-open) {
+  border-color: color-mix(in srgb, var(--theme-primary) 26%, transparent);
+  background: var(--theme-card-bg);
+}
+
+.lab-catalog-control.is-open {
+  z-index: 30;
+  border-color: color-mix(in srgb, var(--theme-primary) 50%, transparent);
+  background: var(--theme-card-bg);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-primary) 12%, transparent), 0 12px 28px rgb(13 22 33 / 10%);
+}
+
+.lab-catalog-control-icon {
+  position: absolute;
+  left: 13px;
+  display: grid;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  color: color-mix(in srgb, var(--theme-muted-text) 80%, transparent);
+  pointer-events: none;
+}
+
+.lab-catalog-control-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.lab-catalog-control > svg {
+  position: absolute;
+  right: 12px;
+  width: 15px;
+  height: 15px;
+  color: var(--theme-muted-text);
+  pointer-events: none;
+  transition: transform 180ms ease, color 180ms ease;
+}
+
+.lab-catalog-control.is-open > svg.lab-catalog-chevron {
+  color: var(--theme-primary);
+  transform: rotate(180deg);
+}
+
+.lab-catalog-control input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 14px 0 39px;
+  border: 0;
+  border-radius: inherit;
+  outline: 0;
+  background: transparent;
+  color: var(--theme-text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.lab-catalog-select-trigger {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 34px 0 39px;
+  border: 0;
+  border-radius: inherit;
+  outline: 0;
+  background: transparent;
+  color: var(--theme-text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lab-catalog-select-trigger:focus {
+  outline: none;
+}
+
+.lab-catalog-select-value {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lab-catalog-select-count {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--theme-primary) 9%, transparent);
+  color: color-mix(in srgb, var(--theme-primary) 62%, var(--theme-text));
+  font-size: 0.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-catalog-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 40;
+  width: max(100%, 248px);
+  max-width: min(360px, calc(100vw - 32px));
+  max-height: min(328px, 58vh);
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
+  border-radius: 16px;
+  background:
+    radial-gradient(130% 100% at 0% 0%, color-mix(in srgb, var(--theme-primary) 7%, transparent), transparent 55%),
+    linear-gradient(180deg, color-mix(in srgb, var(--theme-card-bg) 98%, #ffffff), var(--theme-card-bg));
+  box-shadow: 0 24px 54px rgb(13 22 33 / 18%), 0 5px 14px rgb(13 22 33 / 8%), inset 0 1px 0 rgb(255 255 255 / 58%);
+  animation: lab-catalog-menu-in 170ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--theme-primary) 32%, transparent) transparent;
+}
+
+.lab-catalog-menu.is-drop-up {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+.lab-catalog-field:last-child .lab-catalog-menu {
+  left: auto;
+  right: 0;
+}
+
+.lab-catalog-menu::-webkit-scrollbar {
+  width: 8px;
+}
+
+.lab-catalog-menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.lab-catalog-menu::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--theme-primary) 34%, transparent);
+  background-clip: padding-box;
+}
+
+.lab-catalog-option {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--theme-text);
+  font-size: 0.77rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.lab-catalog-option:hover,
+.lab-catalog-option:focus {
+  background: color-mix(in srgb, var(--theme-primary) 9%, transparent);
+}
+
+.lab-catalog-option[aria-selected="true"] {
+  background: linear-gradient(110deg, color-mix(in srgb, var(--theme-primary) 14%, transparent), color-mix(in srgb, var(--theme-primary) 5%, transparent));
+  color: color-mix(in srgb, var(--theme-primary) 58%, var(--theme-text));
+}
+
+.lab-catalog-option-count {
+  flex: 0 0 auto;
+  min-width: 24px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--theme-primary) 8%, transparent);
+  color: color-mix(in srgb, var(--theme-muted-text) 94%, transparent);
+  font-size: 0.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.lab-catalog-option[aria-selected="true"] .lab-catalog-option-count {
+  background: color-mix(in srgb, var(--theme-primary) 16%, transparent);
+  color: color-mix(in srgb, var(--theme-primary) 70%, var(--theme-text));
+}
+
+.lab-catalog-option-check {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  color: var(--theme-primary);
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.lab-catalog-option[aria-selected="true"] .lab-catalog-option-check {
+  opacity: 1;
+  transform: none;
+}
+
+.lab-catalog-control input::placeholder {
+  color: color-mix(in srgb, var(--theme-muted-text) 82%, transparent);
+  font-weight: 500;
+}
+
+.lab-catalog-control input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+.lab-catalog-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  margin: 22px 2px 16px;
+}
+
+.lab-catalog-summary p {
+  margin: 0;
+  color: var(--theme-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.lab-catalog-summary-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.lab-catalog-summary-side > span {
+  color: var(--theme-muted-text);
+  font-size: 0.75rem;
+}
+
+.lab-catalog-clear {
+  min-height: 30px;
+  padding: 0 11px;
+  border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--theme-text);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.lab-catalog-clear:hover {
+  border-color: color-mix(in srgb, var(--theme-primary) 38%, transparent);
+  background: color-mix(in srgb, var(--theme-primary) 7%, transparent);
+}
+
+.lab-catalog-grid-anchor {
+  scroll-margin-top: 104px;
+}
+
+@media (max-width: 767.98px) {
+  .lab-catalog-grid-anchor {
+    scroll-margin-top: 128px;
+  }
+}
+
+.lab-catalog-empty {
+  border-style: solid;
+}
+
+.lab-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 34px;
+}
+
+.lab-pagination-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.lab-pagination-button {
+  display: inline-grid;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 14px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
+  border-radius: 999px;
+  background: var(--theme-card-bg);
+  color: var(--theme-text);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.lab-pagination-button:hover:not(:disabled):not(.is-active) {
+  border-color: color-mix(in srgb, var(--theme-primary) 38%, transparent);
+  transform: translateY(-1px);
+}
+
+.lab-pagination-button.is-active {
+  border-color: transparent;
+  background: var(--theme-text);
+  color: var(--theme-background);
+}
+
+.lab-pagination-button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.lab-catalog-footnote {
+  margin: 14px 0 0;
+  color: var(--theme-muted-text);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.theme-dark .lab-catalog-controls {
+  background:
+    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--theme-primary) 12%, transparent), transparent 38%),
+    linear-gradient(180deg, #101820, #0c1219);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 28%), inset 0 1px 0 rgb(255 255 255 / 4%);
+}
+
+.theme-dark .lab-catalog-control {
+  background: #0c131b;
+}
+
+.theme-dark .lab-catalog-control.is-open {
+  border-color: color-mix(in srgb, var(--theme-primary) 58%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-primary) 16%, transparent), 0 12px 28px rgb(0 0 0 / 30%);
+}
+
+.theme-dark .lab-catalog-menu {
+  border-color: rgb(255 255 255 / 12%);
+  background:
+    radial-gradient(130% 100% at 0% 0%, color-mix(in srgb, var(--theme-primary) 14%, transparent), transparent 55%),
+    linear-gradient(180deg, #131d26, #0c141c);
+  box-shadow: 0 24px 56px rgb(0 0 0 / 52%), 0 6px 16px rgb(0 0 0 / 32%), inset 0 1px 0 rgb(255 255 255 / 5%);
+  scrollbar-color: color-mix(in srgb, var(--theme-primary) 44%, transparent) transparent;
+}
+
+.theme-dark .lab-catalog-menu::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--theme-primary) 44%, transparent);
+  background-clip: padding-box;
+}
+
+.theme-dark .lab-catalog-option:hover,
+.theme-dark .lab-catalog-option:focus {
+  background: color-mix(in srgb, var(--theme-primary) 16%, transparent);
+}
+
+.theme-dark .lab-catalog-option[aria-selected="true"] {
+  background: linear-gradient(110deg, color-mix(in srgb, var(--theme-primary) 22%, transparent), color-mix(in srgb, var(--theme-primary) 8%, transparent));
+  color: color-mix(in srgb, var(--theme-primary) 46%, #ffffff);
+}
+
+.theme-dark .lab-catalog-option-count {
+  background: rgb(255 255 255 / 7%);
+  color: color-mix(in srgb, var(--theme-muted-text) 94%, transparent);
+}
+
+.theme-dark .lab-catalog-option[aria-selected="true"] .lab-catalog-option-count {
+  background: color-mix(in srgb, var(--theme-primary) 22%, transparent);
+  color: color-mix(in srgb, var(--theme-primary) 42%, #ffffff);
+}
+
+.theme-dark .lab-catalog-select-count {
+  background: color-mix(in srgb, var(--theme-primary) 18%, transparent);
+  color: color-mix(in srgb, var(--theme-primary) 44%, #ffffff);
+}
+
+@media (max-width: 1199.98px) {
+  .lab-catalog-controls {
+    grid-template-columns: minmax(220px, 1.4fr) repeat(3, minmax(135px, 0.72fr));
+  }
+}
+
+@media (max-width: 991.98px) {
+  .lab-catalog-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lab-catalog-field.is-search {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .lab-catalog-hero {
+    padding: 32px 0 20px;
+  }
+
+  .lab-catalog-controls {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  .lab-catalog-field.is-search {
+    grid-column: auto;
+  }
+
+  .lab-catalog-summary {
+    margin-top: 16px;
+  }
+
+  .lab-pagination {
+    gap: 5px;
+  }
+
+  .lab-pagination-button {
+    min-width: 37px;
+    min-height: 37px;
+    padding: 0 11px;
+  }
+}
+
+@media (max-width: 430px) {
+  .lab-catalog-summary-side > span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-catalog-menu {
+    animation: none;
+  }
+
+  .lab-catalog-control,
+  .lab-pagination-button {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+:root[data-layout-internal-pages="full-screen"] .lab-catalog-hero > .lab-workspace-wide {
+  display: flex;
+  min-height: clamp(460px, calc(100svh - 104px), 820px);
+  flex-direction: column;
+  justify-content: center;
+}
+
+:root[data-layout-internal-pages="holy-grail"] .lab-catalog-section > .lab-workspace-wide {
+  display: grid;
+  grid-template-columns: minmax(190px, 0.85fr) minmax(0, 2.4fr) minmax(180px, 0.85fr);
+  grid-template-areas:
+    "controls grid summary"
+    "controls grid summary"
+    "controls pagination pagination"
+    "controls foot foot";
+  gap: 18px 24px;
+  align-items: start;
+}
+
+:root[data-layout-internal-pages="holy-grail"] .lab-catalog-controls {
+  grid-area: controls;
+  grid-template-columns: minmax(0, 1fr);
+  position: sticky;
+  top: 96px;
+}
+
+:root[data-layout-internal-pages="holy-grail"] .lab-catalog-grid-anchor {
+  grid-area: grid;
+}
+
+:root[data-layout-internal-pages="holy-grail"] .lab-catalog-summary {
+  grid-area: summary;
+  flex-direction: column;
+  align-items: flex-start;
+  position: sticky;
+  top: 96px;
+  margin: 0;
+}
+
+:root[data-layout-internal-pages="holy-grail"] .lab-pagination {
+  grid-area: pagination;
+  justify-content: flex-start;
+  margin-top: 0;
+}
+
+:root[data-layout-internal-pages="holy-grail"] .lab-catalog-footnote {
+  grid-area: foot;
+  margin-top: 0;
+}
+
+@media (max-width: 1023.98px) {
+  :root[data-layout-internal-pages="holy-grail"] .lab-catalog-section > .lab-workspace-wide {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "controls"
+      "summary"
+      "grid"
+      "pagination"
+      "foot";
+  }
+
+  :root[data-layout-internal-pages="holy-grail"] .lab-catalog-controls,
+  :root[data-layout-internal-pages="holy-grail"] .lab-catalog-summary {
+    position: static;
+  }
+}
+
+@media (max-width: 719.98px) {
+  :root[data-layout-internal-pages="full-screen"] .lab-catalog-hero > .lab-workspace-wide {
+    min-height: 64svh;
+  }
+}
+
+.lab-catalog-controls,
+.lab-catalog-summary {
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--look-wash-a) var(--look-surface-strength), transparent), transparent 62%),
+    color-mix(in srgb, var(--look-wash-b) calc(var(--look-surface-strength) / 2), var(--theme-card-bg));
+}
+
+@keyframes lab-catalog-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,3 +1,4 @@
+import "../styles/certificate-cards.css";
 import { useMemo, useRef } from "react";
 import { getEffectVariables, normalizeCardEffects } from "../config/cardEffects";
 import { useCardPointerFx } from "../hooks/useCardPointerFx";

@@ -318,7 +318,8 @@ describe("the frame-rate governor", () => {
   it("asks for a frame budget derived from the display, not assumed", () => {
     // Two frames at the measured refresh period, so a 60Hz screen starts degrading at ~33ms and a
     // 120Hz screen at ~17ms, and neither is allowed to ask for less than a frame's worth of slack.
-    expect(THREE_3D_GOVERNOR.targetMultiplier).toBe(2);
+    // Over a quarter late on every frame is where scrolling starts to look rough.
+    expect(THREE_3D_GOVERNOR.targetMultiplier).toBe(1.25);
     expect(THREE_3D_GOVERNOR.minTargetFrameMs).toBeCloseTo(1000 / 60, 1);
     expect(THREE_3D_GOVERNOR.maxTargetFrameMs).toBe(33);
   });

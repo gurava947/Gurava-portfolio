@@ -162,83 +162,6 @@
 
 /* ---------- Hero shapes ---------- */
 
-.hero-tray {
-  --slice: calc(360deg / var(--total, 5));
-}
-
-:root[data-exp-hero="ring"] .hero-stack-trays {
-  height: 300px;
-  transform: rotateX(calc(-10deg - var(--py, 0) * 5deg)) rotateY(calc(var(--turn) * -360deg / var(--total) + var(--px, 0) * 8deg));
-}
-
-:root:is([data-exp-hero="ring"], [data-exp-hero="deck"]) .hero-stack-view {
-  padding-inline: 0;
-}
-
-:root:is([data-exp-hero="ring"], [data-exp-hero="deck"]) .hero-tray {
-  position: absolute;
-  top: 60px;
-  left: 50%;
-  width: var(--tray-width);
-  height: 180px;
-  margin: 0 0 0 calc(var(--tray-width) / -2);
-}
-
-:root:is([data-exp-hero="ring"], [data-exp-hero="deck"]) :is(.hero-tray-top, .hero-tray-side) {
-  display: none;
-}
-
-:root:is([data-exp-hero="ring"], [data-exp-hero="deck"]) .hero-tray-front {
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: 6px;
-  padding: 20px;
-  border-radius: calc(var(--exp-corners, 22px) * 0.7);
-}
-
-:root:is([data-exp-hero="ring"], [data-exp-hero="deck"]) .hero-tray-label {
-  flex: none;
-  font-size: 1.35rem;
-}
-
-:root:is([data-exp-hero="ring"], [data-exp-hero="deck"]) .hero-tray-tools {
-  flex: none;
-}
-
-:root:is([data-exp-hero="ring"], [data-exp-hero="deck"]) .hero-tray-light {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-}
-
-:root[data-exp-hero="ring"] .hero-tray {
-  --tray-width: 200px;
-  transform: rotateY(calc(var(--tray) * var(--slice))) translateZ(168px);
-}
-
-:root[data-exp-hero="deck"] .hero-stack-trays {
-  height: 330px;
-  transform: rotateX(calc(-8deg - var(--py, 0) * 6deg)) rotateY(calc(-20deg + var(--px, 0) * 10deg));
-}
-
-:root[data-exp-hero="deck"] .hero-tray {
-  --tray-width: 270px;
-  top: 130px;
-  transform: translate3d(calc(var(--order) * 20px - 40px), calc(var(--order) * -30px), calc(var(--order) * -84px));
-}
-
-@media (max-width: 767.98px) {
-  :root[data-exp-hero="ring"] .hero-tray {
-    --tray-width: 158px;
-    transform: rotateY(calc(var(--tray) * var(--slice))) translateZ(128px);
-  }
-
-  :root[data-exp-hero="deck"] .hero-tray {
-    --tray-width: 230px;
-  }
-}
-
 /* ---------- Pinned projects: position, not motion, so it needs no media query ---------- */
 
 :root[data-anim~="sticky"] .folio-projects {
@@ -262,19 +185,6 @@
       rotate: calc(var(--py, 0) * -1) var(--px, 0) 0 calc(var(--pd, 0) * var(--exp-tilt, 7deg));
       translate: 0 -4px;
     }
-  }
-
-  :root[data-anim~="rotate"] .hero-rings i {
-    animation: exp-ring calc(26s * var(--exp-pace, 1)) linear infinite;
-  }
-
-  :root[data-anim~="rotate"] .hero-rings i + i {
-    animation-duration: calc(17s * var(--exp-pace, 1));
-    animation-direction: reverse;
-  }
-
-  :root[data-anim~="float"] .hero-stack-sway {
-    animation: exp-sway calc(7s * var(--exp-pace, 1)) ease-in-out infinite alternate;
   }
 
   /* ---------- Text ---------- */
@@ -390,15 +300,6 @@
     animation-name: exp-enter-solid;
   }
 
-  :root[data-anim~="timeline"] .hero-stack-view {
-    animation: exp-stack-in calc(1100ms * var(--exp-pace, 1)) cubic-bezier(0.2, 0.75, 0.3, 1) backwards;
-  }
-
-  :root[data-anim~="three-d"] .hero-tray-light {
-    animation: exp-request 5s ease-in-out infinite;
-    animation-delay: calc(var(--tray, 0) * 320ms);
-  }
-
   /* ---------- Background ---------- */
 
   :root[data-anim~="gradient-bg"] .backdrop-colour i {
@@ -412,10 +313,6 @@
 
   :root[data-anim~="grain"] .backdrop-grain {
     animation: exp-grain 1s steps(1) infinite;
-  }
-
-  :root[data-anim~="glow"] .hero-tray.is-active .hero-tray-front {
-    box-shadow: 0 0 calc(var(--exp-glow, 0.5) * 56px) color-mix(in srgb, var(--theme-primary) 55%, transparent);
   }
 
   :root[data-anim~="glow"] .folio-button.is-primary {
@@ -551,7 +448,7 @@
       display: inline-block;
       animation: exp-word linear both;
       animation-timeline: view();
-      animation-range: entry calc(var(--word) * 22%) cover calc(16% + var(--word) * 4%);
+      animation-range: entry calc(var(--word) * 14%) cover calc(12% + var(--word) * 2%);
     }
 
     :root[data-anim~="kinetic"] .kinetic p {
@@ -575,12 +472,6 @@
         animation-timeline: scroll(root);
         animation-range: 0 100vh;
       }
-    }
-
-    :root[data-anim~="parallax"][data-exp-hero="stack"] .hero-tray {
-      animation: exp-parallax-tray linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100vh;
     }
 
     :root[data-anim~="sticky"] .folio-projects > li:not(:last-child) > .folio-project {
@@ -694,7 +585,7 @@
 }
 
 @keyframes exp-word {
-  from { opacity: 0; transform: translate3d(0, calc(var(--exp-amount, 1) * 0.8em), 0) rotate(calc(var(--exp-amount, 1) * 7deg)); }
+  from { opacity: 0; transform: translate3d(0, calc(var(--exp-amount, 1) * 0.28em), 0) rotate(calc(var(--exp-amount, 1) * 5deg)); }
   to { opacity: 1; transform: none; }
 }
 

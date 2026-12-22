@@ -157,19 +157,19 @@ function CertificateHeader({ data, copy, onBack }) {
         </div>
       </div>
       {(data.recipient || data.certificateId || data.issuer || data.issueDate) && (
-        <dl className="certificate-meta-card">
+        <div className="certificate-meta-card">
           {data.recipient && (
             <div className="certificate-meta-recipient">
               <span className="certificate-meta-seal" aria-hidden="true">
                 <CertificateIcon name="award" className="certificate-meta-seal-icon" />
               </span>
-              <div>
+              <dl>
                 <dt>{copy.awardedTo}</dt>
                 <dd>{data.recipient}</dd>
-              </div>
+              </dl>
             </div>
           )}
-          <div className="certificate-meta-facts">
+          <dl className="certificate-meta-facts">
             {data.certificateId && (
               <div className="certificate-meta-fact">
                 <dt>{copy.certificateId}</dt>
@@ -188,8 +188,8 @@ function CertificateHeader({ data, copy, onBack }) {
                 <dd>{data.issueDate}</dd>
               </div>
             )}
-          </div>
-        </dl>
+          </dl>
+        </div>
       )}
     </header>
   );

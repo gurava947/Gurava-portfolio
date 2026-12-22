@@ -7,7 +7,8 @@ import { Group, Segments, Slider, Switch } from "./controls";
 
 const options = (labels) => Object.entries(labels).map(([id, label]) => ({ id, label }));
 
-const HEROES = options({ orb: "Particle orb", flow: "App diagram", stack: "Stack", ring: "Turning ring", deck: "Fanned deck" });
+const HEROES = options({ orb: "Particle orb", flow: "App diagram", stack: "Stack", ring: "Turning ring", deck: "Fanned deck", shelves: "Project shelves" });
+const RESULTS = options({ scores: "Scores", cards: "Cards" });
 const REVEALS = options({ stand: "Stand up", swing: "Swing in", rise: "Rise", unfold: "Unfold" });
 const POINTERS = options({ glow: "Soft light", ring: "Ring", none: "None" });
 const PAGES = options({ depth: "Depth", slide: "Slide", wipe: "Wipe", fade: "Fade" });
@@ -149,6 +150,7 @@ export default function DesignPanels({ settings, onExperience, onThree3d, onLook
           </div>
         )}
         <Segments label="Top of the home page" options={HEROES} value={experience.hero} onChange={set("hero")} />
+        <Segments label="Certificates on the home page" options={RESULTS} value={experience.results} onChange={set("results")} />
         <Slider label="Card tilt" unit="°" value={experience.tilt} range={range("tilt")} onChange={set("tilt")} />
       </Group>
 

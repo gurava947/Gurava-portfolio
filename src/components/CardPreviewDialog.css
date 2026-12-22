@@ -60,9 +60,9 @@
   margin: 0 0 7px;
   color: color-mix(in srgb, var(--theme-primary) 76%, var(--theme-card-text));
   font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -111,7 +111,7 @@
   background: color-mix(in srgb, var(--theme-text) 4%, transparent);
   color: var(--theme-card-text);
   font: inherit;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 750;
   white-space: nowrap;
   cursor: pointer;
@@ -187,7 +187,7 @@
   background: color-mix(in srgb, var(--theme-text) 3%, transparent);
   color: var(--theme-muted-text);
   font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.57rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -262,14 +262,14 @@
   gap: 2px;
   margin: 0;
   color: var(--theme-card-text);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 650;
   line-height: 1.4;
 }
 
 .card-preview-scope small {
   color: var(--theme-muted-text);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -291,7 +291,7 @@
   border: 1px solid transparent;
   border-radius: 10px;
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 750;
   white-space: nowrap;
   cursor: pointer;
@@ -343,7 +343,7 @@
     justify-content: space-between;
   }
 
-  .card-preview-heading p { font-size: 0.74rem; }
+  .card-preview-heading p { font-size: 0.75rem; }
 
   .card-preview-body { padding: 12px 12px 14px; }
 
@@ -363,8 +363,8 @@
 }
 
 @media (max-width: 420px) {
-  .card-preview-meta span { font-size: 0.53rem; }
-  .card-preview-scope p { font-size: 0.64rem; }
+  .card-preview-meta span { font-size: 0.75rem; }
+  .card-preview-scope p { font-size: 0.75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

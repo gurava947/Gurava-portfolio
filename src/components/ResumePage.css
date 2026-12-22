@@ -74,9 +74,9 @@
 .resume-eyebrow {
   margin: 0 0 12px;
   color: var(--theme-primary, #7357e8);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 850;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -207,7 +207,7 @@
 
 .resume-contact-copy > span {
   color: var(--theme-muted-text, #677268);
-  font-size: 0.63rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -486,7 +486,7 @@
   align-items: flex-start;
   gap: 6px;
   color: var(--theme-primary, #7357e8);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 750;
 }
 
@@ -498,7 +498,7 @@
 .resume-certificate-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 14px;
+  gap: 4px 16px;
   margin-top: auto;
   padding-top: 2px;
 }
@@ -518,6 +518,7 @@
 .resume-all-certificates {
   display: inline-flex;
   min-width: 0;
+  min-height: 32px;
   align-items: center;
   gap: 5px;
   overflow-wrap: anywhere;
@@ -577,7 +578,7 @@
   gap: 5px;
   margin: 5px 0 0;
   color: var(--theme-muted-text, #677268);
-  font-size: 0.73rem;
+  font-size: 0.75rem;
 }
 
 .resume-certificate-card > p .material-symbol {
@@ -608,7 +609,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--theme-primary, #7357e8) 8%, transparent);
   color: var(--theme-primary, #7357e8);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 850;
 }
 
@@ -669,7 +670,7 @@
   background: color-mix(in srgb, var(--theme-card-bg, #fff) 76%, transparent);
   color: var(--theme-muted-text, #677268);
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 750;
   cursor: pointer;
   transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
@@ -703,7 +704,7 @@
 .resume-library-search > span:first-child,
 .resume-library-filter > span {
   color: var(--theme-muted-text, #677268);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -804,7 +805,7 @@
 
 .resume-library-option-label {
   color: var(--theme-muted-text, #677268);
-  font-size: 0.67rem;
+  font-size: 0.75rem;
   font-weight: 850;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -837,7 +838,7 @@
   background: transparent;
   color: var(--theme-muted-text, #677268);
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 800;
   white-space: nowrap;
   cursor: pointer;
@@ -866,7 +867,7 @@
 .resume-library-technology > span {
   margin-right: 3px;
   color: var(--theme-muted-text, #677268);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 800;
 }
 
@@ -881,7 +882,7 @@
   background: color-mix(in srgb, var(--theme-card-bg, #fff) 72%, var(--theme-primary, #7357e8) 5%);
   color: var(--theme-text, #18231d);
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 750;
   cursor: pointer;
 }
@@ -894,13 +895,13 @@
 
 .resume-library-technology small {
   color: var(--theme-muted-text, #677268);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
 }
 
 .resume-library-results {
   margin: 16px 0 10px;
   color: var(--theme-muted-text, #677268);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -977,7 +978,7 @@
   justify-content: space-between;
   gap: 4px 8px;
   color: var(--theme-muted-text, #677268);
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -991,6 +992,8 @@
 }
 
 .resume-archive-card h3 a {
+  display: inline-block;
+  padding-block: 4px;
   color: var(--theme-text, #18231d);
   text-decoration: none;
 }
@@ -1021,19 +1024,20 @@
   border-radius: 7px;
   background: color-mix(in srgb, var(--theme-text, #18231d) 5%, transparent);
   color: var(--theme-muted-text, #677268);
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
 .resume-archive-open,
 .resume-all-projects {
   display: inline-flex;
+  min-height: 32px;
   align-items: center;
   gap: 5px;
   margin-top: auto;
   padding-top: 3px;
   color: var(--theme-primary, #7357e8);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 850;
   text-decoration: none;
 }
@@ -1085,7 +1089,7 @@
 .resume-tree-branch > h3 span,
 .resume-tree-category > h4 span {
   color: var(--theme-muted-text, #677268);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 750;
 }
 
@@ -1433,13 +1437,13 @@
   }
 
   .resume-library-option-label {
-    font-size: 0.6rem;
+    font-size: 0.75rem;
   }
 
   .resume-library-layout button {
     gap: 3px;
     padding-inline: 4px;
-    font-size: 0.64rem;
+    font-size: 0.75rem;
   }
 
   .resume-library-layout button .material-symbol {

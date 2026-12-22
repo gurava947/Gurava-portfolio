@@ -3,15 +3,13 @@
    Everything that moves is in experience.css, so this sheet alone is the finished, still page. */
 
 /* .folio-scope is the preview on the settings page. */
-.portfolio-home,
-.folio-scope {
+.portfolio-home {
   --folio-accent-text: color-mix(in srgb, var(--theme-primary) 62%, var(--theme-text));
   --folio-line: color-mix(in srgb, var(--theme-text) 14%, transparent);
   --folio-glass: color-mix(in srgb, var(--theme-card-bg) var(--exp-glass-fill, 66%), transparent);
 }
 
-.theme-dark.portfolio-home,
-.theme-dark .folio-scope {
+.theme-dark.portfolio-home {
   --folio-accent-text: var(--theme-primary);
 }
 
@@ -187,174 +185,6 @@
   flex-wrap: wrap;
   gap: 4px 26px;
   margin: 26px 0 0;
-}
-
-.hero-stack {
-  width: min(100%, 520px);
-}
-
-.hero-stack-view {
-  padding: 74px 74px 34px 8px;
-  perspective: 1300px;
-  perspective-origin: 50% 20%;
-}
-
-.hero-stack {
-  touch-action: pan-y;
-}
-
-.hero-stack-view {
-  position: relative;
-}
-
-.hero-stack-sway {
-  transform-style: preserve-3d;
-}
-
-/* Two rings lying flat under the stack. */
-.hero-rings i {
-  position: absolute;
-  top: 50%;
-  left: 46%;
-  width: 118%;
-  aspect-ratio: 1;
-  margin: -59% 0 0 -59%;
-  border: 1px solid color-mix(in srgb, var(--theme-secondary) 34%, transparent);
-  border-top-color: var(--theme-primary);
-  border-radius: 50%;
-  pointer-events: none;
-  transform: rotateX(72deg);
-}
-
-.hero-rings i + i {
-  width: 88%;
-  margin: -44% 0 0 -44%;
-  border-color: color-mix(in srgb, var(--theme-accent) 30%, transparent);
-  border-bottom-color: var(--theme-accent);
-}
-
-.hero-stack-trays {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  transform: rotateX(calc(-20deg - var(--py, 0) * 5deg)) rotateY(calc(-24deg + var(--px, 0) * 8deg));
-  transform-style: preserve-3d;
-  transition: transform 320ms cubic-bezier(0.2, 0.75, 0.3, 1);
-}
-
-.hero-tray {
-  --tray-depth: 150px;
-  --tray-edge: color-mix(in srgb, var(--theme-text) 24%, transparent);
-  --tray-face: color-mix(in srgb, var(--theme-card-bg) 92%, var(--theme-secondary));
-  position: relative;
-  height: 58px;
-  margin-top: 40px;
-  transform-style: preserve-3d;
-  transition: transform 420ms cubic-bezier(0.2, 0.75, 0.3, 1);
-}
-
-.hero-tray:first-child {
-  margin-top: 0;
-}
-
-.hero-tray.is-active {
-  --tray-edge: var(--theme-primary);
-  --tray-face: color-mix(in srgb, var(--theme-card-bg) 84%, var(--theme-primary));
-  transform: translateZ(46px);
-}
-
-.hero-tray-top,
-.hero-tray-side {
-  position: absolute;
-  border: 1px solid var(--tray-edge);
-  pointer-events: none;
-}
-
-.hero-tray-top {
-  right: 0;
-  bottom: 100%;
-  left: 0;
-  height: var(--tray-depth);
-  background: linear-gradient(to top, color-mix(in srgb, var(--theme-secondary) 24%, transparent), color-mix(in srgb, var(--theme-secondary) 5%, transparent));
-  transform: rotateX(90deg);
-  transform-origin: 50% 100%;
-}
-
-.hero-tray.is-active .hero-tray-top {
-  background: linear-gradient(to top, color-mix(in srgb, var(--theme-primary) 38%, transparent), color-mix(in srgb, var(--theme-primary) 6%, transparent));
-}
-
-.hero-tray-side {
-  top: 0;
-  bottom: 0;
-  left: 100%;
-  width: var(--tray-depth);
-  background: color-mix(in srgb, var(--theme-card-bg) 78%, transparent);
-  transform: rotateY(90deg);
-  transform-origin: 0 50%;
-}
-
-.hero-tray-front {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  align-items: center;
-  gap: 14px;
-  padding: 0 16px;
-  border: 1px solid var(--tray-edge);
-  border-radius: 0;
-  background: var(--tray-face);
-  color: var(--theme-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.hero-tray-label {
-  flex: 0 0 5.4rem;
-  font-weight: 700;
-}
-
-.hero-tray-tools {
-  min-width: 0;
-  flex: 1;
-  color: var(--theme-muted-text);
-  font-size: 0.86rem;
-  line-height: 1.3;
-}
-
-.hero-tray-light {
-  width: 9px;
-  height: 9px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--theme-primary);
-  opacity: 0.35;
-}
-
-.hero-stack-details {
-  display: grid;
-}
-
-.hero-stack-detail {
-  grid-area: 1 / 1;
-  margin: 0;
-  color: var(--theme-muted-text);
-  font-size: 1rem;
-  line-height: 1.55;
-  visibility: hidden;
-}
-
-.hero-stack-detail.is-active {
-  visibility: visible;
-}
-
-.hero-stack-detail strong {
-  color: var(--theme-text);
-}
-
-.hero-stack-detail span {
-  color: var(--folio-accent-text);
 }
 
 /* Sections */
@@ -786,9 +616,13 @@
   white-space: nowrap;
 }
 
+.kinetic span::before {
+  content: attr(data-word);
+}
+
 .kinetic p + p {
   color: transparent;
-  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--theme-secondary) 70%, transparent);
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--theme-secondary) 82%, transparent);
 }
 
 .folio-timeline {
@@ -910,30 +744,6 @@
   aspect-ratio: 300 / 260;
 }
 
-.msg-back path {
-  fill: color-mix(in srgb, var(--theme-card-bg) 55%, var(--theme-primary));
-}
-
-.msg-front path {
-  fill: color-mix(in srgb, var(--theme-card-bg) 35%, var(--theme-primary));
-}
-
-.msg-flap path {
-  fill: color-mix(in srgb, var(--theme-card-bg) 18%, var(--theme-primary));
-}
-
-.msg-edge path {
-  stroke: color-mix(in srgb, var(--theme-card-bg) 60%, var(--theme-primary));
-}
-
-.msg-note path {
-  fill: var(--theme-text);
-}
-
-.msg-line path {
-  stroke: color-mix(in srgb, var(--theme-secondary) 55%, var(--theme-card-bg));
-}
-
 .folio-copy svg {
   width: 0;
   height: 20px;
@@ -1015,33 +825,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .hero-stack-view {
-    padding: 48px 46px 26px 2px;
-  }
-
-  .hero-tray {
-    --tray-depth: 96px;
-    margin-top: 28px;
-  }
-
-  .hero-tray.is-active {
-    transform: translateZ(24px);
-  }
-
-  .hero-tray-front {
-    gap: 10px;
-    padding: 0 12px;
-  }
-
-  .hero-tray-label {
-    flex-basis: 4.7rem;
-    font-size: 0.94rem;
-  }
-
-  .hero-tray-tools {
-    font-size: 0.8rem;
-  }
-
   .folio-repos li {
     grid-template-columns: minmax(0, 1fr);
     padding: 14px 0;
@@ -1060,4 +843,29 @@
   .folio-timeline > li::before {
     left: 0;
   }
+}
+
+/* These classes are in src/data/message-animation.json, which lottie-web draws. */
+.msg-back path {
+  fill: color-mix(in srgb, var(--theme-card-bg) 55%, var(--theme-primary));
+}
+
+.msg-front path {
+  fill: color-mix(in srgb, var(--theme-card-bg) 35%, var(--theme-primary));
+}
+
+.msg-flap path {
+  fill: color-mix(in srgb, var(--theme-card-bg) 18%, var(--theme-primary));
+}
+
+.msg-edge path {
+  stroke: color-mix(in srgb, var(--theme-card-bg) 60%, var(--theme-primary));
+}
+
+.msg-note path {
+  fill: var(--theme-text);
+}
+
+.msg-line path {
+  stroke: color-mix(in srgb, var(--theme-secondary) 55%, var(--theme-card-bg));
 }

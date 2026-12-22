@@ -1,3 +1,4 @@
+import "../styles/projects-page.css";
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import CollectionShelf from "./CollectionShelf";
 import ProjectCard from "./ProjectCard";

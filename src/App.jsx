@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import "./styles/theme.css";
 import "./App.css";
@@ -56,6 +56,7 @@ const ResumePage = lazy(() => import("./components/ResumePage"));
 const ExperienceStudio = lazy(() => import("./components/design/ExperienceStudio"));
 const DesignDock = lazy(() => import("./components/design/DesignDock"));
 const CardStudio = lazy(() => import("./components/CardStudio"));
+const HomeCertificates = lazy(() => import("./components/home/HomeCertificates"));
 const ProfilePopover = lazy(() => import("./components/ProfilePopover"));
 
 function RouteFallback({ loader }) {
@@ -288,11 +289,20 @@ function SiteNav({
   const profileTriggerRef = useRef(null);
   const copy = site.navigation;
   const profileCopy = site.profile;
-  const nextTheme = themeMode === "dark" ? "light" : "dark";
+  // The switch moves on the next frame. The page follows in a transition, because repainting every
+  // colour takes a slow phone a few hundred milliseconds.
+  const [switchMode, setSwitchMode] = useState(themeMode);
+  useEffect(() => setSwitchMode(themeMode), [themeMode]);
+  const nextTheme = switchMode === "dark" ? "light" : "dark";
+  const switchTheme = () => {
+    setSwitchMode(nextTheme);
+    startTransition(() => onCycleTheme(nextTheme));
+  };
   const home = (event) => onNavigate(event, "/");
   const certificatesHref = "/certificates";
   const projectsHref = "/projects";
   const resumeHref = "/resume";
+  const settingsHref = "/settings";
   const closeProfile = () => {
     setProfileOpen(false);
     profileTriggerRef.current?.focus();
@@ -384,6 +394,17 @@ function SiteNav({
               <span className="portfolio-nav-link-icon" aria-hidden="true"><NavIcon name="resume" /></span>
               <span className="portfolio-nav-link-label">Resume</span>
             </a>
+            <a
+              className={`nav-link portfolio-nav-link navbar-text-control${activeNav === "settings" ? " is-active" : ""}`}
+              href={settingsHref}
+              onClick={(event) => onNavigate(event, settingsHref)}
+              aria-label="Settings"
+              title="Settings"
+              aria-current={activeNav === "settings" ? "page" : undefined}
+            >
+              <span className="portfolio-nav-link-icon" aria-hidden="true"><NavIcon name="settings" /></span>
+              <span className="portfolio-nav-link-label">Settings</span>
+            </a>
           </div>
           {!isDetail && profile.email && (
             <a className="btn btn-dark rounded-pill nav-contact" href={`mailto:${profile.email}`} aria-label={copy.contactLabel} title={copy.contactLabel}>
@@ -397,9 +418,9 @@ function SiteNav({
           <button
             type="button"
             className="theme-toggle btn theme-toggle-icon"
-            onClick={onCycleTheme}
+            onClick={switchTheme}
             aria-label={copy.switchTheme.replace("{theme}", copy.themeNames[nextTheme])}
-            aria-pressed={themeMode === "dark"}
+            aria-pressed={switchMode === "dark"}
             title={copy.switchTheme.replace("{theme}", copy.themeNames[nextTheme])}
           >
             <span className="theme-toggle-track" aria-hidden="true">
@@ -407,7 +428,7 @@ function SiteNav({
               <span className="theme-toggle-glyph theme-toggle-glyph-moon"><NavIcon name="moon" /></span>
               <span className="theme-toggle-thumb" />
             </span>
-            <span className="visually-hidden">{copy.modeLabels[themeMode]}</span>
+            <span className="visually-hidden">{copy.modeLabels[switchMode]}</span>
           </button>
         </div>
       </div>
@@ -483,6 +504,7 @@ function PortfolioHome({
           links={profileLinks}
           counts={heroCounts}
           layout={settings.layout.homeHero}
+          shelves={{ copy: copy.hero, collections, counts: catalog.counts }}
           onNavigate={navigate}
         />
         <HomeLayers copy={PORTFOLIO} />
@@ -490,7 +512,13 @@ function PortfolioHome({
         <HomeProjects copy={PORTFOLIO} githubUrl={githubUrl} />
         <HomeSkills copy={PORTFOLIO} />
         <HomeTimeline title={PORTFOLIO.timelineTitle} items={PORTFOLIO.timeline} />
-        <HomeAchievements copy={PORTFOLIO} certificates={certificates} onNavigate={navigate} />
+        {settings.experience.results === "cards" ? (
+          <Suspense fallback={null}>
+            <HomeCertificates copy={copy.certificates} cardCopy={site.certificatesPage} certificates={certificates} fx={settings.effects} onNavigate={navigate} />
+          </Suspense>
+        ) : (
+          <HomeAchievements copy={PORTFOLIO} certificates={certificates} onNavigate={navigate} />
+        )}
 
         <section className="home-collections-section" id="collections" data-three3d-surface="projects">
           <div className="container">
@@ -793,7 +821,7 @@ function App() {
     profile: defaultProfile,
     onNavigate: navigate,
     themeMode: settings.mode,
-    onCycleTheme: () => updateSettings({ mode: nextTheme }),
+    onCycleTheme: (mode) => updateSettings({ mode }),
   };
   const designProps = {
     settings,
@@ -821,7 +849,7 @@ function App() {
         profile={defaultProfile}
         onNavigate={navigate}
         themeMode={settings.mode}
-        onCycleTheme={() => updateSettings({ mode: nextTheme })}
+        onCycleTheme={(mode) => updateSettings({ mode })}
         settings={settings}
       />
     );

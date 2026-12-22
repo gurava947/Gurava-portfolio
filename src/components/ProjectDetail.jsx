@@ -5,6 +5,7 @@ import { ProjectWorkspace } from "./ProjectWorkspace";
 import HeroWords from "./HeroWords";
 import FeatureRail from "./FeatureRail";
 import { PLAYGROUND_THEME_OPTIONS } from "../config/themeSync";
+import "../styles/project-page.css";
 import "../styles/project-detail-look.css";
 
 function resultOutput(result) {

@@ -68,6 +68,11 @@ export const PALETTES = {
     dark: { primary: "#ff9ec2", secondary: "#a5b4ff", accent: "#ffd28f", background: "#180b16" },
     light: { primary: "#b02a63", secondary: "#4a55c4", accent: "#8c5400", background: "#fdf1f6" },
   },
+  classic: {
+    label: "First colours",
+    dark: { primary: "#8b5cf6", secondary: "#22d3ee", accent: "#f472b6", background: "#070b14" },
+    light: { primary: "#6d5ce8", secondary: "#0891b2", accent: "#db2777", background: "#f1f5fb" },
+  },
   champagne: {
     label: "Champagne",
     dark: { primary: "#e7c98b", secondary: "#cfd3d6", accent: "#b9a2ea", background: "#0d0d0f" },
@@ -80,7 +85,8 @@ export const COLOR_KEYS = ["primary", "secondary", "accent", "background"];
 export const CHOICES = {
   palette: [...Object.keys(PALETTES), "custom"],
   motion: Object.keys(MOTION_LEVELS),
-  hero: ["orb", "flow", "stack", "ring", "deck"],
+  hero: ["orb", "flow", "stack", "ring", "deck", "shelves"],
+  results: ["scores", "cards"],
   reveal: ["stand", "swing", "rise", "unfold"],
   pointer: ["glow", "ring", "none"],
   page: ["depth", "slide", "wipe", "fade"],
@@ -110,6 +116,7 @@ export const DEFAULT_EXPERIENCE = Object.freeze({
   speed: 100,
   off: Object.freeze([]),
   hero: "stack",
+  results: "scores",
   reveal: "stand",
   pointer: "glow",
   page: "depth",

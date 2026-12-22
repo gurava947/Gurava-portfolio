@@ -31,7 +31,7 @@ describe("SiteLookStudio", () => {
 
     expect(stage()).toHaveClass("is-practice");
 
-    fireEvent.click(screen.getByRole("button", { name: "Dark cinematic" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Dark cinematic/ }));
 
     expect(onApply).not.toHaveBeenCalled();
     expect(stage()).toHaveClass("is-cinematic");
@@ -48,14 +48,14 @@ describe("SiteLookStudio", () => {
   it("drives the headline animation and background pattern on the preview stage", () => {
     const { onApply, stage } = renderStudio();
 
-    fireEvent.click(screen.getByRole("button", { name: "Wave headline motion" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Wave/ }));
     expect(stage()).toHaveAttribute("data-hero-text", "wave");
 
-    fireEvent.click(screen.getByRole("button", { name: "Beams background" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Beams/ }));
     expect(stage()).toHaveAttribute("data-bg-pattern", "beams");
     expect(stage().style.getPropertyValue("--look-pattern-opacity")).toBe("1");
 
-    fireEvent.click(screen.getByRole("button", { name: "Clean background" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Clean/ }));
     expect(stage()).toHaveAttribute("data-bg-pattern", "none");
     expect(stage().style.getPropertyValue("--look-pattern-opacity")).toBe("0");
 
@@ -83,7 +83,7 @@ describe("SiteLookStudio", () => {
     // from the page it is previewing.
     expect(container.querySelectorAll(".look-demo-heading")).toHaveLength(HEADLINE_STYLES.length);
 
-    fireEvent.click(screen.getByRole("button", { name: "Marker heading style" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Marker/ }));
 
     expect(stage()).toHaveAttribute("data-look-heading", "marker");
     expect(onApply).not.toHaveBeenCalled();
@@ -110,7 +110,7 @@ describe("SiteLookStudio", () => {
     expect(strip()).toHaveClass("is-grid");
     expect(strip().querySelectorAll(".look-studio-strip-card")).toHaveLength(4);
 
-    fireEvent.click(screen.getByRole("button", { name: "Poster rail" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Poster rail/ }));
 
     expect(strip()).toHaveClass("is-rail");
     expect(strip().querySelectorAll(".look-studio-strip-card")).toHaveLength(16);
@@ -134,7 +134,7 @@ describe("SiteLookStudio", () => {
   it("discards an unsaved preview through Cancel", () => {
     const { onApply, stage } = renderStudio();
 
-    fireEvent.click(screen.getByRole("button", { name: "Mask reveal headline motion" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Mask reveal/ }));
     expect(stage()).toHaveAttribute("data-hero-text", "mask");
 
     fireEvent.click(screen.getByRole("button", { name: /^Cancel$/ }));

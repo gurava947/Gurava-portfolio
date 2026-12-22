@@ -1,12 +1,15 @@
-import { useContext } from "react";
+import { lazy, Suspense, useContext } from "react";
 import { ExperienceContext } from "../../hooks/useAnimation";
 import HeroWords from "../HeroWords";
 import ParticleForm from "../motion/ParticleForm";
 import CountUp from "./CountUp";
 import ExternalLink from "./ExternalLink";
-import HeroFlow from "./HeroFlow";
-import HeroStack from "./HeroStack";
 import Typewriter from "./Typewriter";
+
+// Only the design in use is sent to the visitor; the others load when Settings asks for them.
+const HeroFlow = lazy(() => import("./HeroFlow"));
+const HeroStack = lazy(() => import("./HeroStack"));
+const HeroShelves = lazy(() => import("./HeroShelves"));
 
 function HeroTitle({ name: [firstName, lastName] }) {
   return (
@@ -83,8 +86,15 @@ function OrbHero({ copy, links, counts, onNavigate }) {
 
 // The home-hero* class names are also what the design settings page targets for its hero layouts.
 // --step is each element's turn in the entrance.
-export default function HomeHero({ copy, stack, projects, links, counts, layout, onNavigate }) {
+export default function HomeHero({ copy, stack, projects, links, counts, layout, shelves, onNavigate }) {
   const { hero } = useContext(ExperienceContext);
+  if (hero === "shelves") {
+    return (
+      <Suspense fallback={<div className="home-hero" />}>
+        <HeroShelves {...shelves} layout={layout} onNavigate={onNavigate} />
+      </Suspense>
+    );
+  }
   if (hero === "orb") return <OrbHero copy={copy} links={links} counts={counts} onNavigate={onNavigate} />;
   return (
     <section className="home-hero folio-hero" data-three3d-surface="hero" data-three3d-form="core">
@@ -97,7 +107,9 @@ export default function HomeHero({ copy, stack, projects, links, counts, layout,
             <HeroLinks links={links} step={5} />
           </div>
           <div className="home-hero-visual">
-            {hero === "flow" ? <HeroFlow projects={projects.filter((project) => project.live)} title={copy.flowTitle} /> : <HeroStack layers={stack} />}
+            <Suspense fallback={null}>
+              {hero === "flow" ? <HeroFlow projects={projects.filter((project) => project.live)} title={copy.flowTitle} /> : <HeroStack layers={stack} />}
+            </Suspense>
           </div>
         </div>
       </div>

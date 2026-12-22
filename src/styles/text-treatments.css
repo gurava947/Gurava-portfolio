@@ -307,13 +307,6 @@
   line-height: 1.1;
 }
 
-.look-studio-demo-note {
-  margin: 6px 0 0;
-  color: var(--theme-muted-text);
-  font-size: 0.72rem;
-  line-height: 1.55;
-}
-
 /* ---------- 3. Motion opt-outs ---------- */
 
 :root[data-reduced-motion="true"] :is(.section-title, .lab-hero h1, .lab-section-heading h2, .look-studio-demo-title)::after,

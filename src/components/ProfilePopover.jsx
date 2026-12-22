@@ -1,3 +1,4 @@
+import "../styles/profile-card.css";
 import { useEffect, useRef, useState } from "react";
 import { externalProfileUrl, PROFILE_STORAGE_KEY, readSavedProfile } from "../utils/profile";
 import ProfileIcon from "./ProfileIcon";

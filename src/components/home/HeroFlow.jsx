@@ -1,3 +1,4 @@
+import "../../styles/hero-flow.css";
 import { useEffect, useRef, useState } from "react";
 import { useAnimation, useInView } from "../../hooks/useAnimation";
 import { usePointerVars } from "./usePointerVars";
