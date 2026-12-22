@@ -62,7 +62,8 @@ jobs:
           for route in $ROUTES; do urls="$urls --url=http://127.0.0.1:4180$route"; done
           preset=""
           if [ "${{ matrix.check }}" = "desktop speed" ]; then preset="--settings.preset=desktop"; fi
-          npx --yes @lhci/cli@0.15.1 collect $urls --numberOfRuns=3 $preset --settings.chromeFlags="--headless=new --no-sandbox"
+          # The budget file serves dist/ itself. Here the page has to come with the production headers.
+          npx --yes @lhci/cli@0.15.1 --no-lighthouserc collect $urls --numberOfRuns=3 $preset --settings.chromeFlags="--headless=new --no-sandbox"
           node scripts/report-lighthouse.mjs .lighthouseci "${{ matrix.version }}, ${{ matrix.check }}"
 
       - name: Check every screen size
