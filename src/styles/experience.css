@@ -381,10 +381,13 @@
 
   /* ---------- Advanced ---------- */
 
-  /* Starts just above invisible: a browser leaves fully transparent text out of its loading measure. */
   :root[data-anim~="timeline"] .folio-enter {
     animation: exp-enter calc(720ms * var(--exp-pace, 1)) cubic-bezier(0.2, 0.75, 0.3, 1) both;
     animation-delay: calc(var(--step, 0) * 90ms * var(--exp-pace, 1));
+  }
+
+  :root[data-anim~="timeline"] .folio-enter.is-solid {
+    animation-name: exp-enter-solid;
   }
 
   :root[data-anim~="timeline"] .hero-stack-view {
@@ -615,7 +618,12 @@
 }
 
 @keyframes exp-enter {
-  from { opacity: 0.01; transform: translate3d(0, calc(var(--exp-amount, 1) * 34px), 0); }
+  from { opacity: 0; transform: translate3d(0, calc(var(--exp-amount, 1) * 34px), 0); }
+}
+
+/* For text a visitor should be able to read from the first moment. */
+@keyframes exp-enter-solid {
+  from { transform: translate3d(0, calc(var(--exp-amount, 1) * 34px), 0); }
 }
 
 @keyframes exp-stack-in {

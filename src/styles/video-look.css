@@ -7,6 +7,12 @@
   initial-value: 0;
 }
 
+@property --shown {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
 /* ---------- Headline styles ---------- */
 
 :root[data-exp-type="duo"] .folio-hero .home-hero-title {
@@ -222,9 +228,15 @@
 }
 
 .count-up {
+  --shown: var(--to);
   display: inline-block;
   min-width: calc(var(--digits) * 1ch);
+  counter-reset: shown var(--shown);
   font-variant-numeric: tabular-nums;
+}
+
+.count-up::before {
+  content: counter(shown);
 }
 
 .is-orb .folio-hero-links {
@@ -552,9 +564,14 @@
   position: fixed;
   z-index: 2000;
   inset: 0;
-  display: flex;
+  display: none;
   overflow: hidden;
   pointer-events: none;
+}
+
+/* src/boot.js sets this on the first page of a visit, and takes it away when the entrance is over. */
+:root[data-opening] .site-intro {
+  display: flex;
 }
 
 .site-intro i {
@@ -714,25 +731,33 @@
   }
 
   .site-intro i {
-    animation: exp-lift 620ms cubic-bezier(0.7, 0, 0.2, 1) both;
-    animation-delay: calc(680ms + var(--column) * 70ms);
+    animation: exp-lift 480ms cubic-bezier(0.7, 0, 0.2, 1) both;
+    animation-delay: calc(380ms + var(--column) * 45ms);
   }
 
   .site-intro b {
-    animation: exp-intro-count 640ms cubic-bezier(0.3, 0, 0.3, 1) both;
+    animation: exp-intro-count 360ms cubic-bezier(0.3, 0, 0.3, 1) both;
   }
 
   .site-intro p {
-    animation: exp-intro-out 260ms ease 620ms both;
+    animation: exp-intro-out 200ms ease 350ms both;
   }
 
   /* The entrance waits for the opening to lift. */
-  :root:has(.site-intro)[data-anim~="timeline"] .folio-enter {
-    animation-delay: calc(860ms + var(--step, 0) * 80ms);
+  :root[data-opening][data-anim~="timeline"] .folio-enter {
+    animation-delay: calc(480ms + var(--step, 0) * 70ms);
   }
 
-  :root:has(.site-intro) .folio-hero .hero-word {
-    animation-delay: calc(860ms + var(--word-index, 0) * 90ms);
+  :root[data-opening] .folio-hero .hero-word {
+    animation-delay: calc(480ms + var(--word-index, 0) * 80ms);
+  }
+
+  :root[data-anim~="timeline"] .count-up {
+    animation: exp-count 1500ms cubic-bezier(0.1, 0.7, 0.2, 1) backwards;
+  }
+
+  :root[data-opening][data-anim~="timeline"] .count-up {
+    animation-delay: 560ms;
   }
 
   @supports (animation-timeline: scroll()) {
@@ -778,6 +803,10 @@
 @keyframes exp-intro-count {
   from { --intro-count: 0; }
   to { --intro-count: 100; }
+}
+
+@keyframes exp-count {
+  from { --shown: 0; }
 }
 
 @keyframes exp-intro-out {

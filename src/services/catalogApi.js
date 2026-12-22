@@ -7,6 +7,7 @@ const REQUEST_TIMEOUT_MS = 15000;
 // refetch per visit instead of crowding out the profile entry that shares the storage.
 const MAX_CACHE_BYTES = 2 * 1024 * 1024;
 const detailCache = new Map();
+let primedCatalog = null;
 
 function withTimeout(run) {
   const controller = new AbortController();
@@ -67,20 +68,36 @@ function writeCache(data) {
   }
 }
 
-export function readCachedCatalog() {
-  return readCache();
+// A prerendered page already shows the catalog, so React has to start with the same records in hand.
+// The build uses this too, where there is nothing to fetch from.
+export function primeCatalog(data) {
+  primedCatalog = data;
 }
+
+export function readCachedCatalog() {
+  return primedCatalog ? { data: primedCatalog, isStale: false } : readCache();
+}
+
+function requestCatalog(signal) {
+  // src/boot.js asks for the catalog while the scripts are still loading. Its answer is good for one use.
+  const early = window.folioCatalog;
+  delete window.folioCatalog;
+  return early || fetch("/data/catalog.json", { signal, headers: { Accept: "application/json" } });
+}
+
+// Saving 400KB of text can wait until the page has nothing better to do.
+const whenIdle = (task) => (window.requestIdleCallback ? window.requestIdleCallback(task, { timeout: 4000 }) : task());
 
 export async function fetchCatalog() {
   const cached = readCache();
   try {
     const payload = await withTimeout(async (signal) => {
-      const response = await fetch("/data/catalog.json", { signal, headers: { Accept: "application/json" } });
+      const response = await requestCatalog(signal);
       if (!response.ok) throw new Error(`Catalog endpoint returned HTTP ${response.status}.`);
       return response.json();
     });
     const catalog = validateCatalog(payload);
-    writeCache(catalog);
+    whenIdle(() => writeCache(catalog));
     return { data: catalog, isStale: false };
   } catch (error) {
     if (cached?.data) return { data: cached.data, isStale: true, error };

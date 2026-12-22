@@ -25,7 +25,7 @@ function HeroTitle({ name: [firstName, lastName] }) {
 function HeroIntro({ copy, onNavigate, step }) {
   return (
     <>
-      <p className="folio-statement folio-enter" style={{ "--step": step }}>{copy.statement}</p>
+      <p className="folio-statement folio-enter is-solid" style={{ "--step": step }}>{copy.statement}</p>
       <div className="folio-enter" style={{ "--step": step + 1 }}>
         <Typewriter label={copy.typedLabel} phrases={copy.typed} />
       </div>

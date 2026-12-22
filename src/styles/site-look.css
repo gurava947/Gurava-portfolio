@@ -127,9 +127,11 @@
   animation-delay: calc(var(--word-index, 0) * var(--look-hero-stagger, 55ms));
 }
 
+/* The default headline motion moves words that can already be read. Fading them in would only make the
+   page feel slower to arrive. */
 @keyframes hero-word-rise {
-  from { opacity: 0; transform: translate3d(0, 0.42em, 0); }
-  to { opacity: 1; transform: none; }
+  from { transform: translate3d(0, 0.42em, 0); }
+  to { transform: none; }
 }
 
 :root[data-hero-text="mask"] .hero-word {

@@ -5,7 +5,18 @@
   "buildCommand": "npm run build:vercel",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/projects", "destination": "/projects.html" },
+    { "source": "/certificates", "destination": "/certificates.html" },
+    { "source": "/resume", "destination": "/resume.html" },
+    { "source": "/certificates/programming-foundations-with-python", "destination": "/certificates/programming-foundations-with-python.html" },
+    { "source": "/certificates/static-website", "destination": "/certificates/static-website.html" },
+    { "source": "/certificates/responsive-website", "destination": "/certificates/responsive-website.html" },
+    { "source": "/certificates/responsive-web-design-using-flexbox", "destination": "/certificates/responsive-web-design-using-flexbox.html" },
+    { "source": "/certificates/javascript-essentials", "destination": "/certificates/javascript-essentials.html" },
+    { "source": "/certificates/build-your-own-dynamic-web-application", "destination": "/certificates/build-your-own-dynamic-web-application.html" },
+    { "source": "/certificates/developer-foundations", "destination": "/certificates/developer-foundations.html" },
+    { "source": "/certificates/introduction-to-databases", "destination": "/certificates/introduction-to-databases.html" },
+    { "source": "/(.*)", "destination": "/app.html" }
   ],
   "headers": [
     {

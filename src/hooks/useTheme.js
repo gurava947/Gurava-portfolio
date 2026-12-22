@@ -319,16 +319,112 @@ function getInitialSettings() {
   return SITE_SETTINGS;
 }
 
+// The palette and the motion level decide values other code already reads from `settings`, so those are
+// worked out here and never saved.
+function resolveSettings(stored) {
+  const palette = resolvePalette(stored.experience, stored.mode);
+  return {
+    palette,
+    settings: {
+      ...stored,
+      ...(palette ? { primary: palette.primary, secondary: palette.secondary, accent: palette.accent, background: palette.background } : {}),
+      reducedMotion: stored.reducedMotion || stored.experience.motion === "off",
+    },
+  };
+}
+
+// Puts a design on <html>. Returns each group in the form it is saved in.
+function applySettings(root, settings, palette) {
+  const mode = normalizeMode(settings.mode);
+  root.dataset.theme = mode;
+  root.style.colorScheme = mode;
+  root.dataset.animation = settings.reducedMotion ? "none" : settings.animationIntensity;
+  root.dataset.reducedMotion = String(settings.reducedMotion);
+  root.dataset.animatedBlobs = String(settings.animatedBlobs);
+  const loader = normalizeLoaderSettings(settings.loader);
+  root.dataset.loaderEnabled = String(loader.enabled);
+  root.dataset.loaderStyle = loader.style;
+  root.dataset.loaderSpeed = loader.speed;
+  root.dataset.loaderLabels = String(loader.labels);
+  root.style.setProperty("--theme-primary", settings.primary);
+  root.style.setProperty("--theme-secondary", settings.secondary);
+  root.style.setProperty("--theme-accent", settings.accent);
+  root.style.setProperty("--theme-background", settings.background);
+  root.style.setProperty("--theme-card-opacity", `${settings.cardOpacity}%`);
+  root.style.setProperty("--theme-blur", `${settings.blur}px`);
+  root.style.setProperty("--theme-border-opacity", `${settings.borderOpacity}%`);
+  root.style.setProperty("--theme-shadow-opacity", `${settings.shadowIntensity}%`);
+  root.style.setProperty("--theme-radius", `${settings.radius}px`);
+  root.style.setProperty("--theme-transition", "240ms ease");
+  const cardUI = ensureCardTextContrast(normalizeCardUISettings(settings.cardUI), mode);
+  applyCardStyleVariables(root, cardUI);
+  const layout = normalizeLayoutSettings(settings.layout);
+  LAYOUT_AREAS.forEach(({ id, attribute }) => {
+    if (layout[id] === "default") delete root.dataset[attribute];
+    else root.dataset[attribute] = layout[id];
+  });
+  const effects = normalizeCardEffects(settings.effects);
+  root.dataset.cardFxEnabled = String(effects.enabled);
+  root.dataset.cardFxIntensity = effects.intensity;
+  const motion = normalizeShelfMotion(settings.motion);
+  root.dataset.shelfMotion = motion.preset;
+  const shelf3d = normalizeShelf3d(settings.shelf3d);
+  const three3d = normalizeThree3d(settings.three3d);
+  const featureRail = normalizeFeatureRail(settings.featureRail);
+  // The rail numbers are no longer only the home strip's business: the catalog's scrolling results
+  // and the 3D collection shelf read the same choices, so they go out on the root as `--fr-*`
+  // properties. A rail that is handed its settings as a prop still writes its own copy inline, and
+  // an inline value always wins, so the studio preview stays exact. Anything the visitor put back
+  // to its shipped value is removed rather than written as zero, which hands the strip its own
+  // default layout back instead of pinning it to a number nobody chose.
+  FEATURE_RAIL_ROOT_VARIABLES.forEach((name) => root.style.removeProperty(name));
+  Object.entries(getFeatureRailRootVariables(featureRail)).forEach(([name, value]) => root.style.setProperty(name, value));
+  Object.entries(getFeatureRailRootAttributes(featureRail)).forEach(([name, value]) => root.setAttribute(name, value));
+  // Off leaves no attribute and no property on <html> at all, which is how the default stays the
+  // shipped design rather than a look the stylesheet has to undo.
+  THREE_3D_ATTRIBUTE_NAMES.forEach((name) => {
+    if (three3d.style === "off") root.removeAttribute(name);
+  });
+  Object.entries(getThree3dAttributes(three3d)).forEach(([name, value]) => root.setAttribute(name, value));
+  THREE_3D_VARIABLE_NAMES.forEach((name) => root.style.removeProperty(name));
+  Object.entries(getThree3dVariables(three3d)).forEach(([name, value]) => root.style.setProperty(name, value));
+  const look = normalizeSiteLook(settings.look);
+  root.dataset.look = look.preset;
+  root.dataset.heroText = look.heroText;
+  root.dataset.bgPattern = look.background;
+  root.dataset.lookGradient = look.gradient;
+  root.dataset.lookHeading = look.heading;
+  root.dataset.lookTextFx = String(look.textFx);
+  root.dataset.logo3d = String(look.logo3d);
+  root.dataset.featuredStrip = look.featured;
+  Object.entries(getSiteLookVariables(look)).forEach(([name, value]) => root.style.setProperty(name, value));
+  const playgroundTheme = normalizePlaygroundTheme(settings.playgroundTheme);
+  const experience = normalizeExperience(settings.experience);
+  const running = settings.reducedMotion ? { ...experience, motion: "off" } : experience;
+  Object.entries(getExperienceAttributes(running)).forEach(([name, value]) => root.setAttribute(name, value));
+  Object.entries(getExperienceVariables(experience)).forEach(([name, value]) => root.style.setProperty(name, value));
+  Object.entries(getSurfaceVariables(palette)).forEach(([name, value]) => {
+    if (value) root.style.setProperty(name, value);
+    else root.style.removeProperty(name);
+  });
+  return { mode, cardUI, loader, layout, effects, motion, shelf3d, three3d, featureRail, look, playgroundTheme, experience };
+}
+
+// What the build writes on <html> of every prerendered page.
+export function applySiteDesign(root) {
+  const { settings, palette } = resolveSettings(SITE_SETTINGS);
+  applySettings(root, settings, palette);
+}
+
+// Whether this visitor sees the design every page is prerendered with.
+export function followsSiteDesign() {
+  const saved = getInitialSettings();
+  return !saved.customized && !saved.dock && saved.mode === SITE_SETTINGS.mode;
+}
+
 export function useTheme() {
   const [stored, setSettings] = useState(getInitialSettings);
-  // The palette and the motion level decide values other code already reads from `settings`, so those
-  // are worked out here and never saved.
-  const palette = useMemo(() => resolvePalette(stored.experience, stored.mode), [stored.experience, stored.mode]);
-  const settings = useMemo(() => ({
-    ...stored,
-    ...(palette ? { primary: palette.primary, secondary: palette.secondary, accent: palette.accent, background: palette.background } : {}),
-    reducedMotion: stored.reducedMotion || stored.experience.motion === "off",
-  }), [stored, palette]);
+  const { settings, palette } = useMemo(() => resolveSettings(stored), [stored]);
   const apiSyncStarted = useRef(false);
   const userChangedSettings = useRef(false);
 
@@ -339,78 +435,8 @@ export function useTheme() {
     } catch {
       hasStoredSettings = false;
     }
-    const root = document.documentElement;
-    const mode = normalizeMode(settings.mode);
-    root.dataset.theme = mode;
-    root.dataset.animation = settings.reducedMotion ? "none" : settings.animationIntensity;
-    root.dataset.reducedMotion = String(settings.reducedMotion);
-    root.dataset.animatedBlobs = String(settings.animatedBlobs);
-    const loader = normalizeLoaderSettings(settings.loader);
-    root.dataset.loaderEnabled = String(loader.enabled);
-    root.dataset.loaderStyle = loader.style;
-    root.dataset.loaderSpeed = loader.speed;
-    root.dataset.loaderLabels = String(loader.labels);
-    root.style.setProperty("--theme-primary", settings.primary);
-    root.style.setProperty("--theme-secondary", settings.secondary);
-    root.style.setProperty("--theme-accent", settings.accent);
-    root.style.setProperty("--theme-background", settings.background);
-    root.style.setProperty("--theme-card-opacity", `${settings.cardOpacity}%`);
-    root.style.setProperty("--theme-blur", `${settings.blur}px`);
-    root.style.setProperty("--theme-border-opacity", `${settings.borderOpacity}%`);
-    root.style.setProperty("--theme-shadow-opacity", `${settings.shadowIntensity}%`);
-    root.style.setProperty("--theme-radius", `${settings.radius}px`);
-    root.style.setProperty("--theme-transition", "240ms ease");
-    const cardUI = ensureCardTextContrast(normalizeCardUISettings(settings.cardUI), mode);
-    applyCardStyleVariables(root, cardUI);
-    const layout = normalizeLayoutSettings(settings.layout);
-    LAYOUT_AREAS.forEach(({ id, attribute }) => {
-      if (layout[id] === "default") delete root.dataset[attribute];
-      else root.dataset[attribute] = layout[id];
-    });
-    const effects = normalizeCardEffects(settings.effects);
-    root.dataset.cardFxEnabled = String(effects.enabled);
-    root.dataset.cardFxIntensity = effects.intensity;
-    const motion = normalizeShelfMotion(settings.motion);
-    root.dataset.shelfMotion = motion.preset;
-    const shelf3d = normalizeShelf3d(settings.shelf3d);
-    const three3d = normalizeThree3d(settings.three3d);
-    const featureRail = normalizeFeatureRail(settings.featureRail);
-    // The rail numbers are no longer only the home strip's business: the catalog's scrolling results
-    // and the 3D collection shelf read the same choices, so they go out on the root as `--fr-*`
-    // properties. A rail that is handed its settings as a prop still writes its own copy inline, and
-    // an inline value always wins, so the studio preview stays exact. Anything the visitor put back
-    // to its shipped value is removed rather than written as zero, which hands the strip its own
-    // default layout back instead of pinning it to a number nobody chose.
-    FEATURE_RAIL_ROOT_VARIABLES.forEach((name) => root.style.removeProperty(name));
-    Object.entries(getFeatureRailRootVariables(featureRail)).forEach(([name, value]) => root.style.setProperty(name, value));
-    Object.entries(getFeatureRailRootAttributes(featureRail)).forEach(([name, value]) => root.setAttribute(name, value));
-    // Off leaves no attribute and no property on <html> at all, which is how the default stays the
-    // shipped design rather than a look the stylesheet has to undo.
-    THREE_3D_ATTRIBUTE_NAMES.forEach((name) => {
-      if (three3d.style === "off") root.removeAttribute(name);
-    });
-    Object.entries(getThree3dAttributes(three3d)).forEach(([name, value]) => root.setAttribute(name, value));
-    THREE_3D_VARIABLE_NAMES.forEach((name) => root.style.removeProperty(name));
-    Object.entries(getThree3dVariables(three3d)).forEach(([name, value]) => root.style.setProperty(name, value));
-    const look = normalizeSiteLook(settings.look);
-    root.dataset.look = look.preset;
-    root.dataset.heroText = look.heroText;
-    root.dataset.bgPattern = look.background;
-    root.dataset.lookGradient = look.gradient;
-    root.dataset.lookHeading = look.heading;
-    root.dataset.lookTextFx = String(look.textFx);
-    root.dataset.logo3d = String(look.logo3d);
-    root.dataset.featuredStrip = look.featured;
-    Object.entries(getSiteLookVariables(look)).forEach(([name, value]) => root.style.setProperty(name, value));
-    const playgroundTheme = normalizePlaygroundTheme(settings.playgroundTheme);
-    const experience = normalizeExperience(settings.experience);
-    const running = settings.reducedMotion ? { ...experience, motion: "off" } : experience;
-    Object.entries(getExperienceAttributes(running)).forEach(([name, value]) => root.setAttribute(name, value));
-    Object.entries(getExperienceVariables(experience)).forEach(([name, value]) => root.style.setProperty(name, value));
-    Object.entries(getSurfaceVariables(palette)).forEach(([name, value]) => {
-      if (value) root.style.setProperty(name, value);
-      else root.style.removeProperty(name);
-    });
+    const saved = applySettings(document.documentElement, settings, palette);
+    const { mode, cardUI } = saved;
 
     try {
       window.localStorage.setItem(
@@ -419,7 +445,9 @@ export function useTheme() {
           schema: SETTINGS_SCHEMA_VERSION,
           customized: Boolean(settings.customized),
           dock: Boolean(settings.dock),
-          mode, cardUI, loader, layout, effects, motion, shelf3d, three3d, featureRail, look, playgroundTheme, experience,
+          // Only for src/boot.js, which paints this colour before anything else has loaded.
+          background: settings.background,
+          ...saved,
         }),
       );
       window.localStorage.setItem("portfolio-theme", mode);

@@ -7,6 +7,11 @@ import { RESUME_CONTENT } from "./resume";
 const GITHUB = "https://github.com/gurava947";
 
 export const PORTFOLIO = {
+  // What search engines and link previews show for the home page.
+  page: {
+    title: "Guravaiah Kukka — MERN Stack Developer",
+    description: "Guravaiah Kukka, MERN Stack Developer Intern at NxtWave. Live apps, experience, skills, projects and certificates.",
+  },
   hero: {
     role: "MERN Stack Developer Intern at NxtWave",
     name: ["Guravaiah", "Kukka"],

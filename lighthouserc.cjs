@@ -1,8 +1,7 @@
 // Lighthouse CI budget for Practice.folio.
 //
 // Calibrated on 2026-10-27 against the production build using Lighthouse's
-// mobile preset (4x CPU throttle, slow-4G simulation), two runs per URL, served
-// by LHCI's own static server with SPA fallback. Thresholds sit roughly 15-30%
+// mobile preset (4x CPU throttle, slow-4G simulation), two runs per URL. Thresholds sit roughly 15-30%
 // above the measured median so a real regression fails the build while normal
 // CI noise does not.
 //
@@ -34,17 +33,17 @@ const shared = {
 module.exports = {
   ci: {
     collect: {
-      // LHCI's own static server serves dist/ with SPA fallback, so deep links
-      // resolve without spawning a dev server (no stdout pattern to time out on
-      // Windows, no fixed port to collide with a local preview).
-      staticDistDir: "./dist",
-      isSinglePageApplication: true,
+      // Each main page has its own HTML file, so the pages have to be served the way Vercel does it.
+      // LHCI's own static server would send the home page for every address.
+      startServerCommand: "node scripts/serve-dist.mjs dist 4181",
+      startServerReadyPattern: "Serving",
       url: [
-        "http://localhost/",
-        "http://localhost/projects",
-        "http://localhost/certificates",
-        "http://localhost/projects/python-playground",
-        "http://localhost/certificates/programming-foundations-with-python",
+        "http://127.0.0.1:4181/",
+        "http://127.0.0.1:4181/projects",
+        "http://127.0.0.1:4181/certificates",
+        "http://127.0.0.1:4181/resume",
+        "http://127.0.0.1:4181/projects/python-playground",
+        "http://127.0.0.1:4181/certificates/programming-foundations-with-python",
       ],
       // Two runs: LHCI asserts on the median, which is stable enough on shared
       // runners without the wall clock cost of three runs.
