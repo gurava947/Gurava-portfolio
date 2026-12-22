@@ -1,0 +1,74 @@
+name: Compare with the live site
+
+# Measures the branch and the version it would replace on the same kind of machine, with the same tools,
+# so a pull request can show real before and after numbers. The results are in each job's log.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compare-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    name: ${{ matrix.version }}, ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [before, after]
+        check: [mobile speed, desktop speed, layout]
+    env:
+      # The runner has Chrome installed already.
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      ROUTES: "/ /projects /certificates /resume /certificates/programming-foundations-with-python"
+    steps:
+      - name: Get the tools from this branch
+        uses: actions/checkout@v4
+        with:
+          path: tools
+
+      - name: Get the version to measure
+        uses: actions/checkout@v4
+        with:
+          path: site
+          ref: ${{ matrix.version == 'before' && github.event.pull_request.base.sha || github.event.pull_request.head.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Build it as Vercel does
+        working-directory: site
+        run: npm ci && npm run build:vercel
+
+      - name: Serve it
+        run: |
+          node tools/scripts/serve-dist.mjs site/dist 4180 &
+          curl --silent --retry 20 --retry-connrefused --retry-delay 1 --output /dev/null http://127.0.0.1:4180/
+
+      - name: Measure speed
+        if: matrix.check != 'layout'
+        working-directory: tools
+        run: |
+          urls=""
+          for route in $ROUTES; do urls="$urls --url=http://127.0.0.1:4180$route"; done
+          preset=""
+          if [ "${{ matrix.check }}" = "desktop speed" ]; then preset="--settings.preset=desktop"; fi
+          npx --yes @lhci/cli@0.15.1 collect $urls --numberOfRuns=3 $preset --settings.chromeFlags="--headless=new --no-sandbox"
+          node scripts/report-lighthouse.mjs .lighthouseci "${{ matrix.version }}, ${{ matrix.check }}"
+
+      - name: Check every screen size
+        if: matrix.check == 'layout'
+        working-directory: tools
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --prefix .checks playwright-core@1 axe-core@4
+          mv .checks/node_modules node_modules
+          node scripts/check-layout.mjs http://127.0.0.1:4180

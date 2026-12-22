@@ -1,0 +1,477 @@
+// Opens a running build at every screen size, uses it the way a visitor would, and reports what is wrong.
+//
+//   npm install --no-save playwright-core@1 axe-core@4
+//   node scripts/serve-dist.mjs dist 4180 &
+//   node scripts/check-layout.mjs http://127.0.0.1:4180 [--strict]
+//
+// --strict fails the run when a page scrolls sideways, text is cut off or covered, a control is smaller
+// than 24px on a touch screen, a journey step breaks, or axe finds a WCAG 2.2 AA problem.
+
+import { appendFileSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { chromium } from "playwright-core";
+
+const origin = process.argv[2] || "http://127.0.0.1:4180";
+const strict = process.argv.includes("--strict");
+const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
+
+const SCREENS = [
+  { name: "phone 320", width: 320, height: 568, touch: true },
+  { name: "phone 360", width: 360, height: 740, touch: true },
+  { name: "phone 390", width: 390, height: 844, touch: true },
+  { name: "phone 430", width: 430, height: 932, touch: true },
+  { name: "phone sideways", width: 844, height: 390, touch: true },
+  { name: "tablet 768", width: 768, height: 1024, touch: true },
+  { name: "tablet 820", width: 820, height: 1180, touch: true },
+  { name: "tablet sideways", width: 1180, height: 820, touch: true },
+  { name: "laptop 1366", width: 1366, height: 768 },
+  { name: "desktop 1440", width: 1440, height: 900 },
+  { name: "desktop 1920", width: 1920, height: 1080 },
+  { name: "large 2560", width: 2560, height: 1440 },
+];
+const PHONE = SCREENS[2];
+const DESKTOP = SCREENS[9];
+const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+const lines = [];
+const problems = [];
+const say = (text) => {
+  lines.push(text);
+  console.log(text);
+};
+const fail = (text) => {
+  problems.push(text);
+  say(`  PROBLEM ${text}`);
+};
+
+const browser = await chromium.launch({ channel: "chrome" });
+
+async function open(screen, { path = "/", reducedMotion = "reduce", settings, slow = 1 } = {}) {
+  const context = await browser.newContext({
+    viewport: { width: screen.width, height: screen.height },
+    hasTouch: Boolean(screen.touch),
+    isMobile: Boolean(screen.touch),
+    deviceScaleFactor: screen.touch ? 2 : 1,
+    reducedMotion,
+  });
+  await context.addInitScript(({ saved }) => {
+    // The opening plays once per visit and covers the page while it does.
+    try {
+      sessionStorage.setItem("portfolio-intro-seen", "1");
+      if (saved && !localStorage.getItem("portfolio-theme-settings")) localStorage.setItem("portfolio-theme-settings", JSON.stringify(saved));
+    } catch { /* Storage is off. */ }
+    window.checks = { shift: 0, slowest: 0, slowestName: "" };
+    new PerformanceObserver((list) => list.getEntries().forEach((entry) => {
+      if (!entry.hadRecentInput) window.checks.shift += entry.value;
+    })).observe({ type: "layout-shift", buffered: true });
+    new PerformanceObserver((list) => list.getEntries().forEach((entry) => {
+      if (entry.interactionId && entry.duration > window.checks.slowest) {
+        window.checks.slowest = entry.duration;
+        window.checks.slowestName = `${entry.name} on ${entry.target?.className || entry.target?.nodeName || "?"}`;
+      }
+    })).observe({ type: "event", buffered: true, durationThreshold: 16 });
+  }, { saved: settings });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(`error: ${error.message}`));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(`console: ${message.text().slice(0, 200)}`);
+  });
+  if (slow > 1) {
+    const session = await context.newCDPSession(page);
+    await session.send("Emulation.setCPUThrottlingRate", { rate: slow });
+  }
+  await page.goto(origin + path, { waitUntil: "load" });
+  await page.waitForSelector("main h1, main h2", { timeout: 20000 });
+  await page.waitForTimeout(500);
+  return { context, page, errors };
+}
+
+// Runs in the page. `within` limits it to what is on screen, for pinned sections that change on scroll.
+function inspect({ within, touch }) {
+  const root = document.documentElement;
+  const width = root.clientWidth;
+  const describe = (el) => {
+    const classes = [...el.classList].slice(0, 2).map((name) => `.${name}`).join("");
+    const text = (el.innerText || el.getAttribute("aria-label") || "").trim().replace(/\s+/g, " ").slice(0, 32);
+    return `${el.tagName.toLowerCase()}${classes}${text ? ` "${text}"` : ""}`;
+  };
+  const cache = new Map();
+  // What each ancestor lets through: its clip box, whether it scrolls, and whether it hides everything.
+  const surroundings = (el) => {
+    if (!el || el === root) return { box: [-Infinity, -Infinity, Infinity, Infinity], hidden: false, floating: false, scrolls: false };
+    if (cache.has(el)) return cache.get(el);
+    const up = surroundings(el.parentElement);
+    const style = getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
+    const box = [...up.box];
+    const clipsX = style.overflowX !== "visible" && el !== document.body;
+    const clipsY = style.overflowY !== "visible" && el !== document.body;
+    if (clipsX) { box[0] = Math.max(box[0], rect.left); box[2] = Math.min(box[2], rect.right); }
+    if (clipsY) { box[1] = Math.max(box[1], rect.top); box[3] = Math.min(box[3], rect.bottom); }
+    const result = {
+      box,
+      hidden: up.hidden || style.visibility === "hidden" || style.display === "none" || Number(style.opacity) < 0.05
+        || el.getAttribute("aria-hidden") === "true" || el.inert || el.classList.contains("visually-hidden") || el.tagName === "NOSCRIPT"
+        || (el.tagName === "DETAILS" && !el.open && "closed"),
+      floating: up.floating || style.position === "fixed" || style.position === "sticky",
+      scrolls: up.scrolls || /auto|scroll/.test(style.overflowX + style.overflowY),
+      style,
+    };
+    if (result.hidden === "closed") result.hidden = false;
+    cache.set(el, result);
+    return result;
+  };
+
+  const texts = [];
+  document.querySelectorAll("body *").forEach((el) => {
+    if (/^(SCRIPT|STYLE|SVG|OPTION|CANVAS|IFRAME)$/i.test(el.tagName) || el.closest("svg")) return;
+    const own = [...el.childNodes].filter((node) => node.nodeType === 3 && node.data.trim());
+    if (!own.length) return;
+    const around = surroundings(el);
+    if (around.hidden || !el.checkVisibility()) return;
+    const range = document.createRange();
+    range.setStart(own[0], 0);
+    range.setEnd(own.at(-1), own.at(-1).length);
+    const rect = range.getBoundingClientRect();
+    if (rect.width < 2 || rect.height < 2) return;
+    if (within && (rect.bottom < 0 || rect.top > innerHeight)) return;
+    texts.push({ el, rect, around });
+  });
+
+  const wide = [];
+  const cut = [];
+  const small = [];
+  texts.forEach(({ el, rect, around }) => {
+    const [left, top, right, bottom] = around.box;
+    const seen = Math.min(rect.right, right) - Math.max(rect.left, left);
+    if (seen <= 1 || Math.min(rect.bottom, bottom) - Math.max(rect.top, top) <= 1) return;
+    if (Math.min(rect.right, right) > width + 1 || Math.max(rect.left, left) < -1) wide.push(describe(el));
+    const ellipsis = around.style.textOverflow === "ellipsis" || around.style.webkitLineClamp !== "none"
+      || (el.parentElement && getComputedStyle(el.parentElement).webkitLineClamp !== "none");
+    if (!around.scrolls && !ellipsis && !el.closest("[data-check-skip]")) {
+      if (rect.bottom - bottom > 3 || top - rect.top > 3) cut.push(`${describe(el)} cut by ${Math.round(Math.max(rect.bottom - bottom, top - rect.top))}px high`);
+      else if (!within && (rect.right - right > 2 || left - rect.left > 2)) cut.push(`${describe(el)} cut by ${Math.round(Math.max(rect.right - right, left - rect.left))}px wide`);
+    }
+    if (parseFloat(around.style.fontSize) < 12) small.push(`${describe(el)} ${parseFloat(around.style.fontSize).toFixed(1)}px`);
+  });
+
+  const covered = [];
+  const still = texts.filter(({ around }) => within || !around.floating).slice(0, 1400);
+  for (let a = 0; a < still.length; a += 1) {
+    for (let b = a + 1; b < still.length; b += 1) {
+      const one = still[a];
+      const two = still[b];
+      if (one.around.floating !== two.around.floating) continue;
+      const w = Math.min(one.rect.right, two.rect.right, one.around.box[2], two.around.box[2]) - Math.max(one.rect.left, two.rect.left, one.around.box[0], two.around.box[0]);
+      if (w < 6) continue;
+      const h = Math.min(one.rect.bottom, two.rect.bottom, one.around.box[3], two.around.box[3]) - Math.max(one.rect.top, two.rect.top, one.around.box[1], two.around.box[1]);
+      if (h < 6 || one.el.contains(two.el) || two.el.contains(one.el)) continue;
+      const smaller = Math.min(one.rect.width * one.rect.height, two.rect.width * two.rect.height);
+      if ((w * h) / smaller > 0.25) covered.push(`${describe(one.el)} and ${describe(two.el)}`);
+    }
+  }
+
+  const tiny = [];
+  let below44 = 0;
+  if (touch) {
+    document.querySelectorAll("a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=switch], [role=tab]").forEach((el) => {
+      if (surroundings(el).hidden || !el.checkVisibility() || el.disabled) return;
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const label = el.closest("label")?.getBoundingClientRect();
+      const w = Math.max(rect.width, label?.width || 0);
+      const h = Math.max(rect.height, label?.height || 0);
+      // A link inside a sentence is exempt in WCAG 2.5.8.
+      if (el.tagName === "A" && getComputedStyle(el).display === "inline" && el.parentElement.innerText.trim() !== el.innerText.trim()) return;
+      if (w < 24 || h < 24) tiny.push(`${describe(el)} ${Math.round(w)}x${Math.round(h)}`);
+      else if (w < 44 || h < 44) below44 += 1;
+    });
+  }
+  const unique = (list) => [...new Set(list)];
+  return {
+    sideways: root.scrollWidth - width,
+    wide: unique(wide), cut: unique(cut), covered: unique(covered), tiny: unique(tiny), small: unique(small), below44, texts: texts.length,
+  };
+}
+
+function reportInspection(where, found) {
+  if (found.sideways > 0) fail(`${where}: page scrolls sideways by ${found.sideways}px`);
+  [["wide", "past the screen edge"], ["cut", "text cut off"], ["covered", "text over text"], ["tiny", "control under 24px"]].forEach(([key, label]) => {
+    if (found[key].length) fail(`${where}: ${found[key].length} ${label}: ${found[key].slice(0, 4).join(" | ")}`);
+  });
+}
+
+async function inspectScreens(paths) {
+  say("\n## Layout at every screen size");
+  for (const screen of SCREENS) {
+    const { context, page } = await open(screen);
+    const summary = [];
+    for (const path of paths) {
+      if (path !== "/") {
+        await page.goto(origin + path, { waitUntil: "load" });
+        await page.waitForSelector("main h1, main h2", { timeout: 20000 });
+        await page.waitForTimeout(400);
+      }
+      const found = await page.evaluate(inspect, { within: false, touch: Boolean(screen.touch) });
+      reportInspection(`${screen.name} ${path}`, found);
+      summary.push(`${path} text ${found.texts}, under 12px ${found.small.length}, controls under 44px ${found.below44}`);
+      if (screen === PHONE && found.small.length) say(`  small text on ${path}: ${found.small.slice(0, 5).join(" | ")}`);
+    }
+    say(`${screen.name}: ${summary.join("; ")}`);
+    await context.close();
+  }
+}
+
+// With motion on: scroll the home page a bit at a time and look at each stop, pinned sections included.
+async function inspectScrolling() {
+  say("\n## Home page while scrolling, motion on");
+  for (const screen of [SCREENS[1], PHONE, SCREENS[4], SCREENS[5], SCREENS[8], DESKTOP, SCREENS[11]]) {
+    const { context, page, errors } = await open(screen, { reducedMotion: "no-preference" });
+    const seen = new Map();
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    let stops = 0;
+    for (let y = 0; y < height; y += Math.round(screen.height * 0.5)) {
+      await page.mouse.wheel(0, stops ? Math.round(screen.height * 0.5) : 0);
+      await page.waitForTimeout(stops ? 900 : 2200);
+      stops += 1;
+      const found = await page.evaluate(inspect, { within: true, touch: false });
+      if (found.sideways > 0) seen.set(`page scrolls sideways by ${found.sideways}px`, y);
+      [["wide", "past the edge"], ["cut", "cut off"], ["covered", "over other text"]].forEach(([key, label]) => {
+        found[key].forEach((item) => { if (!seen.has(`${label}: ${item}`)) seen.set(`${label}: ${item}`, y); });
+      });
+    }
+    const shift = await page.evaluate(() => window.checks.shift);
+    say(`${screen.name}: ${stops} stops over ${height}px, layout shift while scrolling ${shift.toFixed(4)}`);
+    [...seen].slice(0, 10).forEach(([item, y]) => fail(`${screen.name} at ${y}px: ${item}`));
+    if (shift > 0.1) fail(`${screen.name}: layout shift ${shift.toFixed(3)}`);
+    errors.forEach((error) => fail(`${screen.name}: ${error}`));
+    await context.close();
+  }
+}
+
+async function frameRate() {
+  say("\n## Frames while scrolling the home page (this machine has no graphics card, so WebGL runs on the processor)");
+  for (const [screen, slow] of [[DESKTOP, 1], [PHONE, 1], [PHONE, 4]]) {
+    const { context, page } = await open(screen, { reducedMotion: "no-preference", slow });
+    await page.waitForTimeout(1500);
+    const measured = page.evaluate(() => new Promise((done) => {
+      const times = [];
+      let last = performance.now();
+      const until = last + 6000;
+      const tick = (now) => {
+        times.push(now - last);
+        last = now;
+        if (now < until) requestAnimationFrame(tick);
+        else done(times.slice(1));
+      };
+      requestAnimationFrame(tick);
+    }));
+    for (let i = 0; i < 40; i += 1) {
+      await page.mouse.wheel(0, 90);
+      await page.waitForTimeout(110);
+    }
+    const times = (await measured).sort((a, b) => a - b);
+    const total = times.reduce((sum, value) => sum + value, 0);
+    say(`${screen.name}, processor ${slow}x slower: ${(times.length / (total / 1000)).toFixed(0)} frames a second, 95th percentile frame ${times[Math.floor(times.length * 0.95)].toFixed(0)} ms, slowest ${times.at(-1).toFixed(0)} ms`);
+    await context.close();
+  }
+}
+
+async function journey(screen, slow) {
+  say(`\n## Using the site on ${screen.name}, processor ${slow}x slower`);
+  const { context, page, errors } = await open(screen, { reducedMotion: "no-preference", slow });
+  const step = async (name, run) => {
+    try {
+      await run();
+      say(`  ok ${name}`);
+    } catch (error) {
+      fail(`${screen.name} journey: ${name}: ${String(error.message).split("\n")[0]}`);
+    }
+  };
+  const expect = (value, message) => {
+    if (!value) throw new Error(message);
+  };
+  const press = (locator) => (screen.touch ? locator.tap() : locator.click());
+  const nav = (path) => page.locator(`header a[href="${path}"], nav a[href="${path}"]`).first();
+  const worst = { duration: 0, name: "" };
+  const readSlowest = async () => {
+    await page.waitForTimeout(250);
+    const now = await page.evaluate(() => ({ duration: window.checks.slowest, name: window.checks.slowestName }));
+    if (now.duration > worst.duration) Object.assign(worst, now);
+  };
+
+  await step("the theme switch changes the theme", async () => {
+    const before = await page.evaluate(() => document.documentElement.dataset.theme);
+    await press(page.locator(".theme-toggle").first());
+    await page.waitForFunction((theme) => document.documentElement.dataset.theme !== theme, before, { timeout: 3000 });
+    await press(page.locator(".theme-toggle").first());
+  });
+  await step("Settings can be reached from the menu", async () => {
+    expect(await page.locator('header a[href="/settings"], nav a[href="/settings"]').first().isVisible(), "no Settings link in the menu");
+  });
+  await step("\"How it works\" opens, takes focus, and Escape gives it back", async () => {
+    const button = page.locator('button[aria-label^="How it works"], button:has-text("How it works")').first();
+    await button.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(900);
+    await press(button);
+    await page.locator("dialog[open]").waitFor({ timeout: 3000 });
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("dialog[open]"), null, { timeout: 3000 });
+    expect(await page.evaluate(() => document.activeElement?.textContent.includes("How it works") || document.activeElement?.getAttribute("aria-label")?.includes("How it works")), "focus did not return");
+  });
+  await readSlowest();
+  await step("the menu opens Projects", async () => {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(500);
+    await press(nav("/projects"));
+    await page.waitForURL("**/projects", { timeout: 5000 });
+    await page.locator(".lab-project-card").first().waitFor({ timeout: 8000 });
+  });
+  await step("search narrows the projects", async () => {
+    const count = () => page.locator(".lab-project-card").count();
+    const all = await count();
+    await page.locator("#catalog-search").fill("calculator");
+    await page.waitForTimeout(700);
+    const some = await count();
+    expect(some > 0 && some < all, `${all} cards became ${some}`);
+  });
+  await step("a project opens, and Back returns to the list", async () => {
+    await press(page.locator(".lab-project-card a[href^='/projects/']").first());
+    await page.waitForURL("**/projects/*", { timeout: 5000 });
+    await page.locator("main h1").first().waitFor({ timeout: 8000 });
+    await page.goBack();
+    await page.locator("#catalog-search").waitFor({ timeout: 8000 });
+  });
+  await readSlowest();
+  await step("a certificate opens", async () => {
+    await press(nav("/certificates"));
+    await page.waitForURL("**/certificates", { timeout: 5000 });
+    await press(page.locator("main a[href^='/certificates/']").first());
+    await page.waitForURL("**/certificates/*", { timeout: 5000 });
+    await page.locator("main h1").first().waitFor({ timeout: 8000 });
+  });
+  await step("the resume opens", async () => {
+    await press(nav("/resume"));
+    await page.waitForURL("**/resume", { timeout: 5000 });
+    await page.locator("main h1").first().waitFor({ timeout: 8000 });
+  });
+  await readSlowest();
+  await step("a palette can be changed in Settings and undone", async () => {
+    await page.goto(`${origin}/settings`, { waitUntil: "load" });
+    const primary = () => page.evaluate(() => document.documentElement.style.getPropertyValue("--theme-primary"));
+    const palette = page.getByRole("button", { name: "Emerald", exact: true });
+    await palette.waitFor({ state: "attached", timeout: 8000 });
+    await page.evaluate(() => document.querySelectorAll("details").forEach((details) => { details.open = true; }));
+    const before = await primary();
+    await press(palette);
+    await page.waitForTimeout(400);
+    expect((await primary()) !== before, "the colour did not change");
+    await press(page.getByRole("button", { name: "Undo", exact: true }).first());
+    await page.waitForTimeout(400);
+    expect((await primary()) === before, "Undo did not bring the colour back");
+  });
+  await readSlowest();
+  say(`  slowest tap or key press: ${Math.round(worst.duration)} ms (${worst.name})`);
+  if (worst.duration > 200) fail(`${screen.name}: slowest interaction took ${Math.round(worst.duration)} ms (${worst.name})`);
+  [...new Set(errors)].forEach((error) => fail(`${screen.name} journey: ${error}`));
+  await context.close();
+}
+
+async function keyboard() {
+  say("\n## Keyboard on the home page");
+  const { context, page } = await open(DESKTOP);
+  const missing = [];
+  let stops = 0;
+  for (; stops < 45; stops += 1) {
+    await page.keyboard.press("Tab");
+    const state = await page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el || el === document.body) return null;
+      const style = getComputedStyle(el);
+      const rect = el.getBoundingClientRect();
+      const ring = (style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 1) || style.boxShadow !== "none";
+      return {
+        name: `${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 2).join(".")} "${(el.innerText || el.getAttribute("aria-label") || "").trim().replace(/\s+/g, " ").slice(0, 30)}"`,
+        ring,
+        visible: rect.width > 0 && rect.bottom > 0 && rect.top < innerHeight,
+      };
+    });
+    if (!state) break;
+    if (!state.ring || !state.visible) missing.push(`${state.name}${state.ring ? " is off screen" : " shows no focus ring"}`);
+  }
+  say(`${stops} Tab stops tried`);
+  missing.forEach((item) => fail(`keyboard: ${item}`));
+  await context.close();
+}
+
+async function reducedMotion() {
+  say("\n## A device that asks for less motion");
+  const { context, page } = await open(PHONE);
+  await page.evaluate(() => window.scrollTo(0, 1200));
+  await page.waitForTimeout(1500);
+  const running = await page.evaluate(() => document.getAnimations()
+    .filter((animation) => animation.playState === "running" && animation.effect?.getComputedTiming().iterations === Infinity)
+    .map((animation) => `${animation.animationName || "script"} on ${animation.effect.target?.className || animation.effect.target?.nodeName}`));
+  const stage = await page.evaluate(() => Boolean(document.querySelector(".three-3d-stage canvas")));
+  say(`endless animations still running: ${running.length}, 3D scene loaded: ${stage}`);
+  if (running.length) fail(`reduced motion: ${[...new Set(running)].slice(0, 6).join(" | ")}`);
+  await context.close();
+}
+
+async function accessibility(paths) {
+  say("\n## axe, WCAG 2.2 AA");
+  for (const mode of ["dark", "light"]) {
+    for (const screen of [PHONE, DESKTOP]) {
+      const { context, page } = await open(screen, { settings: { schema: 5, mode } });
+      for (const path of paths) {
+        if (path !== "/") {
+          await page.goto(origin + path, { waitUntil: "load" });
+          await page.waitForSelector("main h1, main h2", { timeout: 20000 });
+          await page.waitForTimeout(400);
+        }
+        await page.evaluate(axeSource);
+        const { violations, theme } = await page.evaluate(async (tags) => {
+          const result = await window.axe.run(document, { runOnly: { type: "tag", values: tags }, iframes: false });
+          return {
+            theme: document.documentElement.dataset.theme,
+            violations: result.violations.map(({ id, impact, nodes }) => ({
+              id, impact, count: nodes.length,
+              where: nodes.slice(0, 3).map((node) => `${node.target.join(" ")}${id === "color-contrast" ? ` ${node.any[0]?.data?.contrastRatio} (${node.any[0]?.data?.fgColor} on ${node.any[0]?.data?.bgColor})` : ""}`),
+            })),
+          };
+        }, WCAG);
+        say(`${theme} ${screen.name} ${path}: ${violations.length ? "" : "nothing found"}`);
+        violations.forEach(({ id, impact, count, where }) => fail(`axe ${theme} ${screen.name} ${path}: ${id} (${impact}) x${count}: ${where.join(" | ")}`));
+      }
+      await context.close();
+    }
+  }
+}
+
+const catalog = await (await fetch(`${origin}/data/catalog.json`)).json();
+const project = catalog.projects.find(({ collection }) => collection === "static") || catalog.projects[0];
+const PATHS = ["/", "/projects", "/certificates", "/certificates/programming-foundations-with-python", "/resume", `/projects/${project.id}`, "/settings"];
+
+const sections = [
+  () => inspectScreens(PATHS),
+  inspectScrolling,
+  () => journey(PHONE, 4),
+  () => journey(DESKTOP, 1),
+  keyboard,
+  reducedMotion,
+  frameRate,
+  () => accessibility(PATHS),
+];
+for (const section of sections) {
+  try {
+    await section();
+  } catch (error) {
+    fail(`the check itself stopped: ${String(error.message).split("\n")[0]}`);
+  }
+}
+await browser.close();
+
+say(`\n${problems.length} problems`);
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n### Layout, use and accessibility\n\n\`\`\`\n${lines.join("\n").slice(0, 200_000)}\n\`\`\`\n`);
+if (strict && problems.length) process.exitCode = 1;
