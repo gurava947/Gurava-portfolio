@@ -123,6 +123,15 @@ for (const page of pages) {
   const script = document.createElement("script");
   script.src = `/${bootFile}`;
   document.querySelector('meta[name="viewport"]').after(script);
+  // src/boot.js turns these into real script and modulepreload tags after the first paint.
+  const main = document.querySelector('script[type="module"][src]');
+  document.querySelectorAll('link[rel="modulepreload"]').forEach((link) => { link.rel = "later"; });
+  const later = document.createElement("link");
+  later.rel = "later";
+  later.setAttribute("crossorigin", "");
+  later.setAttribute("data-main", "");
+  later.href = main.getAttribute("src");
+  main.replaceWith(later);
   const container = document.getElementById("root");
   container.dataset.page = page.path;
   // Added as text at the end: React has to find its own markup character for character.

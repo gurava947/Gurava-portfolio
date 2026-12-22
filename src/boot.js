@@ -44,12 +44,45 @@
     // Without storage the opening plays again on the next visit.
   }
 
-  // React needs the catalog before the page can come alive. Asking for it once the first paint is out of
-  // the way keeps it from competing with the styles and fonts.
-  if (!read("sessionStorage", "practicefolio.catalog.v9")) {
-    window.requestAnimationFrame(function ask() {
+  // The page is finished HTML, so the scripts and the catalog wait for the first paint and leave the
+  // connection to the styles and the fonts. A visitor who sees nothing until React has drawn the page
+  // gets them at once.
+  var started = false;
+  function wake() {
+    if (started) return;
+    started = true;
+    if (!read("sessionStorage", "practicefolio.catalog.v9")) {
       window.folioCatalog = window.fetch("/data/catalog.json", { headers: { Accept: "application/json" } });
       window.folioCatalog.catch(function ignore() {});
+    }
+    document.querySelectorAll('link[rel="later"]').forEach(function load(link) {
+      link.rel = "modulepreload";
+      if (!link.hasAttribute("data-main")) return;
+      var script = document.createElement("script");
+      script.type = "module";
+      script.crossOrigin = "";
+      script.src = link.href;
+      document.head.append(script);
     });
   }
+
+  document.addEventListener("DOMContentLoaded", function ready() {
+    // A tab opened in the background is not painted until someone looks at it.
+    if (ownDesign || document.hidden) wake();
+  });
+  window.addEventListener("load", wake);
+  try {
+    new window.PerformanceObserver(function painted(list) {
+      if (list.getEntriesByName("first-contentful-paint").length) wake();
+    }).observe({ type: "paint", buffered: true });
+  } catch {
+    // The load event starts them instead.
+  }
+
+  // A button pressed before React is ready is pressed again by src/startPage.jsx once it is.
+  document.addEventListener("click", function remember(event) {
+    if (window.folioReady) return;
+    var button = event.target.closest && event.target.closest("button");
+    if (button) window.folioPressed = button;
+  }, true);
 }());

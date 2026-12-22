@@ -285,7 +285,8 @@ export default function ProjectsCatalog({ catalog, routeSearch = "", onNavigate,
         </div>
       </section>
 
-      <section className="lab-section lab-catalog-section">
+      <section className="lab-section lab-catalog-section" aria-labelledby="catalog-results">
+        <h2 id="catalog-results" className="visually-hidden">Project list</h2>
         <div className="lab-workspace-wide">
           <div className="lab-catalog-controls">
             <label className="lab-catalog-field is-search" htmlFor="catalog-search">

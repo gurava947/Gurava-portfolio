@@ -17,8 +17,17 @@ beforeEach(() => {
   root.removeAttribute("data-own-design");
   root.dataset.theme = "dark";
   root.removeAttribute("style");
+  delete window.folioReady;
+  delete window.folioPressed;
+  document.head.innerHTML = '<link rel="later" href="/assets/react.js"><link rel="later" data-main href="/assets/main.js">';
   document.body.innerHTML = '<div class="site-intro"></div>';
+  // Every test runs the script again on the same window, so its listeners go with the test.
+  const listening = [window, document].map((target) => vi.spyOn(target, "addEventListener"));
   return () => {
+    listening.forEach((spy) => {
+      spy.mock.calls.forEach((call, index) => spy.mock.contexts[index].removeEventListener(...call));
+      spy.mockRestore();
+    });
     vi.useRealTimers();
     vi.unstubAllGlobals();
   };
@@ -64,13 +73,46 @@ describe("the script that runs before the first paint", () => {
     expect(root).not.toHaveAttribute("data-own-design");
   });
 
-  it("asks for the catalog early, unless this visit already has it", () => {
+  const scripts = () => [...document.querySelectorAll('script[type="module"]')].map((script) => script.getAttribute("src"));
+
+  it("starts the scripts and the catalog after the first paint, once", () => {
+    let paint;
+    vi.stubGlobal("PerformanceObserver", class {
+      constructor(run) { paint = run; }
+      observe() {}
+    });
     boot();
-    vi.advanceTimersByTime(50);
+    expect(scripts()).toEqual([]);
+    expect(fetch).not.toHaveBeenCalled();
+    paint({ getEntriesByName: () => [{}] });
+    window.dispatchEvent(new Event("load"));
+    expect(scripts()).toHaveLength(1);
+    expect(scripts()[0]).toMatch(/\/assets\/main\.js$/);
+    expect(document.querySelectorAll('link[rel="modulepreload"]')).toHaveLength(2);
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("starts them on load where paints are not reported, and leaves a stored catalog alone", () => {
     window.sessionStorage.setItem("practicefolio.catalog.v9", "{}");
     boot();
-    vi.advanceTimersByTime(50);
-    expect(fetch).toHaveBeenCalledTimes(1);
+    window.dispatchEvent(new Event("load"));
+    expect(scripts()).toHaveLength(1);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("does not keep a visitor with their own design waiting for a paint", () => {
+    window.localStorage.setItem("portfolio-theme-settings", JSON.stringify({ schema: 5, mode: "light" }));
+    boot();
+    document.dispatchEvent(new Event("DOMContentLoaded"));
+    expect(scripts()).toHaveLength(1);
+  });
+
+  it("remembers a button pressed before React is ready", () => {
+    document.body.innerHTML = '<button id="early"><span>Menu</span></button><a href="#x">Link</a>';
+    boot();
+    document.querySelector("a").click();
+    expect(window.folioPressed).toBeUndefined();
+    document.querySelector("span").click();
+    expect(window.folioPressed.id).toBe("early");
   });
 });

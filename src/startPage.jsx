@@ -1,4 +1,4 @@
-import { StrictMode, startTransition } from "react";
+import { StrictMode, startTransition, useEffect } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import App from "./App";
 import { followsSiteDesign } from "./hooks/useTheme";
@@ -8,7 +8,18 @@ import { fetchCatalog, primeCatalog, readCachedCatalog } from "./services/catalo
 const FIRST_RETRY_MS = 2000;
 const LONGEST_RETRY_MS = 30000;
 
-const page = <StrictMode><App /></StrictMode>;
+// Presses the button a visitor pressed while the scripts were still on their way.
+function Ready() {
+  useEffect(() => {
+    window.folioReady = true;
+    const pressed = window.folioPressed;
+    delete window.folioPressed;
+    if (pressed?.isConnected) pressed.click();
+  }, []);
+  return null;
+}
+
+const page = <StrictMode><App /><Ready /></StrictMode>;
 
 // Whether the HTML that came with this address is what React would draw for this visitor.
 export function canKeepPage(container) {
