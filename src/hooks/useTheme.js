@@ -33,7 +33,7 @@ import siteDesign from "../data/design.json";
 
 export const THEME_STORAGE_KEY = "portfolio-theme-settings";
 export const THEME_MODES = ["dark", "light"];
-const SETTINGS_SCHEMA_VERSION = 4;
+const SETTINGS_SCHEMA_VERSION = 5;
 
 export const LOADER_STYLES = ["ring", "dots", "bar"];
 export const LOADER_SPEEDS = ["calm", "normal", "fast"];
@@ -287,15 +287,16 @@ function readSavedSettings(parsed) {
   const base = { ...withDesign(SITE_SETTINGS, { mode }), dock: parsed?.dock === true, customized: false };
   // Every visit saves the settings, so a saved copy alone does not mean the visitor chose anything.
   // Without a choice they follow design.json, and an update to it reaches them.
-  if (parsed?.schema >= 4 && !parsed.customized) return base;
+  // Schema 4 never reached the live site: it was tried out on a preview, with a design this one replaced.
+  if (parsed?.schema === 4 || (parsed?.schema >= 5 && !parsed.customized)) return base;
 
   const saved = Object.fromEntries(
     Object.entries(GROUP_NORMALIZERS).map(([key, normalize]) => [key, normalize(parsed?.[key])]),
   );
   saved.cardUI = ensureCardTextContrast(migrateCardLayout(saved.cardUI, parsed), mode);
-  if (parsed?.schema >= 4) return { ...base, ...saved, customized: true };
+  if (parsed?.schema >= 5) return { ...base, ...saved, customized: true };
 
-  // Before schema 4 the 3D scene was off unless switched on, so a saved "off" was the default talking.
+  // Before schema 5 the 3D scene was off unless switched on, so a saved "off" was the default talking.
   if (saved.three3d.style === "off") saved.three3d = SITE_SETTINGS.three3d;
   const chosen = Object.keys(GROUP_NORMALIZERS).filter((key) => (
     !sameValue(saved[key], DEFAULT_THEME_SETTINGS[key]) && !sameValue(saved[key], SITE_SETTINGS[key])

@@ -7,13 +7,17 @@ import { Group, Segments, Slider, Switch } from "./controls";
 
 const options = (labels) => Object.entries(labels).map(([id, label]) => ({ id, label }));
 
-const HEROES = options({ stack: "Stack", ring: "Turning ring", deck: "Fanned deck" });
+const HEROES = options({ orb: "Particle orb", flow: "App diagram", stack: "Stack", ring: "Turning ring", deck: "Fanned deck" });
 const REVEALS = options({ stand: "Stand up", swing: "Swing in", rise: "Rise", unfold: "Unfold" });
 const POINTERS = options({ glow: "Soft light", ring: "Ring", none: "None" });
 const PAGES = options({ depth: "Depth", slide: "Slide", wipe: "Wipe", fade: "Fade" });
-const TYPES = options({ signature: "Signature", editorial: "Editorial", mono: "Code", clean: "Clean" });
+const LIGHTS = options({ beam: "Beam", pools: "Soft colour", none: "None" });
+const TYPES = options({ signature: "Signature", duo: "Light and bold", accent: "Serif accent", editorial: "Editorial", mono: "Code", clean: "Clean" });
 const SPACES = options({ compact: "Compact", regular: "Regular", roomy: "Roomy" });
-const FORMS = options({ auto: "Change by section", core: "Planet", layers: "Layers", wave: "Wave", knot: "Knot", helix: "Helix", orbit: "Orbit" });
+const FORMS = options({
+  auto: "Change by section", sphere: "Ball", core: "Planet", layers: "Layers", wave: "Wave", knot: "Knot", helix: "Helix", orbit: "Orbit",
+  brackets: "Code", cube: "Cube", bubble: "Chat", database: "Database", infinity: "Loop", chart: "Chart",
+});
 const LEVELS = options(Object.fromEntries(Object.entries(MOTION_LEVELS).map(([id, level]) => [id, level.label])));
 const COLOR_LABELS = { primary: "Main", secondary: "Second", accent: "Accent", background: "Background" };
 
@@ -129,6 +133,7 @@ export default function DesignPanels({ settings, onExperience, onThree3d, onLook
 
       <Group title="Colours" note={PALETTES[experience.palette]?.label || "Your own"}>
         <Palettes experience={experience} mode={mode} current={current} onChange={onExperience} />
+        <Segments label="Light behind the page" options={LIGHTS} value={experience.light} onChange={set("light")} />
         <Segments label="Background pattern" options={BACKGROUND_PATTERNS} value={look.background} onChange={(background) => onLook({ background })} />
       </Group>
 
@@ -143,7 +148,7 @@ export default function DesignPanels({ settings, onExperience, onThree3d, onLook
             <Slider label="Point size" value={three3d.size} range={scene("size")} onChange={setScene("size")} />
           </div>
         )}
-        <Segments label="Hero layers" options={HEROES} value={experience.hero} onChange={set("hero")} />
+        <Segments label="Top of the home page" options={HEROES} value={experience.hero} onChange={set("hero")} />
         <Slider label="Card tilt" unit="°" value={experience.tilt} range={range("tilt")} onChange={set("tilt")} />
       </Group>
 

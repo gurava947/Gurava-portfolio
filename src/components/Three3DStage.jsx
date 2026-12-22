@@ -1,6 +1,7 @@
 import "../styles/three-3d-stage.css";
 import { useEffect, useRef, useState } from "react";
 import { isThree3dActive, normalizeThree3d } from "../config/three3d";
+import { setStageForms } from "../utils/stageForms";
 
 /* The band, measured from the viewport middle, that decides which surface the stage is serving. Two
    45% insets leave a narrow strip across the centre of the screen: the surface crossing it is the one
@@ -147,7 +148,8 @@ export default function Three3DStage({
       const surfaceId = chosen.dataset.three3dSurface;
       const chosenForm = latest.current.form === "auto" ? chosen.dataset.three3dForm : latest.current.form;
       stageRef.current?.setSurface(surfaceId);
-      if (chosenForm) stageRef.current?.setForm?.(chosenForm, surfaceId === "hero" ? "hero" : "page");
+      const slot = chosen.closest("section")?.querySelector("[data-three3d-anchor]") || null;
+      if (chosenForm) stageRef.current?.setForm?.(chosenForm, surfaceId === "hero" ? "hero" : "page", slot);
     };
 
     const attach = () => {
@@ -177,6 +179,14 @@ export default function Three3DStage({
       observer?.disconnect();
     };
   }, [active, unsupported, observeSurfaces, readyAt, form]);
+
+  // The page draws its own small version of a shape until this one is on screen (ParticleForm.jsx).
+  const drawsForms = active && !unsupported && observeSurfaces && readyAt > 0 && normalized.style === "sculpture";
+  useEffect(() => {
+    if (!drawsForms) return undefined;
+    setStageForms(true);
+    return () => setStageForms(false);
+  }, [drawsForms]);
 
   /* A stage that is not watching the page still has to be told which surface it is modelling — the
      studio preview asks for the landing profile, so the presence dials show the visitor what they are

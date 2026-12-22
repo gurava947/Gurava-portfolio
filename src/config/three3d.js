@@ -20,9 +20,10 @@ export const THREE_3D_KINDS = Object.freeze({
   grid: "grid",
   shelf: "shelf",
   sculpture: "sculpture",
+  ribbon: "ribbon",
 });
 
-/* Eleven styles. `sculpture` is the one the site opens with (see src/data/design.json): points that
+/* Twelve styles. `sculpture` is the one the site opens with (see src/data/design.json): points that
    change shape with each home section. Two of the others are named in the brief and are deliberately different in kind:
    `swarm` is the interactive, dynamic particle system; `shelf` is the fixed 3D layout that holds the
    projects. The rest are variations the same two builders produce with different geometry, motion
@@ -33,6 +34,12 @@ export const THREE_3D_STYLES = [
     label: "Living sculpture",
     note: "Thousands of points that change shape as you move through the home page.",
     scene: { kind: "sculpture", arrangement: "form", shape: "point", speed: 1, size: 1, spread: 1, links: false },
+  },
+  {
+    id: "ribbon",
+    label: "Light ribbon",
+    note: "One stream of fine light strands that bends across the page as you scroll.",
+    scene: { kind: "ribbon", arrangement: "stream", shape: "strip", speed: 1, size: 1, spread: 1, links: false },
   },
   // `size` is the world radius an instance has at the middle of the size dial. The sphere styles sit
   // near half a unit because they are particles: any larger and a default-density field overlaps
@@ -412,7 +419,7 @@ export function getThree3dAttributes(value = {}) {
     "data-three3d": settings.style,
     "data-three3d-kind": scene.kind,
     "data-three3d-scrim": String(settings.scrim),
-    "data-three3d-pointer": String(["particles", "sculpture"].includes(scene.kind) && settings.pointer),
+    "data-three3d-pointer": String(["particles", "sculpture", "ribbon"].includes(scene.kind) && settings.pointer),
   };
 }
 
@@ -443,7 +450,7 @@ export function describeThree3d(value = {}, devicePixelRatio = 1) {
     `${settings.speed}% speed`,
   ];
   if (scene.kind === "shelf") summary.push("fixed layout");
-  if (["particles", "sculpture"].includes(scene.kind) && settings.pointer) summary.push("pointer-reactive");
+  if (["particles", "sculpture", "ribbon"].includes(scene.kind) && settings.pointer) summary.push("pointer-reactive");
   if (settings.adaptive && scene.kind !== "shelf") summary.push("frame-adaptive");
   const pickedColors = THREE_3D_COLOR_KEYS.filter((key) => settings.colors[key]).length;
   if (pickedColors) summary.push(`${pickedColors} custom colour${pickedColors === 1 ? "" : "s"}`);

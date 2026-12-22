@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { showToast } from "../../utils/toast";
 import ExternalLink from "./ExternalLink";
 import HomeSection from "./HomeSection";
+import LocalClock from "./LocalClock";
 import MessageAnimation from "./MessageAnimation";
 
 const DONE_MS = 2200;
@@ -40,6 +41,7 @@ export default function HomeContact({ copy, email, links }) {
             )}
             {links.map((link) => <ExternalLink key={link.label} href={link.href}>{link.label}</ExternalLink>)}
           </div>
+          <LocalClock place={copy.place.name} timeZone={copy.place.timeZone} />
         </div>
         <MessageAnimation />
       </div>

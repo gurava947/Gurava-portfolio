@@ -8,8 +8,8 @@ export const ANIMATION_CATALOG = [
       { id: "fade", label: "Fade in / out", where: "Text and notes fade in" },
       { id: "slide", label: "Slide", where: "Experience entries slide in from the side" },
       { id: "zoom", label: "Scale / zoom", where: "The contact card grows into place" },
-      { id: "rotate", label: "Rotate", where: "Rings turn behind the hero" },
-      { id: "float", label: "Floating", where: "The hero stack drifts slowly" },
+      { id: "rotate", label: "Rotate", where: "The rings behind the layer stack" },
+      { id: "float", label: "Floating", where: "The hero drifts slowly" },
     ],
   },
   {
@@ -17,8 +17,8 @@ export const ANIMATION_CATALOG = [
     label: "Scroll",
     items: [
       { id: "reveal", label: "Scroll reveal", where: "Skill cards and panels enter in 3D" },
-      { id: "parallax", label: "Parallax", where: "Hero layers separate as you scroll" },
-      { id: "sticky", label: "Sticky / pinned", where: "Projects pin and stack over each other" },
+      { id: "parallax", label: "Parallax", where: "The hero moves at different speeds as you scroll" },
+      { id: "sticky", label: "Sticky / pinned", where: "The app layers and projects pin while you scroll" },
       { id: "progress", label: "Scroll progress", where: "A bar at the top of every page" },
     ],
   },
@@ -27,7 +27,7 @@ export const ANIMATION_CATALOG = [
     label: "Text",
     items: [
       { id: "typewriter", label: "Typewriter", where: "The line under your name" },
-      { id: "kinetic", label: "Kinetic typography", where: "The large moving skills band" },
+      { id: "kinetic", label: "Kinetic typography", where: "Your large name and the moving skills band" },
       { id: "split", label: "Text reveal / split text", where: "Section headings, word by word" },
       { id: "gradient-text", label: "Gradient text", where: "Your last name in the hero" },
     ],
@@ -46,9 +46,9 @@ export const ANIMATION_CATALOG = [
     id: "advanced",
     label: "Advanced",
     items: [
-      { id: "timeline", label: "Timeline", where: "The hero entrance, step by step" },
+      { id: "timeline", label: "Timeline", where: "The opening, the hero entrance and the counters" },
       { id: "morph", label: "Morphing", where: "The 3D shape changes with each section" },
-      { id: "three-d", label: "3D", where: "Hero stack and skills globe" },
+      { id: "three-d", label: "3D", where: "Hero shapes and skills globe" },
       { id: "particle", label: "Particles", where: "Sparks where you tap or click" },
       { id: "webgl", label: "WebGL / Three.js", where: "The live 3D scene behind the page" },
       { id: "lottie", label: "Lottie", where: "The message drawing in Contact" },
@@ -59,7 +59,7 @@ export const ANIMATION_CATALOG = [
     label: "Background and effects",
     items: [
       { id: "gradient-bg", label: "Animated gradient", where: "Slow colour behind the page" },
-      { id: "glow", label: "Glow / neon", where: "The active layer and main button" },
+      { id: "glow", label: "Glow / neon", where: "The orb, the active layer and the main button" },
       { id: "grain", label: "Noise / grain", where: "A fine film texture" },
       { id: "wipe", label: "Mask / wipe", where: "Course results wipe into view" },
     ],

@@ -50,7 +50,8 @@ export default function Backdrop({ experience }) {
 
   return (
     <>
-      {gradient && <span className="backdrop-colour" aria-hidden="true"><i /><i /></span>}
+      {gradient && experience.light === "pools" && <span className="backdrop-colour" aria-hidden="true"><i /><i /></span>}
+      {experience.light === "beam" && <span className="backdrop-beam" aria-hidden="true"><i /><i /></span>}
       {grain && <span className="backdrop-grain" aria-hidden="true" />}
       {progress && <span className="scroll-progress" aria-hidden="true" />}
       {hover && experience.pointer !== "none" && <PointerLight key={experience.pointer} kind={experience.pointer} />}

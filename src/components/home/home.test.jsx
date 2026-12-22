@@ -1,11 +1,17 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import certificates from "../../../catalog/source/certificates.json";
 import { PORTFOLIO } from "../../data/portfolio";
+import { DEFAULT_EXPERIENCE } from "../../config/experience";
 import { RESUME_CONTENT } from "../../data/resume";
+import { ExperienceContext } from "../../hooks/useAnimation";
+import { FORM_IDS } from "../../three/forms";
+import HeroFlow from "./HeroFlow";
 import HeroStack from "./HeroStack";
 import HomeAchievements from "./HomeAchievements";
 import HomeContact from "./HomeContact";
+import HomeHero from "./HomeHero";
+import HomeLayers from "./HomeLayers";
 import HomeProjects from "./HomeProjects";
 import HomeSkills from "./HomeSkills";
 import ToastHost from "../motion/ToastHost";
@@ -23,6 +29,67 @@ describe("portfolio data", () => {
 
   it("groups every resume skill exactly once", () => {
     expect(PORTFOLIO.skillGroups.flatMap((group) => group.skills).sort()).toEqual([...RESUME_CONTENT.skills].sort());
+  });
+});
+
+const withHero = (hero, children) => (
+  <ExperienceContext.Provider value={{ ...DEFAULT_EXPERIENCE, hero, motion: "off" }}>{children}</ExperienceContext.Provider>
+);
+
+describe("HomeHero", () => {
+  const hero = (counts) => withHero("orb", (
+    <HomeHero copy={PORTFOLIO.hero} stack={PORTFOLIO.stack} projects={PORTFOLIO.projects} links={[]} counts={counts} onNavigate={() => {}} />
+  ));
+
+  it("leads with the name and the numbers it was given", () => {
+    render(hero({ builds: 463, live: 3, certificates: 8 }));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(PORTFOLIO.hero.name.join(" "));
+    expect([...document.querySelectorAll(".hero-stats dd .visually-hidden")].map((number) => number.textContent)).toEqual(["463", "3", "8"]);
+  });
+
+  it("leaves out a number that is not known yet", () => {
+    render(hero({ builds: 0, live: 3, certificates: 8 }));
+    expect(document.querySelectorAll(".hero-stats dd")).toHaveLength(2);
+  });
+});
+
+describe("HeroFlow", () => {
+  it("lights the path up to the step a visitor picks, and starts again for another app", () => {
+    const projects = PORTFOLIO.projects.filter((project) => project.live);
+    render(<HeroFlow projects={projects} title="Choose an app" />);
+    projects.forEach((project) => expect(project.flow).toHaveLength(4));
+    fireEvent.click(screen.getByRole("button", { name: projects[0].flow[2].name }));
+    expect(document.querySelectorAll(".hero-flow-map g.is-lit")).toHaveLength(2);
+    expect(document.querySelector(".hero-flow-notes .is-active")).toHaveTextContent(projects[0].flow[2].note);
+
+    fireEvent.click(screen.getByRole("button", { name: projects[1].short }));
+    expect(screen.getByRole("button", { name: projects[1].flow[0].name })).toHaveAttribute("aria-current", "step");
+    expect(document.querySelectorAll(".hero-flow-map g.is-lit")).toHaveLength(0);
+  });
+});
+
+describe("HomeLayers", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("makes the layer in the middle of the screen the active one", () => {
+    let report;
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(callback, options) {
+        if (options.rootMargin.startsWith("-50%")) report = callback;
+      }
+      observe() {}
+      disconnect() {}
+    });
+    render(withHero("orb", <HomeLayers copy={PORTFOLIO} />));
+    PORTFOLIO.stack.forEach((layer) => expect(FORM_IDS).toContain(layer.form));
+    act(() => report([{ isIntersecting: true, target: document.querySelector('[data-index="3"]') }]));
+    expect(document.querySelector(".layer-tour-cards .is-active")).toHaveTextContent(PORTFOLIO.stack[3].label);
+    expect(document.querySelectorAll(".layer-tour-cards .is-past")).toHaveLength(3);
+  });
+
+  it("stays away when the hero already shows the layers", () => {
+    render(withHero("stack", <HomeLayers copy={PORTFOLIO} />));
+    expect(document.getElementById("stack")).toBeNull();
   });
 });
 

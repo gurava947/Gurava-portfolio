@@ -1,0 +1,785 @@
+/* The particle-orb and light-stream looks: the hero shapes, the pinned layer tour, the light behind the
+   page and the opening. Same rules as experience.css: without motion this is the finished, still page. */
+
+@property --intro-count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* ---------- Headline styles ---------- */
+
+:root[data-exp-type="duo"] .folio-hero .home-hero-title {
+  font-weight: 400;
+  letter-spacing: -0.045em;
+}
+
+:root[data-exp-type="duo"] .folio-hero .hero-title-accent {
+  font-style: italic;
+  font-weight: 700;
+}
+
+:root[data-exp-type="duo"] .folio-heading h2 {
+  font-weight: 500;
+}
+
+:root[data-exp-type="accent"] .folio-hero .home-hero-title {
+  font-weight: 600;
+}
+
+:root[data-exp-type="accent"] .folio-hero .hero-title-accent {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Noto Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* ---------- Light behind the page ---------- */
+
+.backdrop-beam {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.backdrop-beam i {
+  position: absolute;
+  top: -52vmax;
+  left: -26vmax;
+  width: 54vmax;
+  height: 118vmax;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--theme-primary) 44%, transparent), color-mix(in srgb, var(--theme-primary) 15%, transparent) 48%, transparent);
+  rotate: -34deg;
+}
+
+.backdrop-beam i + i {
+  top: -44vmax;
+  left: -12vmax;
+  width: 20vmax;
+  height: 84vmax;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--theme-secondary) 52%, transparent), transparent);
+}
+
+:root[data-theme="light"] .backdrop-beam {
+  opacity: 0.5;
+}
+
+/* ---------- Shapes drawn without WebGL ---------- */
+
+.particle-form {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: opacity 600ms ease;
+}
+
+.particle-form[data-replaced] {
+  opacity: 0;
+}
+
+:root[data-three3d-kind="ribbon"] .three-3d-scrim {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--theme-background) 50%, transparent) 0%, transparent 22%, transparent 80%, color-mix(in srgb, var(--theme-background) 70%, transparent) 100%);
+}
+
+/* ---------- Hero: particle orb ---------- */
+
+.home-hero.is-orb {
+  display: grid;
+  min-height: calc(100svh - 76px);
+  padding: clamp(8px, 1.5vw, 20px) 0 clamp(30px, 3.6vw, 52px);
+  background: none;
+}
+
+.home-hero.is-orb::before {
+  content: none;
+}
+
+.hero-ghost {
+  position: absolute;
+  top: clamp(14px, 5svh, 60px);
+  left: 50%;
+  margin: 0;
+  color: color-mix(in srgb, var(--theme-text) 5%, transparent);
+  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
+  font-size: clamp(6rem, 17vw, 17rem);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  pointer-events: none;
+  text-transform: uppercase;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.hero-orb-layout {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: clamp(18px, 2.4vw, 34px);
+}
+
+.hero-orb-stage {
+  display: grid;
+  min-height: min(56svh, 560px);
+  place-items: center;
+}
+
+.hero-orb-stage > * {
+  grid-area: 1 / 1;
+}
+
+.hero-orb {
+  position: relative;
+  width: min(88vw, 60svh, 600px);
+  aspect-ratio: 1;
+}
+
+.hero-orb::before {
+  position: absolute;
+  inset: 2%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--theme-primary) 40%, transparent), color-mix(in srgb, var(--theme-primary) 16%, transparent) 62%, transparent);
+  content: "";
+}
+
+.hero-orb-name {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Keeps the letters clear of the points behind them. */
+.hero-orb-name::before {
+  position: absolute;
+  z-index: -1;
+  inset: -14% -8%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--theme-background) 62%, transparent), transparent);
+  content: "";
+}
+
+.is-orb .hero-orb-name .folio-role {
+  width: fit-content;
+  padding: 6px 14px;
+  border: 1px solid var(--folio-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--theme-background) 78%, transparent);
+  font-size: 0.95rem;
+}
+
+.is-orb .hero-orb-name .home-hero-title {
+  margin: 18px 0 0;
+  font-size: clamp(3.4rem, 8.6vw, 8.2rem);
+  line-height: 0.98;
+}
+
+.is-orb .hero-orb-name .hero-title-accent {
+  display: inline-block;
+  margin-left: 0.86em;
+}
+
+.hero-orb-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) auto;
+  gap: 30px clamp(30px, 6vw, 96px);
+  align-items: end;
+}
+
+.is-orb .folio-typed {
+  margin-bottom: 22px;
+}
+
+.hero-stats {
+  display: flex;
+  gap: clamp(20px, 3vw, 44px);
+  margin: 0;
+}
+
+.hero-stats > div {
+  display: flex;
+  max-width: 9.4rem;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.hero-stats dt {
+  color: var(--theme-muted-text);
+  font-size: 0.92rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.hero-stats dd {
+  margin: 0 0 4px;
+  color: var(--theme-text);
+  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.count-up {
+  display: inline-block;
+  min-width: calc(var(--digits) * 1ch);
+  font-variant-numeric: tabular-nums;
+}
+
+.is-orb .folio-hero-links {
+  margin-top: 18px;
+}
+
+/* ---------- Hero: app diagram ---------- */
+
+.hero-flow {
+  width: min(100%, 560px);
+  perspective: 1300px;
+}
+
+.hero-flow-panel {
+  padding: clamp(14px, 1.8vw, 22px);
+}
+
+.hero-flow-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hero-flow :is(.hero-flow-tabs, .hero-flow-map) button {
+  border: 1px solid var(--folio-line);
+  border-radius: calc(var(--exp-corners, 22px) * 0.5);
+  background: color-mix(in srgb, var(--theme-card-bg) 88%, transparent);
+  color: var(--theme-text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 300ms ease, background-color 300ms ease, color 300ms ease;
+}
+
+.hero-flow-tabs button {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 0.95rem;
+}
+
+.hero-flow .hero-flow-tabs button[aria-pressed="true"] {
+  border-color: var(--folio-accent-text);
+  color: var(--folio-accent-text);
+}
+
+.hero-flow-map {
+  position: relative;
+  margin: 10px 0;
+  aspect-ratio: 5 / 3.3;
+}
+
+.hero-flow-map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-flow-map path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--theme-text) 26%, transparent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.hero-flow-map path + path {
+  opacity: 0;
+  stroke: var(--theme-primary);
+  stroke-width: 2.5;
+  transition: opacity 360ms ease;
+}
+
+.hero-flow-map .is-lit path + path {
+  opacity: 1;
+}
+
+.hero-flow-map ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-flow-map li {
+  position: absolute;
+  top: 24%;
+  left: 26%;
+  width: 42%;
+  translate: -50% -50%;
+}
+
+.hero-flow-map li:is([data-place="1"], [data-place="2"]) {
+  left: 74%;
+}
+
+.hero-flow-map li:is([data-place="2"], [data-place="3"]) {
+  top: 76%;
+}
+
+.hero-flow-map button {
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 12px;
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.hero-flow .hero-flow-map button.is-lit {
+  border-color: var(--theme-primary);
+}
+
+.hero-flow .hero-flow-map button[aria-current="step"] {
+  background: var(--theme-primary);
+  color: var(--theme-on-primary);
+}
+
+.hero-flow-notes {
+  display: grid;
+}
+
+.hero-flow-notes p {
+  grid-area: 1 / 1;
+  margin: 0;
+  color: var(--theme-text);
+  font-size: 1rem;
+  line-height: 1.5;
+  visibility: hidden;
+}
+
+.hero-flow-notes p.is-active {
+  visibility: visible;
+}
+
+/* ---------- Every layer of an app ---------- */
+
+.layer-tour {
+  position: relative;
+}
+
+.layer-tour-marks {
+  display: none;
+}
+
+.layer-tour-grid {
+  display: grid;
+  grid-template-columns: minmax(200px, 0.62fr) minmax(0, 1.38fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: center;
+}
+
+.layer-tour-shape {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.layer-tour-shape::before {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--theme-primary) 26%, transparent), transparent);
+  content: "";
+}
+
+.layer-tour .folio-heading {
+  margin-bottom: clamp(18px, 2.4vw, 32px);
+}
+
+.layer-tour-main {
+  min-width: 0;
+}
+
+.layer-tour-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 18px;
+}
+
+.layer-tour-cards > li {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border: 1px solid var(--folio-line);
+  border-radius: var(--exp-corners, 22px);
+  background: color-mix(in srgb, var(--theme-card-bg) 88%, transparent);
+}
+
+/* A corner of dots, like a halftone print. */
+.layer-tour-cards > li::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 46%;
+  height: 40%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--theme-primary) 70%, transparent) 1.3px, transparent 1.6px) 0 0 / 11px 11px;
+  content: "";
+  mask-image: linear-gradient(to top left, #000, transparent 62%);
+  pointer-events: none;
+}
+
+.layer-tour-number {
+  color: var(--folio-accent-text);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.layer-tour-detail {
+  position: relative;
+  z-index: 1;
+}
+
+.layer-tour-detail p {
+  margin: 0 0 10px;
+  color: var(--theme-text);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.layer-tour-detail p + p {
+  color: var(--folio-accent-text);
+  font-size: 0.94rem;
+}
+
+/* Pinned: the cards slide past the shape while the page scrolls. Position rather than motion, but it
+   only makes sense with the slide, so visitors who asked for less motion keep the grid. */
+@media (min-height: 660px) and (prefers-reduced-motion: no-preference) {
+  :root[data-anim~="sticky"] .layer-tour {
+    --step-height: 62svh;
+    height: calc(100svh + var(--count) * var(--step-height));
+    padding: 0;
+  }
+
+  :root[data-anim~="sticky"] .layer-tour-marks {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    pointer-events: none;
+  }
+
+  /* The middle of the screen starts and ends half a screen inside the section. */
+  :root[data-anim~="sticky"] .layer-tour-marks span {
+    flex: 0 0 var(--step-height);
+  }
+
+  :root[data-anim~="sticky"] .layer-tour-marks span:is(:first-child, :last-child) {
+    flex-basis: calc(var(--step-height) + 50svh);
+  }
+
+  :root[data-anim~="sticky"] .layer-tour-view {
+    position: sticky;
+    top: 0;
+    display: grid;
+    height: 100svh;
+    overflow: clip;
+    align-items: center;
+    padding-top: 72px;
+  }
+
+  :root[data-anim~="sticky"] .layer-tour-cards {
+    --card: clamp(250px, 25vw, 340px);
+    display: flex;
+    transform: translate3d(calc(var(--active) * -1 * (var(--card) + 18px)), 0, 0);
+    transition: transform calc(760ms * var(--exp-pace, 1)) cubic-bezier(0.3, 0.75, 0.2, 1);
+  }
+
+  :root[data-anim~="sticky"] .layer-tour-cards > li {
+    min-height: clamp(300px, 44svh, 390px);
+    flex: 0 0 var(--card);
+    transition: opacity 420ms ease, background-color 420ms ease, border-color 420ms ease;
+  }
+
+  :root[data-anim~="sticky"] .layer-tour-cards > li.is-past {
+    opacity: 0;
+  }
+
+  :root[data-anim~="sticky"] .layer-tour-detail {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+    transition: opacity 420ms ease, transform 520ms cubic-bezier(0.2, 0.75, 0.3, 1);
+  }
+
+  /* Dark enough for white text whatever the palette. */
+  :root[data-anim~="sticky"] .layer-tour-cards > li.is-active {
+    border-color: var(--theme-primary);
+    background: color-mix(in oklab, var(--theme-primary) 54%, #000000);
+  }
+
+  :root[data-anim~="sticky"] .layer-tour-cards > li.is-active :is(h3, p, .layer-tour-number, .folio-chips li) {
+    color: #ffffff;
+  }
+
+  :root[data-anim~="sticky"] .layer-tour-cards > li.is-active .folio-chips li {
+    background: rgb(255 255 255 / 14%);
+  }
+
+  :root[data-anim~="sticky"] .layer-tour-cards > li.is-active .layer-tour-detail {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Contact ---------- */
+
+.folio-contact-card .local-clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin-top: 30px;
+  font-size: 0.98rem;
+}
+
+.local-clock time {
+  color: var(--theme-text);
+  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Opening ---------- */
+
+.site-intro {
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  display: flex;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.site-intro i {
+  flex: 1;
+  margin-right: -1px;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--theme-primary) 26%, #000000), color-mix(in oklab, var(--theme-primary) 66%, #000000));
+}
+
+.site-intro p {
+  position: absolute;
+  bottom: clamp(24px, 6vh, 64px);
+  left: clamp(20px, 5vw, 72px);
+  display: grid;
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.05rem;
+}
+
+.site-intro b {
+  counter-reset: intro var(--intro-count);
+  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
+  font-size: clamp(4rem, 14vw, 9rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.site-intro b::before {
+  content: counter(intro) "%";
+}
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 991.98px) {
+  .hero-orb-foot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .layer-tour-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .layer-tour-shape {
+    width: min(100%, 320px);
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .home-hero.is-orb {
+    min-height: 0;
+  }
+
+  .hero-orb-stage {
+    min-height: 0;
+  }
+
+  .hero-orb {
+    width: min(94vw, 56svh);
+  }
+
+  .is-orb .hero-orb-name .home-hero-title {
+    font-size: clamp(3.1rem, 16.5vw, 4.8rem);
+  }
+
+  .is-orb .hero-orb-name .hero-title-accent {
+    margin-left: 0.6em;
+  }
+
+  .hero-ghost {
+    font-size: 7rem;
+  }
+
+  .hero-flow-map {
+    aspect-ratio: 5 / 3.8;
+  }
+
+  .hero-flow-map button {
+    padding: 6px 8px;
+    font-size: 0.9rem;
+  }
+}
+
+/* One column and pinned: the shape takes whatever height the cards leave. */
+@media (max-width: 991.98px) and (min-height: 660px) and (prefers-reduced-motion: no-preference) {
+  :root[data-anim~="sticky"] .layer-tour-view {
+    align-items: stretch;
+    padding-bottom: 22px;
+  }
+
+  :root[data-anim~="sticky"] .layer-tour-grid {
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
+  :root[data-anim~="sticky"] .layer-tour-shape {
+    width: 100%;
+    aspect-ratio: auto;
+  }
+
+  :root[data-anim~="sticky"] .layer-tour .folio-heading {
+    margin-bottom: 16px;
+  }
+
+  :root[data-anim~="sticky"] .layer-tour .folio-heading h2 {
+    font-size: clamp(1.75rem, 7vw, 2.6rem);
+  }
+
+  :root[data-anim~="sticky"] .layer-tour .folio-heading p {
+    margin-top: 8px;
+    font-size: 1rem;
+  }
+
+  :root[data-anim~="sticky"] .layer-tour-cards {
+    --card: min(78vw, 330px);
+  }
+
+  :root[data-anim~="sticky"] .layer-tour-cards > li {
+    min-height: 286px;
+    padding: 18px;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-anim~="gradient-bg"] .backdrop-beam i {
+    animation: exp-beam calc(15s * var(--exp-pace, 1)) ease-in-out infinite alternate;
+  }
+
+  :root[data-anim~="gradient-bg"] .backdrop-beam i + i {
+    animation-duration: calc(11s * var(--exp-pace, 1));
+    animation-direction: alternate-reverse;
+  }
+
+  :root[data-anim~="float"] .hero-orb {
+    animation: exp-bob calc(6s * var(--exp-pace, 1)) ease-in-out infinite alternate;
+  }
+
+  :root[data-anim~="glow"] .hero-orb::before {
+    animation: exp-orb-glow 4.5s ease-in-out infinite alternate;
+  }
+
+  :root[data-anim~="glow"] .hero-flow-map button[aria-current="step"] {
+    box-shadow: 0 0 calc(var(--exp-glow, 0.5) * 50px) color-mix(in srgb, var(--theme-primary) 60%, transparent);
+  }
+
+  :root[data-anim~="hover"] .hero-flow-panel {
+    transform: rotateX(calc(var(--py, 0) * var(--exp-tilt, 7deg) * -0.6)) rotateY(calc(var(--px, 0) * var(--exp-tilt, 7deg) * 0.6));
+    transition: transform 320ms cubic-bezier(0.2, 0.75, 0.3, 1);
+  }
+
+  :root[data-anim~="timeline"] .hero-flow {
+    animation: exp-stack-in calc(1100ms * var(--exp-pace, 1)) cubic-bezier(0.2, 0.75, 0.3, 1) backwards;
+  }
+
+  .site-intro i {
+    animation: exp-lift 620ms cubic-bezier(0.7, 0, 0.2, 1) both;
+    animation-delay: calc(680ms + var(--column) * 70ms);
+  }
+
+  .site-intro b {
+    animation: exp-intro-count 640ms cubic-bezier(0.3, 0, 0.3, 1) both;
+  }
+
+  .site-intro p {
+    animation: exp-intro-out 260ms ease 620ms both;
+  }
+
+  /* The entrance waits for the opening to lift. */
+  :root:has(.site-intro)[data-anim~="timeline"] .folio-enter {
+    animation-delay: calc(860ms + var(--step, 0) * 80ms);
+  }
+
+  :root:has(.site-intro) .folio-hero .hero-word {
+    animation-delay: calc(860ms + var(--word-index, 0) * 90ms);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    :root[data-anim~="kinetic"] .hero-ghost {
+      animation: exp-ghost linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+
+    @media (min-width: 992px) {
+      :root[data-anim~="parallax"] .hero-orb-name {
+        animation: exp-parallax-copy linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100vh;
+      }
+    }
+  }
+}
+
+@keyframes exp-beam {
+  from { opacity: 0.72; transform: translate3d(-3vmax, 0, 0) scaleX(0.9); }
+  to { opacity: 1; transform: translate3d(5vmax, 2vmax, 0) scaleX(1.12); }
+}
+
+@keyframes exp-bob {
+  from { transform: translate3d(0, calc(var(--exp-amount, 1) * 7px), 0); }
+  to { transform: translate3d(0, calc(var(--exp-amount, 1) * -9px), 0); }
+}
+
+@keyframes exp-orb-glow {
+  from { opacity: calc(0.45 + var(--exp-glow, 0.5) * 0.2); transform: scale(0.95); }
+  to { opacity: calc(0.6 + var(--exp-glow, 0.5) * 0.4); transform: scale(1.05); }
+}
+
+@keyframes exp-ghost {
+  to { transform: translate3d(calc(var(--exp-amount, 1) * -16vw), 0, 0); }
+}
+
+@keyframes exp-lift {
+  to { transform: translate3d(0, -101%, 0); }
+}
+
+@keyframes exp-intro-count {
+  from { --intro-count: 0; }
+  to { --intro-count: 100; }
+}
+
+@keyframes exp-intro-out {
+  to { opacity: 0; transform: translate3d(0, -40px, 0); }
+}

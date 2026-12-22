@@ -8,6 +8,7 @@ import "./styles/project-lab.css";
 import "./styles/unified.css";
 import "./styles/home.css";
 import "./styles/experience.css";
+import "./styles/video-look.css";
 import "./styles/card-layouts.css";
 import "./styles/layout-patterns.css";
 import "./styles/card-effects.css";
@@ -35,6 +36,7 @@ const Shelf3DStudio = lazy(() => import("./components/Shelf3DStudio"));
 const FeatureRailStudio = lazy(() => import("./components/FeatureRailStudio"));
 const Three3DStudio = lazy(() => import("./components/Three3DStudio"));
 import Backdrop from "./components/motion/Backdrop";
+import SiteIntro from "./components/motion/SiteIntro";
 import SiteStage from "./components/motion/SiteStage";
 import ToastHost from "./components/motion/ToastHost";
 import { ExperienceContext } from "./hooks/useAnimation";
@@ -44,6 +46,7 @@ import HomeAbout from "./components/home/HomeAbout";
 import HomeAchievements from "./components/home/HomeAchievements";
 import HomeContact from "./components/home/HomeContact";
 import HomeHero from "./components/home/HomeHero";
+import HomeLayers from "./components/home/HomeLayers";
 import HomeProjects from "./components/home/HomeProjects";
 import HomeSkills from "./components/home/HomeSkills";
 import HomeTimeline from "./components/home/HomeTimeline";
@@ -1821,6 +1824,11 @@ function PortfolioHome({
     mode: themeMode,
   }), [settings.primary, settings.secondary, settings.accent, themeMode]);
   const navigate = (event, destination) => onNavigate(event, destination);
+  const heroCounts = {
+    builds: catalog.counts.projects,
+    live: PORTFOLIO.projects.filter((project) => project.live).length,
+    certificates: certificates.length,
+  };
 
   return (
     <div className={`portfolio-home theme-${themeMode === "dark" ? "dark" : "light"}`} id="top">
@@ -1865,7 +1873,16 @@ function PortfolioHome({
         onResumeSurfaceChange={onResumeSurfaceChange}
       />
       <main>
-        <HomeHero copy={PORTFOLIO.hero} stack={PORTFOLIO.stack} links={profileLinks} layout={settings.layout.homeHero} onNavigate={navigate} />
+        <HomeHero
+          copy={PORTFOLIO.hero}
+          stack={PORTFOLIO.stack}
+          projects={PORTFOLIO.projects}
+          links={profileLinks}
+          counts={heroCounts}
+          layout={settings.layout.homeHero}
+          onNavigate={navigate}
+        />
+        <HomeLayers copy={PORTFOLIO} />
         <HomeAbout copy={PORTFOLIO.about} />
         <HomeProjects copy={PORTFOLIO} githubUrl={githubUrl} />
         <HomeSkills copy={PORTFOLIO} />
@@ -2468,6 +2485,7 @@ function App() {
     <ExperienceContext.Provider value={running}>
       <span className="site-look-layer" aria-hidden="true" />
       <Backdrop experience={running} />
+      <SiteIntro name={PORTFOLIO.hero.name.join(" ")} />
       <SiteStage settings={settings} projects={catalog.projects} />
       {viewError}
       {isLoading && !projects.length ? <AppGate loader={settings.loader} /> : page}

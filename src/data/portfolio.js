@@ -20,12 +20,22 @@ export const PORTFOLIO = {
     ],
     primaryAction: "See my projects",
     resumeAction: "Resume",
+    // The numbers themselves are counted from the catalogue, never typed in.
+    stats: [
+      { id: "builds", label: "practice builds in the library" },
+      { id: "live", label: "apps with a live demo" },
+      { id: "certificates", label: "course certificates" },
+    ],
+    flowTitle: "Choose an app",
   },
 
-  // The hero's stack, top layer first. `project` must match a title in `projects` below.
+  stackTitle: "Every layer of an app",
+  stackNote: "What I use from the screen down to the server, and where I used it.",
+  // Top layer first. `project` must match a title in `projects` below, and `form` is the 3D shape.
   stack: [
     {
       id: "interface",
+      form: "brackets",
       label: "Interface",
       tools: ["React", "TypeScript", "CSS"],
       detail: "Responsive screens for desktop and phone, with light and dark themes.",
@@ -33,6 +43,7 @@ export const PORTFOLIO = {
     },
     {
       id: "api",
+      form: "cube",
       label: "API",
       tools: ["Node.js", "Express"],
       detail: "Every read, write and join is checked on the server against the room's members.",
@@ -40,6 +51,7 @@ export const PORTFOLIO = {
     },
     {
       id: "realtime",
+      form: "bubble",
       label: "Real time",
       tools: ["Socket.IO", "WebRTC", "Redis"],
       detail: "Live messages, presence and calls. Redis keeps several servers in step.",
@@ -47,6 +59,7 @@ export const PORTFOLIO = {
     },
     {
       id: "data",
+      form: "database",
       label: "Data",
       tools: ["PostgreSQL", "Supabase"],
       detail: "Certificate records protected by Row Level Security, with a log of each publish and revoke.",
@@ -54,6 +67,7 @@ export const PORTFOLIO = {
     },
     {
       id: "delivery",
+      form: "infinity",
       label: "Delivery",
       tools: ["Docker", "Kubernetes", "GitHub Actions"],
       detail: "Containers behind Nginx, Kubernetes files, and a pipeline that tests each change.",
@@ -101,6 +115,7 @@ export const PORTFOLIO = {
     },
     {
       title: "Certificate Management System",
+      short: "Certificates",
       status: "Prototype, uses sample data",
       summary: "An editor for creating certificates, publishing them and checking them with a QR code.",
       flow: [
@@ -120,6 +135,7 @@ export const PORTFOLIO = {
     },
     {
       title: "Coding Playground",
+      short: "Playground",
       summary: "Write, run and test Python 3.10 and JavaScript in the browser, with nothing to install.",
       flow: [
         { name: "Code editor", note: "Write Python 3.10 or JavaScript. It saves as you go." },
@@ -201,6 +217,7 @@ export const PORTFOLIO = {
   contact: {
     title: "Hiring for a full-stack role?",
     text: "Email is the quickest way to reach me. I am also happy to talk about code reviews and working together.",
+    place: { name: "Hyderabad", timeZone: "Asia/Kolkata" },
     copyAction: "Copy email address",
     copied: "Email address copied",
     copyFailed: "Could not copy. Select the address above instead.",

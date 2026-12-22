@@ -1,41 +1,103 @@
+import { useContext } from "react";
+import { ExperienceContext } from "../../hooks/useAnimation";
 import HeroWords from "../HeroWords";
+import ParticleForm from "../motion/ParticleForm";
+import CountUp from "./CountUp";
 import ExternalLink from "./ExternalLink";
+import HeroFlow from "./HeroFlow";
 import HeroStack from "./HeroStack";
 import Typewriter from "./Typewriter";
 
+function HeroTitle({ name: [firstName, lastName] }) {
+  return (
+    <h1 className="hero-title home-hero-title">
+      <HeroWords text={firstName} />
+      <br />
+      {/* The moving gradient needs an element of its own: the word already carries the headline
+          motion chosen in Settings, and one element can run only one of the two. */}
+      <span className="hero-title-accent">
+        <span className="hero-word" style={{ "--word-index": 1 }}><span className="folio-gradient-text">{lastName}</span></span>
+      </span>
+    </h1>
+  );
+}
+
+function HeroIntro({ copy, onNavigate, step }) {
+  return (
+    <>
+      <p className="folio-statement folio-enter" style={{ "--step": step }}>{copy.statement}</p>
+      <div className="folio-enter" style={{ "--step": step + 1 }}>
+        <Typewriter label={copy.typedLabel} phrases={copy.typed} />
+      </div>
+      <div className="folio-actions folio-enter" style={{ "--step": step + 2 }}>
+        <a className="folio-button is-primary" href="#projects">{copy.primaryAction}</a>
+        <a className="folio-button" href="/resume" onClick={(event) => onNavigate(event, "/resume")}>{copy.resumeAction}</a>
+      </div>
+    </>
+  );
+}
+
+function HeroLinks({ links, step }) {
+  return (
+    <p className="folio-hero-links folio-enter" style={{ "--step": step }}>
+      {links.map((link) => <ExternalLink key={link.label} href={link.href}>{link.label}</ExternalLink>)}
+    </p>
+  );
+}
+
+// The name over a ball of particles, with the rest of the introduction along the bottom edge.
+function OrbHero({ copy, links, counts, onNavigate }) {
+  return (
+    <section className="home-hero folio-hero is-orb" data-three3d-surface="hero" data-three3d-form="sphere">
+      <p className="hero-ghost" aria-hidden="true">{copy.name.join(" ")}</p>
+      <div className="container hero-orb-layout">
+        <div className="hero-orb-stage">
+          <div className="hero-orb" data-three3d-anchor>
+            <ParticleForm form="sphere" />
+          </div>
+          <div className="hero-orb-name">
+            <p className="folio-role folio-enter" style={{ "--step": 0 }}>{copy.role}</p>
+            <HeroTitle name={copy.name} />
+          </div>
+        </div>
+        <div className="hero-orb-foot">
+          <div>
+            <HeroIntro copy={copy} onNavigate={onNavigate} step={2} />
+          </div>
+          <div>
+            <dl className="hero-stats folio-enter" style={{ "--step": 4 }}>
+              {copy.stats.filter((stat) => counts[stat.id] > 0).map((stat) => (
+                <div key={stat.id}>
+                  <dt>{stat.label}</dt>
+                  <dd><CountUp value={counts[stat.id]} /></dd>
+                </div>
+              ))}
+            </dl>
+            <HeroLinks links={links} step={5} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // The home-hero* class names are also what the design settings page targets for its hero layouts.
 // --step is each element's turn in the entrance.
-export default function HomeHero({ copy, stack, links, layout, onNavigate }) {
-  const [firstName, lastName] = copy.name;
+export default function HomeHero({ copy, stack, projects, links, counts, layout, onNavigate }) {
+  const { hero } = useContext(ExperienceContext);
+  if (hero === "orb") return <OrbHero copy={copy} links={links} counts={counts} onNavigate={onNavigate} />;
   return (
     <section className="home-hero folio-hero" data-three3d-surface="hero" data-three3d-form="core">
       <div className="container">
         <div className="home-hero-grid" data-layout-pattern={layout}>
           <div className="home-hero-copy">
             <p className="folio-role folio-enter" style={{ "--step": 0 }}>{copy.role}</p>
-            <h1 className="hero-title home-hero-title">
-              <HeroWords text={firstName} />
-              <br />
-              {/* The moving gradient needs an element of its own: the word already carries the headline
-                  motion chosen in Settings, and one element can run only one of the two. */}
-              <span className="hero-title-accent">
-                <span className="hero-word" style={{ "--word-index": 1 }}><span className="folio-gradient-text">{lastName}</span></span>
-              </span>
-            </h1>
-            <p className="folio-statement folio-enter" style={{ "--step": 2 }}>{copy.statement}</p>
-            <div className="folio-enter" style={{ "--step": 3 }}>
-              <Typewriter label={copy.typedLabel} phrases={copy.typed} />
-            </div>
-            <div className="folio-actions folio-enter" style={{ "--step": 4 }}>
-              <a className="folio-button is-primary" href="#projects">{copy.primaryAction}</a>
-              <a className="folio-button" href="/resume" onClick={(event) => onNavigate(event, "/resume")}>{copy.resumeAction}</a>
-            </div>
-            <p className="folio-hero-links folio-enter" style={{ "--step": 5 }}>
-              {links.map((link) => <ExternalLink key={link.label} href={link.href}>{link.label}</ExternalLink>)}
-            </p>
+            <HeroTitle name={copy.name} />
+            <HeroIntro copy={copy} onNavigate={onNavigate} step={2} />
+            <HeroLinks links={links} step={5} />
           </div>
           <div className="home-hero-visual">
-            <HeroStack layers={stack} />
+            {hero === "flow" ? <HeroFlow projects={projects.filter((project) => project.live)} title={copy.flowTitle} /> : <HeroStack layers={stack} />}
           </div>
         </div>
       </div>

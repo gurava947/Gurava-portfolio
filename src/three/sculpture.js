@@ -2,12 +2,12 @@
 // does the movement, so a frame costs one draw call and a few uniforms, whatever the point count.
 
 import * as THREE from "three";
-import { fillForm, pointDelay, pointProgress, pointTone } from "./forms";
+import { FORM_RADIUS, fillForm, isFacing, pointDelay, pointProgress, pointTone } from "./forms";
 
 const POINTS_PER_INSTANCE = 5;
 const MORPH_SECONDS = 1.9;
 // Beside the hero text the points can be bright. Everywhere else they are behind words.
-const BEHIND_TEXT = 0.5;
+const BEHIND_TEXT = 0.4;
 
 const VERTEX = `
   attribute vec3 aTo;
@@ -106,17 +106,35 @@ export function buildSculpture({ instances, ramp, additive, form = "core", place
   let lastNow = null;
   let push = 0;
   let drawn = count;
+  let anchorNode = null;
+  let yaw = 0.35;
+  let facing = isFacing(form) ? 1 : 0;
+  let lastTime = null;
   const brightest = uniforms.uOpacity.value;
 
   // Where the shape sits. Beside the hero text on a wide screen, below it on a phone, centred elsewhere.
-  const anchor = (aspect) => {
+  // A section can also give the shape an element of its own to stand in, and it then follows that
+  // element: `viewHeight` is how many world units the canvas is tall.
+  const anchor = (aspect, viewHeight) => {
     const narrow = aspect < 0.85;
+    if (anchorNode?.isConnected && viewHeight) {
+      const box = anchorNode.getBoundingClientRect();
+      const unit = viewHeight / window.innerHeight;
+      if (box.width && box.height) {
+        return {
+          x: (box.left + box.width / 2 - window.innerWidth / 2) * unit,
+          y: (window.innerHeight / 2 - box.top - box.height / 2) * unit,
+          scale: (Math.min(box.width, box.height) * unit) / (FORM_RADIUS * 2),
+        };
+      }
+    }
     if (currentPlace === "hero") return narrow ? { x: 0, y: -2.3, scale: 0.72 } : { x: Math.min(4.6, aspect * 2.4), y: 0.1, scale: 1 };
     return narrow ? { x: 0, y: 0, scale: 0.78 } : { x: 0, y: 0, scale: 1.25 };
   };
 
-  const setForm = (next, nextPlace = currentPlace, instant = false) => {
+  const setForm = (next, nextPlace = currentPlace, instant = false, node = null) => {
     currentPlace = nextPlace;
+    anchorNode = node;
     if (next === currentForm) return;
     // Start from where the points are now, so a change of mind halfway does not jump.
     const mix = uniforms.uMix.value;
@@ -147,28 +165,38 @@ export function buildSculpture({ instances, ramp, additive, form = "core", place
         geometry.setDrawRange(0, value);
       },
     },
-    update(time, { aspect, pixelRatio, size, spread, pointer, pointerOn, scroll, still }) {
+    update(time, { aspect, viewHeight, pixelRatio, size, spread, pointer, pointerOn, scroll, still }) {
       // Real time, not scene time: the form still has to change when the motion speed is set to 0.
       const now = performance.now() / 1000;
       const delta = lastNow === null ? 0 : Math.min(0.1, now - lastNow);
       const first = lastNow === null;
       lastNow = now;
-      const spot = anchor(aspect);
+      const spot = anchor(aspect, viewHeight);
       const ease = still || first ? 1 : 1 - Math.exp(-3 * delta);
       root.position.x += (spot.x - root.position.x) * ease;
       root.position.y += (spot.y - root.position.y) * ease;
       root.scale.setScalar(root.scale.x + (spot.scale - root.scale.x) * ease);
       uniforms.uMix.value = still ? 1 : Math.min(1, uniforms.uMix.value + delta / MORPH_SECONDS);
-      const opacity = currentPlace === "hero" ? brightest : brightest * BEHIND_TEXT;
+      const opacity = currentPlace === "hero" || anchorNode ? brightest : brightest * BEHIND_TEXT;
       uniforms.uOpacity.value += (opacity - uniforms.uOpacity.value) * ease;
       uniforms.uTime.value = time;
-      uniforms.uSize.value = size * 0.62 * pixelRatio;
+      // A shape in a small slot gets smaller points, or it would fill in.
+      uniforms.uSize.value = size * 0.62 * pixelRatio * Math.min(1, 0.45 + root.scale.x * 0.55);
       uniforms.uSpread.value = spread;
       uniforms.uPointer.value.set(pointer.x, pointer.y);
       push += ((pointerOn ? 1 : 0) - push) * ease;
       uniforms.uPush.value = push;
-      root.rotation.y = time * 0.16 + scroll * 0.0011 + pointer.x * 0.22;
-      root.rotation.x = 0.32 + Math.sin(time * 0.21) * 0.1 - pointer.y * 0.16;
+      const turned = lastTime === null ? 0 : (time - lastTime) * 0.16;
+      lastTime = time;
+      const front = isFacing(currentForm);
+      if (front) {
+        // The nearest full turn, so the drawing comes to face the reader without unwinding.
+        const target = Math.round(yaw / (Math.PI * 2)) * Math.PI * 2 + Math.sin(time * 0.5) * 0.42;
+        yaw += (target - yaw) * ease;
+      } else yaw += turned;
+      facing += ((front ? 1 : 0) - facing) * ease;
+      root.rotation.y = yaw + scroll * 0.0011 * (1 - facing) + pointer.x * 0.22;
+      root.rotation.x = 0.32 - facing * 0.2 + Math.sin(time * 0.21) * 0.1 - pointer.y * 0.16;
     },
   };
 }

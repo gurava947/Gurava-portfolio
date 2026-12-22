@@ -8,7 +8,8 @@ import Three3DStage from "../Three3DStage";
 export default function SiteStage({ settings, projects }) {
   const enabled = useAnimation("webgl");
   const morph = useAnimation("morph");
-  const { form } = settings.experience;
+  const { form, hero } = settings.experience;
+  const resting = hero === "orb" ? "sphere" : "core";
   const palette = useMemo(() => resolveThree3dPalette(settings.three3d, {
     primary: settings.primary,
     secondary: settings.secondary,
@@ -23,7 +24,7 @@ export default function SiteStage({ settings, projects }) {
       projects={projects}
       palette={palette}
       reducedMotion={settings.reducedMotion}
-      form={form === "auto" && !morph ? "core" : form}
+      form={form === "auto" && !morph ? resting : form}
       observeSurfaces
       waitForUse
     />

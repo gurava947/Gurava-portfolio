@@ -24,6 +24,7 @@ import {
   resolveInstanceCount,
   resolvePixelRatio,
 } from "../config/three3d";
+import { buildRibbon } from "./ribbon";
 import { buildSculpture } from "./sculpture";
 
 const FRAME_DELTA_CAP = 1 / 20;
@@ -312,6 +313,7 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
   let pixelRatio = 1;
   let currentForm = form;
   let currentPlace = place;
+  let currentAnchor = null;
   let scroll = window.scrollY || 0;
 
   /* Two multipliers that compose at draw time: the surface the reader is looking at, and whatever
@@ -483,21 +485,27 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
       return;
     }
 
-    if (style.kind === "sculpture") {
-      const sculpture = buildSculpture({
-        instances: resolveInstanceCount(current),
-        ramp,
-        additive,
-        form: currentForm,
-        place: currentPlace,
-      });
-      const update = sculpture.update;
+    if (style.kind === "sculpture" || style.kind === "ribbon") {
+      const live = style.kind === "ribbon"
+        ? buildRibbon({ ramp, additive, place: currentPlace })
+        : buildSculpture({
+          instances: resolveInstanceCount(current),
+          ramp,
+          additive,
+          form: currentForm,
+          place: currentPlace,
+        });
+      live.setForm(currentForm, currentPlace, true, currentAnchor);
+      const { update } = live;
       camera.position.set(0, 0, 15);
+      // The canvas covers the viewport, so this converts a place on the page into the scene's units.
+      const viewHeight = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
       build = {
-        ...sculpture,
-        mesh: sculpture.mesh,
+        ...live,
+        mesh: live.mesh,
         update: (t) => update(t, {
           aspect: camera.aspect,
+          viewHeight,
           pixelRatio,
           size: current.size,
           spread: spread * modulation.depth,
@@ -508,7 +516,7 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
         }),
       };
       scene.add(root);
-      root.add(sculpture.root);
+      root.add(live.root);
       build.root = root;
       applyModulation();
       build.update(elapsed);
@@ -670,11 +678,13 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
     }
   };
 
-  const setForm = (nextForm, nextPlace = "page") => {
+  // `anchor` is the element the shape should stand in, when the section has one.
+  const setForm = (nextForm, nextPlace = "page", anchor = null) => {
     currentForm = nextForm;
     currentPlace = nextPlace;
+    currentAnchor = anchor;
     if (!build?.setForm) return;
-    build.setForm(nextForm, nextPlace, motionOff || !frame);
+    build.setForm(nextForm, nextPlace, motionOff || !frame, anchor);
     if (!frame) render();
   };
 

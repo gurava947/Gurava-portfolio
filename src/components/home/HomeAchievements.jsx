@@ -9,7 +9,7 @@ export default function HomeAchievements({ copy, certificates, onNavigate }) {
   const rows = certificates.map((certificate) => ({ certificate, score: readScore(certificate) })).filter((row) => row.score);
   if (!rows.length) return null;
   return (
-    <HomeSection id="achievements" title={copy.achievementsTitle} note={copy.achievementsNote} form="layers">
+    <HomeSection id="achievements" title={copy.achievementsTitle} note={copy.achievementsNote} form="chart">
       <ul className="folio-results">
         {rows.map(({ certificate, score }) => {
           const href = `/certificates/${certificate.slug}`;

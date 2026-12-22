@@ -28,6 +28,16 @@ export const PALETTES = {
     dark: { primary: "#f2b441", secondary: "#7fd6cf", accent: "#f0906f", background: "#0a1519" },
     light: { primary: "#6d5ce8", secondary: "#0891b2", accent: "#db2777", background: "#f1f5fb" },
   },
+  indigo: {
+    label: "Indigo beam",
+    dark: { primary: "#9a92ff", secondary: "#c8ccff", accent: "#6f9bff", background: "#040407" },
+    light: { primary: "#5146c4", secondary: "#2f61a8", accent: "#8a3fb0", background: "#f4f3fd" },
+  },
+  voltage: {
+    label: "Voltage",
+    dark: { primary: "#d8f24a", secondary: "#86bdf2", accent: "#f3f7cf", background: "#040503" },
+    light: { primary: "#4d6500", secondary: "#1d64a0", accent: "#7a5c00", background: "#f7f9ec" },
+  },
   ultraviolet: {
     label: "Ultraviolet",
     dark: { primary: "#b79cff", secondary: "#5fe1ff", accent: "#ff8fc7", background: "#0e0b1f" },
@@ -70,13 +80,17 @@ export const COLOR_KEYS = ["primary", "secondary", "accent", "background"];
 export const CHOICES = {
   palette: [...Object.keys(PALETTES), "custom"],
   motion: Object.keys(MOTION_LEVELS),
-  hero: ["stack", "ring", "deck"],
+  hero: ["orb", "flow", "stack", "ring", "deck"],
   reveal: ["stand", "swing", "rise", "unfold"],
   pointer: ["glow", "ring", "none"],
   page: ["depth", "slide", "wipe", "fade"],
-  type: ["signature", "editorial", "mono", "clean"],
+  light: ["pools", "beam", "none"],
+  type: ["signature", "duo", "accent", "editorial", "mono", "clean"],
   space: ["compact", "regular", "roomy"],
-  form: ["auto", "core", "layers", "wave", "knot", "helix", "orbit"],
+  form: [
+    "auto", "sphere", "core", "layers", "wave", "knot", "helix", "orbit",
+    "brackets", "cube", "bubble", "database", "infinity", "chart",
+  ],
 };
 
 export const RANGES = {
@@ -99,6 +113,7 @@ export const DEFAULT_EXPERIENCE = Object.freeze({
   reveal: "stand",
   pointer: "glow",
   page: "depth",
+  light: "pools",
   form: "auto",
   type: "signature",
   textSize: 100,
@@ -219,5 +234,6 @@ export function getExperienceAttributes(value) {
     "data-exp-reveal": settings.reveal,
     "data-exp-page": settings.page,
     "data-exp-type": settings.type,
+    "data-exp-light": settings.light,
   };
 }

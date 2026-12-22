@@ -18,7 +18,38 @@ function onSphere(i, radius) {
   return [Math.cos(angle) * ring * radius, y * radius, Math.sin(angle) * ring * radius];
 }
 
+// A point on a line drawn as [x, y] corners. `t` runs 0 to 1 along its whole length.
+function alongLine(corners, t) {
+  const lengths = corners.slice(1).map(([x, y], index) => Math.hypot(x - corners[index][0], y - corners[index][1]));
+  let left = t * lengths.reduce((sum, length) => sum + length, 0);
+  let index = 0;
+  while (index < lengths.length - 1 && left > lengths[index]) {
+    left -= lengths[index];
+    index += 1;
+  }
+  const share = Math.min(1, left / lengths[index]);
+  const [fromX, fromY] = corners[index];
+  const [toX, toY] = corners[index + 1];
+  return [fromX + (toX - fromX) * share, fromY + (toY - fromY) * share];
+}
+
+// Gives a flat drawing a thickness, so it still reads as an object when it turns.
+const thicken = ([x, y], i, width, depth) => [x + (w(i) - 0.5) * width, y + (v(i) - 0.5) * width, (((i * 0.37) % 1) - 0.5) * depth];
+
+const BRACKETS = [
+  [[-2.5, 2.2], [-4.4, 0], [-2.5, -2.2]],
+  [[2.5, 2.2], [4.4, 0], [2.5, -2.2]],
+  [[0.95, 2.7], [-0.95, -2.7]],
+];
+const BUBBLE = [[-3.6, 2.6], [3.6, 2.6], [3.6, -1.4], [-0.6, -1.4], [-2.2, -3], [-2.2, -1.4], [-3.6, -1.4], [-3.6, 2.6]];
+const CHART_BARS = [1.6, 2.7, 3.7, 5.2];
+const CHART_LINE = [[-4, -0.6], [-1.6, 1], [0.4, 0.6], [3.4, 3.5]];
+
 const FORMS = {
+  // A hollow ball with a little dust inside. The hero's shape.
+  sphere(i) {
+    return onSphere(i, i % 8 === 0 ? 3.9 * Math.cbrt(w(i)) : 3.75 + w(i) * 0.3);
+  },
   // A shell around a dense centre, crossed by one bright belt.
   core(i) {
     if (i % 5 === 0) return onSphere(i, 1.5 * Math.cbrt(w(i)));
@@ -87,9 +118,77 @@ const FORMS = {
     const side = Math.sin(angle) * radius;
     return [Math.cos(angle) * radius, side * Math.sin(tilt), side * Math.cos(tilt)];
   },
+  // Code brackets with a slash: </>.
+  brackets(i) {
+    const j = Math.floor(i / 3);
+    return thicken(alongLine(BRACKETS[i % 3], u(j)), j, 0.46, 1.3).map((value) => value * 0.92);
+  },
+  // A cube, brightest along its edges.
+  cube(i) {
+    const j = Math.floor(i / 3);
+    const half = 2.6;
+    const point = [(u(j) - 0.5) * 2 * half, (v(j) - 0.5) * 2 * half, (w(j) - 0.5) * 2 * half];
+    const axis = i % 3;
+    const side = (value) => (value < 0 ? -half : half);
+    point[(axis + 1) % 3] = side(point[(axis + 1) % 3]);
+    if (j % 3) point[(axis + 2) % 3] = side(point[(axis + 2) % 3]) + (((j * 0.37) % 1) - 0.5) * 0.3;
+    return point;
+  },
+  // A chat bubble with three dots.
+  bubble(i) {
+    const j = Math.floor(i / 4);
+    if (i % 4) return thicken(alongLine(BUBBLE, u(Math.floor(i / 4) * 3 + (i % 4))), i, 0.34, 1.2);
+    const angle = TAU * u(j);
+    const radius = 0.52 * Math.sqrt(v(j));
+    return [((j % 3) - 1) * 1.8 + Math.cos(angle) * radius, 0.6 + Math.sin(angle) * radius, (w(j) - 0.5) * 1.2];
+  },
+  // Three stacked drums, the usual drawing of a database.
+  database(i) {
+    const j = Math.floor(i / 3);
+    const angle = TAU * u(j);
+    const middle = ((i % 3) - 1) * 2.05;
+    const part = j % 5;
+    if (part === 0) {
+      const radius = 2.7 * Math.sqrt(v(j));
+      return [Math.cos(angle) * radius, middle + 0.75, Math.sin(angle) * radius];
+    }
+    const y = part < 3 ? 0.75 : part === 3 ? -0.75 : (v(j) - 0.5) * 1.5;
+    return [Math.cos(angle) * 2.7, middle + y, Math.sin(angle) * 2.7];
+  },
+  // The endless loop of build, test and release.
+  infinity(i) {
+    const t = TAU * u(i);
+    const scale = 3.9 / (1 + Math.sin(t) ** 2);
+    const around = TAU * v(i);
+    const tube = 0.5;
+    return [
+      Math.cos(t) * scale + Math.cos(around) * tube * 0.5,
+      Math.sin(t) * Math.cos(t) * scale * 1.25 + Math.sin(around) * tube,
+      Math.sin(t) * 0.9 + Math.cos(around) * tube,
+    ];
+  },
+  // Four rising bars under a line that climbs over them.
+  chart(i) {
+    const j = Math.floor(i / 5);
+    if (i % 5 === 4) return thicken(alongLine(CHART_LINE, u(j)), j, 0.26, 0.5);
+    const bar = i % 5;
+    const height = CHART_BARS[bar];
+    const point = [(u(j) - 0.5) * 1.3, v(j) * height, (w(j) - 0.5) * 1.3];
+    if (j % 3 === 0) point[0] = Math.sign(point[0] || 1) * 0.65;
+    else if (j % 3 === 1) point[2] = Math.sign(point[2] || 1) * 0.65;
+    else point[1] = height;
+    return [(bar - 1.5) * 2 + point[0], point[1] - 3.4, point[2]];
+  },
 };
 
 export const FORM_IDS = Object.keys(FORMS);
+
+// Drawings with a front. They sway towards the reader; everything else can turn all the way round.
+const FACING = new Set(["brackets", "bubble", "infinity", "chart"]);
+export const isFacing = (id) => FACING.has(id);
+
+// Half the height of the tallest form. Whoever draws one scales it to fit from this.
+export const FORM_RADIUS = 4.4;
 
 export function fillForm(id, count, target = new Float32Array(count * 3)) {
   const form = FORMS[id] || FORMS.core;

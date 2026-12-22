@@ -1,5 +1,8 @@
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { DESIGN_WORLDS } from "../../config/designWorlds";
+import { PALETTES } from "../../config/experience";
 import siteDesign from "../../data/design.json";
 import { DESIGN_GROUPS, SITE_SETTINGS, THEME_STORAGE_KEY, completeDesign, pickDesign, useTheme } from "../../hooks/useTheme";
 import { decodeDesign, designFromParam, designToParam, encodeDesign } from "../../utils/designCode";
@@ -7,6 +10,7 @@ import ToastHost from "../motion/ToastHost";
 import ExperienceStudio from "./ExperienceStudio";
 
 const root = document.documentElement;
+const STARTING = PALETTES[siteDesign.experience.palette].dark;
 const stored = () => JSON.parse(window.localStorage.getItem(THEME_STORAGE_KEY));
 
 function Studio({ sharedDesign }) {
@@ -63,6 +67,29 @@ describe("which design a visitor sees", () => {
   });
 });
 
+describe("the design visitors start with", () => {
+  it("replaces one tried out on the preview, and keeps designs saved by name", () => {
+    window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ schema: 4, customized: true, mode: "dark", experience: { palette: "rose" }, three3d: { style: "off" } }));
+    const { settings } = renderHook(() => useTheme()).result.current;
+    expect(settings.experience.palette).toBe(siteDesign.experience.palette);
+    expect(settings.three3d.style).toBe(siteDesign.three3d.style);
+  });
+
+  it("is the colour index.html paints before the page has loaded", () => {
+    const html = readFileSync("index.html", "utf8");
+    expect(html).toContain(`--theme-background: ${STARTING.background}`);
+    expect(html).toContain(`<meta name="theme-color" content="${STARTING.background}"`);
+  });
+
+  it("can be picked again in Settings", () => {
+    const { result } = renderHook(() => useTheme());
+    const start = pickDesign(result.current.settings);
+    act(() => result.current.applyDesign(completeDesign({ experience: { palette: "rose" } })));
+    act(() => result.current.applyDesign(completeDesign(DESIGN_WORLDS[0])));
+    expect(pickDesign(result.current.settings)).toEqual(start);
+  });
+});
+
 describe("design text and links", () => {
   it("survives a round trip and refuses anything else", () => {
     const base = pickDesign(SITE_SETTINGS);
@@ -81,7 +108,7 @@ describe("the design studio", () => {
     expect(root.style.getPropertyValue("--theme-primary")).toBe("#b79cff");
 
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
-    expect(root.style.getPropertyValue("--theme-primary")).toBe("#f2b441");
+    expect(root.style.getPropertyValue("--theme-primary")).toBe(STARTING.primary);
     fireEvent.click(screen.getByRole("button", { name: "Redo" }));
     expect(root.style.getPropertyValue("--theme-primary")).toBe("#b79cff");
   });
@@ -101,7 +128,7 @@ describe("the design studio", () => {
     fireEvent.change(screen.getByLabelText("Name this design"), { target: { value: "Green one" } });
     fireEvent.click(screen.getByRole("button", { name: "Save design" }));
     fireEvent.click(screen.getByRole("button", { name: "Reset" }));
-    expect(root.style.getPropertyValue("--theme-primary")).toBe("#f2b441");
+    expect(root.style.getPropertyValue("--theme-primary")).toBe(STARTING.primary);
 
     fireEvent.click(screen.getByRole("button", { name: "Use Green one" }));
     expect(root.style.getPropertyValue("--theme-primary")).toBe("#5fe3a1");
@@ -124,7 +151,7 @@ describe("the design studio", () => {
     const base = pickDesign(SITE_SETTINGS);
     const param = designToParam({ ...base, experience: { ...base.experience, palette: "coral" } }, base);
     render(<Studio sharedDesign={param} />);
-    expect(root.style.getPropertyValue("--theme-primary")).toBe("#f2b441");
+    expect(root.style.getPropertyValue("--theme-primary")).toBe(STARTING.primary);
     fireEvent.click(within(screen.getByRole("region", { name: "Shared design" })).getByRole("button", { name: "Use this design" }));
     expect(root.style.getPropertyValue("--theme-primary")).toBe("#ff8f7a");
   });

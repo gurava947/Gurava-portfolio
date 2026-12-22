@@ -1,10 +1,28 @@
 // Complete designs, one tap each. A world sets only these three groups, so card and layout choices
 // made elsewhere in Settings stay as they are.
+import siteDesign from "../data/design.json";
 import { ANIMATION_IDS } from "./experience";
 
 const allBut = (...keep) => ANIMATION_IDS.filter((id) => !keep.includes(id));
 
 export const DESIGN_WORLDS = [
+  // The same design as src/data/design.json, so the one visitors start with can be picked again.
+  {
+    id: "orbit-studio",
+    label: "Particle orb",
+    note: "Violet light, a ball of points that turns into each skill",
+    experience: siteDesign.experience,
+    look: siteDesign.look,
+    three3d: siteDesign.three3d,
+  },
+  {
+    id: "light-stream",
+    label: "Light stream",
+    note: "Lime strands flowing down the page, a live diagram of my apps",
+    experience: { palette: "voltage", hero: "flow", light: "none", type: "accent", reveal: "rise", corners: 14, glass: 80, glow: 80, grain: 20, page: "wipe" },
+    look: { background: "none", heroText: "mask" },
+    three3d: { style: "ribbon", brightness: 90 },
+  },
   {
     id: "signature",
     label: "Signature",
