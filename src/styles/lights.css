@@ -126,6 +126,7 @@
 }
 
 .lights-hint {
+  text-wrap: balance;
   margin: 0;
   color: var(--theme-muted-text);
   font-size: 1rem;

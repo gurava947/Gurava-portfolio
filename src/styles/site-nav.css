@@ -55,6 +55,12 @@
   box-shadow: none;
 }
 
+/* The button styles this link is built on take the outline away. */
+:root:not([data-exp-palette="classic"]) .portfolio-nav.is-matched .nav-contact:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--theme-primary) 70%, var(--theme-text));
+  outline-offset: 3px;
+}
+
 :root:not([data-exp-palette="classic"]) .is-matched .nav-contact-icon {
   border-color: transparent;
   background: color-mix(in srgb, var(--theme-background) 14%, transparent);

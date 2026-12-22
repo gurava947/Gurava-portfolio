@@ -96,7 +96,9 @@ function inspect({ within, touch }) {
   const width = root.clientWidth;
   const describe = (el) => {
     const classes = [...el.classList].slice(0, 2).map((name) => `.${name}`).join("");
-    const text = (el.innerText || el.getAttribute("aria-label") || "").trim().replace(/\s+/g, " ").slice(0, 32);
+    const text = (el.innerText || el.getAttribute("aria-label") || "").trim().replace(/\s+/g, " ")
+      // The log is public: no address or phone number in it.
+      .replace(/\S+@\S+/g, "(email)").replace(/\+?\d[\d -]{7,}\d/g, "(phone)").slice(0, 32);
     return `${el.tagName.toLowerCase()}${classes}${text ? ` "${text}"` : ""}`;
   };
   const cache = new Map();
@@ -126,6 +128,16 @@ function inspect({ within, touch }) {
     return result;
   };
 
+  // Each printed line, no taller than its own line height: a wrapped word would otherwise cover what sits
+  // between its two halves, and large letters would cover the line above them.
+  const linesOf = (el, range) => {
+    const lineHeight = parseFloat(getComputedStyle(el).lineHeight) || Infinity;
+    return [...range.getClientRects()].filter((line) => line.width > 1).map((line) => {
+      const spare = Math.max(0, line.height - lineHeight) / 2;
+      return { left: line.left, right: line.right, top: line.top + spare, bottom: line.bottom - spare };
+    });
+  };
+
   const texts = [];
   document.querySelectorAll("body *").forEach((el) => {
     if (/^(SCRIPT|STYLE|SVG|OPTION|CANVAS|IFRAME)$/i.test(el.tagName) || el.closest("svg")) return;
@@ -139,7 +151,7 @@ function inspect({ within, touch }) {
     const rect = range.getBoundingClientRect();
     if (rect.width < 2 || rect.height < 2) return;
     if (within && (rect.bottom < 0 || rect.top > innerHeight)) return;
-    texts.push({ el, rect, around });
+    texts.push({ el, rect, around, lines: linesOf(el, range) });
   });
 
   const wide = [];
@@ -161,7 +173,7 @@ function inspect({ within, touch }) {
 
   // Text that scrolls under a menu or a stacked card is hidden by it, not on top of it.
   const hiddenBetween = (one, two, x, y) => {
-    if (x < 0 || y < 0 || x > width || y > innerHeight) return false;
+    if (x < 0 || y < 0 || x > width || y > innerHeight) return within;
     const stack = document.elementsFromPoint(x, y);
     const places = [stack.indexOf(one.el), stack.indexOf(two.el)].sort((a, b) => a - b);
     if (places[0] < 0) return false;
@@ -179,14 +191,19 @@ function inspect({ within, touch }) {
       const one = still[a];
       const two = still[b];
       if (one.around.floating !== two.around.floating) continue;
-      const w = Math.min(one.rect.right, two.rect.right, one.around.box[2], two.around.box[2]) - Math.max(one.rect.left, two.rect.left, one.around.box[0], two.around.box[0]);
-      if (w < 6) continue;
-      const h = Math.min(one.rect.bottom, two.rect.bottom, one.around.box[3], two.around.box[3]) - Math.max(one.rect.top, two.rect.top, one.around.box[1], two.around.box[1]);
-      if (h < 6 || one.el.contains(two.el) || two.el.contains(one.el)) continue;
-      const smaller = Math.min(one.rect.width * one.rect.height, two.rect.width * two.rect.height);
-      const x = Math.max(one.rect.left, two.rect.left) + w / 2;
-      const y = Math.max(one.rect.top, two.rect.top) + h / 2;
-      if ((w * h) / smaller > 0.25 && !hiddenBetween(one, two, x, y)) covered.push(`${describe(one.el)} and ${describe(two.el)}`);
+      if (one.rect.right < two.rect.left || two.rect.right < one.rect.left || one.rect.bottom < two.rect.top || two.rect.bottom < one.rect.top) continue;
+      if (one.el.contains(two.el) || two.el.contains(one.el)) continue;
+      const crossing = one.lines.some((first) => two.lines.some((second) => {
+        const left = Math.max(first.left, second.left, one.around.box[0], two.around.box[0]);
+        const right = Math.min(first.right, second.right, one.around.box[2], two.around.box[2]);
+        const top = Math.max(first.top, second.top, one.around.box[1], two.around.box[1]);
+        const bottom = Math.min(first.bottom, second.bottom, one.around.box[3], two.around.box[3]);
+        if (right - left < 6 || bottom - top < 6) return false;
+        const area = (line) => (line.right - line.left) * (line.bottom - line.top);
+        return ((right - left) * (bottom - top)) / Math.min(area(first), area(second)) > 0.25
+          && !hiddenBetween(one, two, (left + right) / 2, (top + bottom) / 2);
+      }));
+      if (crossing) covered.push(`${describe(one.el)} and ${describe(two.el)}`);
     }
   }
 
@@ -459,9 +476,16 @@ async function settingsPage(screen) {
     let count = 0;
     document.querySelectorAll(".design-panels details").forEach((details) => { details.open = true; });
     await wait(300);
-    const rows = [...document.querySelectorAll(".design-panels fieldset.design-row")];
-    for (const row of rows) {
-      const title = row.querySelector("legend").textContent;
+    const allRows = () => [...document.querySelectorAll(".design-panels fieldset.design-row")];
+    const titleOf = (row) => row.querySelector("legend").textContent;
+    for (const listed of allRows()) {
+      const title = titleOf(listed);
+      // A row that another one hid and brought back is a new element.
+      const row = listed.isConnected ? listed : allRows().find((node) => titleOf(node) === title);
+      if (!row) {
+        bad.push(`${title}: the row did not come back`);
+        continue;
+      }
       const labels = [...row.querySelectorAll("button[aria-pressed]")].map((button) => button.textContent.trim());
       const first = row.querySelector('button[aria-pressed="true"]')?.textContent.trim();
       for (const label of labels) {

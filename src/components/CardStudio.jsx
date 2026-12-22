@@ -487,7 +487,9 @@ export default function CardStudio({
     if (shownRef.current === activeSection) return;
     shownRef.current = activeSection;
     const nav = navRef.current;
-    const hidden = panesRef.current.getBoundingClientRect().top - nav.getBoundingClientRect().bottom;
+    // Measured from where the buttons stick, because a short section can leave them pushed off screen.
+    const stuckBottom = (parseFloat(getComputedStyle(nav).top) || 0) + nav.offsetHeight;
+    const hidden = panesRef.current.getBoundingClientRect().top - stuckBottom;
     if (hidden < 0) window.scrollBy({ top: hidden, behavior: "instant" });
     const chip = nav.querySelector('[aria-current="true"]');
     if (chip && nav.scrollWidth > nav.clientWidth) {
@@ -963,7 +965,7 @@ export default function CardStudio({
         <div className="card-studio-controls">
           {STUDIO_SECTIONS.filter((section) => opened.includes(section.id)).map((section) => (
             <Activity key={section.id} mode={section.id === activeSection ? "visible" : "hidden"}>
-              <Suspense fallback={<LoadSpinner settings={appliedLoader} label="Loading these settings" />}>
+              <Suspense fallback={<div className="card-studio-opening"><LoadSpinner settings={appliedLoader} label="Loading these settings" /></div>}>
                 {panels[section.id]}
               </Suspense>
             </Activity>

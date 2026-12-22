@@ -106,6 +106,12 @@
   background: color-mix(in srgb, var(--theme-card-bg) 97%, var(--theme-text));
 }
 
+/* A section that is still loading holds a full screen open. Without it the page would shrink, and the
+   browser would then follow the footer down when the section arrives. */
+.card-studio-opening {
+  min-height: calc(100dvh - var(--studio-header, 88px) - var(--studio-nav, 70px));
+}
+
 .card-studio-nav-group {
   display: grid;
   min-width: 0;

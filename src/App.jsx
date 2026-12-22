@@ -46,7 +46,7 @@ import HomeSkills from "./components/home/HomeSkills";
 import HomeTimeline from "./components/home/HomeTimeline";
 import { PORTFOLIO } from "./data/portfolio";
 import { playgroundThemeDrivesSite } from "./config/themeSync";
-import { prefersReducedMotion } from "./utils/motion";
+import { afterNextPaint, prefersReducedMotion } from "./utils/motion";
 import { nameSharedTitle } from "./utils/sharedTitle";
 import { CARD_LAYOUTS } from "./utils/cardStyle";
 import { externalProfileUrl, profileLinkLabel, readSavedProfile } from "./utils/profile";
@@ -685,6 +685,7 @@ function App() {
     [settings.experience, settings.reducedMotion],
   );
   const [route, setRoute] = useState(() => `${window.location.pathname}${window.location.search}`);
+  const leavingRef = useRef(false);
   const pendingScrollRestoreRef = useRef(null);
   const resume = useResumeLayout();
 
@@ -807,12 +808,18 @@ function App() {
         updateRoute();
         return;
       }
+      // The press is painted first. Changing the page costs more, so it starts right after that frame.
+      if (leavingRef.current) return;
+      leavingRef.current = true;
       const shared = sharedOn ? nameSharedTitle(event?.currentTarget, destinationUrl.pathname) : null;
-      const transition = document.startViewTransition(async () => {
-        updateRoute();
-        await shared?.arrive();
+      afterNextPaint(() => {
+        leavingRef.current = false;
+        const transition = document.startViewTransition(async () => {
+          updateRoute();
+          await shared?.arrive();
+        });
+        transition?.finished?.finally(() => shared?.clear());
       });
-      transition?.finished?.finally(() => shared?.clear());
     }
   };
 

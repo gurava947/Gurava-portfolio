@@ -48,7 +48,7 @@ export default function HeroSketch({ hero, words, count = 130 }) {
       {["stack", "ring", "deck"].includes(hero) && [0, 1, 2].map((i) => (
         <path key={i} d={hero === "deck"
           ? "M78 24h44v54h-44z"
-          : `M100 ${62 - i * 17}l44 -15l-44 -15l-44 15z`} transform={hero === "deck" ? `rotate(${(i - 1) * 24} 100 92)` : undefined} />
+          : `M100 ${84 - i * 17}l44 -15l-44 -15l-44 15z`} transform={hero === "deck" ? `rotate(${(i - 1) * 24} 100 92)` : undefined} />
       ))}
       {hero === "ring" && <ellipse cx="100" cy="50" rx="74" ry="22" />}
     </svg>

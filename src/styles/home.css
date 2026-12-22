@@ -847,7 +847,8 @@
   }
 
   .folio-skills-globe {
-    position: static;
+    position: relative;
+    top: auto;
   }
 
   .skill-globe {
