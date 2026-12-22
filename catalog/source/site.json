@@ -137,34 +137,6 @@
       "single": "project",
       "plural": "projects"
     },
-    "hero": {
-      "eyebrow": "MERN Stack Developer Intern at NxtWave",
-      "title": "Guravaiah",
-      "titleAccent": "Kukka",
-      "description": "I build responsive web applications and practical developer tools with React, Node.js and Express. Open to full-stack engineer roles.",
-      "action": "View my resume",
-      "secondaryAction": "Browse {count} builds",
-      "stats": {
-        "builds": "builds in practice",
-        "collections": "collections",
-        "certificates": "certificates"
-      },
-      "countAria": "{count} {label} across three collections",
-      "backCard": "PRACTICE",
-      "kicker": "Apps I built",
-      "caption": "Links open in a new tab",
-      "note": "Curiosity, captured.",
-      "footnote": "PYTHON · STATIC · RESPONSIVE"
-    },
-    "about": {
-      "eyebrow": "About me",
-      "title": "Experience and skills",
-      "note": "Where I work now, what I studied, and the tools I use.",
-      "experienceLabel": "Experience",
-      "educationLabel": "Education",
-      "skillsLabel": "Skills",
-      "action": "Read the full resume"
-    },
     "collections": {
       "eyebrow": "Collections",
       "title": "Three ways of building",

@@ -6,7 +6,7 @@ import "./styles/material-symbols.css";
 import "./styles/portfolio-effects.css";
 import "./styles/project-lab.css";
 import "./styles/unified.css";
-import "./styles/home-intro.css";
+import "./styles/home.css";
 import "./styles/card-layouts.css";
 import "./styles/layout-patterns.css";
 import "./styles/card-effects.css";
@@ -35,8 +35,14 @@ const FeatureRailStudio = lazy(() => import("./components/FeatureRailStudio"));
 const Three3DStudio = lazy(() => import("./components/Three3DStudio"));
 import Three3DStage from "./components/Three3DStage";
 import FeatureRail from "./components/FeatureRail";
-import HeroWords from "./components/HeroWords";
-import { HomeAbout, HomeApps } from "./components/HomeIntro";
+import HomeAbout from "./components/home/HomeAbout";
+import HomeAchievements from "./components/home/HomeAchievements";
+import HomeContact from "./components/home/HomeContact";
+import HomeHero from "./components/home/HomeHero";
+import HomeProjects from "./components/home/HomeProjects";
+import HomeSkills from "./components/home/HomeSkills";
+import HomeTimeline from "./components/home/HomeTimeline";
+import { PORTFOLIO } from "./data/portfolio";
 import { CARD_QUICK_CONTROLS, CARD_STYLE_PRESETS, getActiveCardPresetId } from "./config/cardPresets";
 import { playgroundThemeDrivesSite } from "./config/themeSync";
 import { resolveThree3dPalette } from "./config/three3d";
@@ -1569,6 +1575,7 @@ function SiteFooter({ site, onNavigate }) {
           </button>
         )}
         <p className="site-footer-note">{copy.note}</p>
+        <a className="back-to-top" href="/settings" onClick={(event) => onNavigate(event, "/settings")}>Design settings</a>
         <button type="button" className="back-to-top" onClick={scrollToTop}>{copy.backToTop}</button>
       </div>
       <FooterContactWindows
@@ -1604,7 +1611,6 @@ function SiteNav({
   const certificatesHref = "/certificates";
   const projectsHref = "/projects";
   const resumeHref = "/resume";
-  const settingsHref = "/settings";
   const closeProfile = () => {
     setProfileOpen(false);
     profileTriggerRef.current?.focus();
@@ -1698,17 +1704,6 @@ function SiteNav({
               <span className="portfolio-nav-link-icon" aria-hidden="true"><NavIcon name="resume" /></span>
               <span className="portfolio-nav-link-label">Resume</span>
             </a>
-            <a
-              className={`nav-link portfolio-nav-link navbar-text-control${activeNav === "settings" ? " is-active" : ""}`}
-              href={settingsHref}
-              onClick={(event) => onNavigate(event, settingsHref)}
-              aria-label="Settings"
-              title="Settings"
-              aria-current={activeNav === "settings" ? "page" : undefined}
-            >
-              <span className="portfolio-nav-link-icon" aria-hidden="true"><NavIcon name="settings" /></span>
-              <span className="portfolio-nav-link-label">Settings</span>
-            </a>
           </div>
           {!isDetail && profile.email && (
             <a className="btn btn-dark rounded-pill nav-contact" href={`mailto:${profile.email}`} aria-label={copy.contactLabel} title={copy.contactLabel}>
@@ -1796,6 +1791,11 @@ function PortfolioHome({
       ? ` is-card-${featuredLayout}`
       : "";
   const certificates = catalog.certificates || [];
+  const githubUrl = externalProfileUrl(profile.github);
+  const profileLinks = [
+    { label: site.profile.labels.github, href: githubUrl },
+    { label: site.profile.labels.linkedin, href: externalProfileUrl(profile.linkedin) },
+  ].filter((link) => link.href);
   /* Both of these feed memoised panels, so they are kept by value: a fresh object or a re-found
      project on every render would make the panels look like their inputs changed when nothing did. */
   const previewProject = useMemo(
@@ -1857,41 +1857,12 @@ function PortfolioHome({
         onResumeSurfaceChange={onResumeSurfaceChange}
       />
       <main>
-        <section className="home-hero" data-three3d-surface="hero">
-          <div className="container">
-            <div className="home-hero-grid" data-layout-pattern={settings.layout.homeHero}>
-              <div className="home-hero-copy">
-                <p className="eyebrow hero-eyebrow"><span className="availability-dot" /> {copy.hero.eyebrow}</p>
-                <h1 className="hero-title home-hero-title">
-                  <HeroWords text={copy.hero.title} />
-                  <br />
-                  <span className="hero-title-accent"><HeroWords text={copy.hero.titleAccent} offset={copy.hero.title.split(" ").length} /></span>
-                </h1>
-                <p className="hero-description home-hero-description">{copy.hero.description}</p>
-                <div className="home-hero-actions">
-                  <a className="btn btn-dark rounded-pill hero-cta" href="/resume" onClick={(event) => navigate(event, "/resume")}>
-                    {copy.hero.action} <span className="hero-cta-icon" aria-hidden="true">→</span>
-                  </a>
-                  <a className="home-hero-secondary" href="/projects" onClick={(event) => navigate(event, "/projects")}>
-                    {copy.hero.secondaryAction.replace("{count}", String(catalog.counts.projects))} <span aria-hidden="true">→</span>
-                  </a>
-                </div>
-                <dl className="home-hero-stats" aria-label="Portfolio totals">
-                  <div><dt>{copy.hero.stats.builds}</dt><dd>{catalog.counts.projects}</dd></div>
-                  <div><dt>{copy.hero.stats.collections}</dt><dd>{collections.length}</dd></div>
-                  <div><dt>{copy.hero.stats.certificates}</dt><dd>{catalog.counts.certificates}</dd></div>
-                </dl>
-              </div>
-              <div className="home-hero-visual">
-                <span className="home-hero-orbit is-one" aria-hidden="true" />
-                <span className="home-hero-orbit is-two" aria-hidden="true" />
-                <HomeApps copy={copy.hero} />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <HomeAbout copy={copy.about} onNavigate={navigate} />
+        <HomeHero copy={PORTFOLIO.hero} stack={PORTFOLIO.stack} links={profileLinks} layout={settings.layout.homeHero} onNavigate={navigate} />
+        <HomeAbout copy={PORTFOLIO.about} />
+        <HomeProjects copy={PORTFOLIO} githubUrl={githubUrl} />
+        <HomeSkills copy={PORTFOLIO} />
+        <HomeTimeline title={PORTFOLIO.timelineTitle} items={PORTFOLIO.timeline} />
+        <HomeAchievements copy={PORTFOLIO} certificates={certificates} onNavigate={navigate} />
 
         <section className="home-collections-section" id="collections" data-three3d-surface="projects">
           <div className="container">
@@ -1954,27 +1925,7 @@ function PortfolioHome({
           </div>
         </section>
 
-        <section className="home-certificates-section" id="certificates" data-three3d-surface="certificates">
-          <div className="container">
-            <header className="home-section-heading">
-              <div>
-                <p className="eyebrow">{copy.certificates.eyebrow}</p>
-                <h2 className="section-title">{copy.certificates.title}</h2>
-              </div>
-              <p className="section-note">{copy.certificates.note}</p>
-            </header>
-            <div className="lab-certificate-grid lab-home-certificate-grid">
-              {certificates.map((certificate, index) => (
-                <CertificateCard key={certificate.slug} certificate={certificate} copy={site.certificatesPage} index={index} onNavigate={navigate} fx={settings.effects} />
-              ))}
-            </div>
-            <div className="home-featured-action">
-              <a className="lab-button lab-button-secondary" href="/certificates" onClick={(event) => navigate(event, "/certificates")}>
-                {copy.certificates.action} <span aria-hidden="true">→</span>
-              </a>
-            </div>
-          </div>
-        </section>
+        <HomeContact copy={PORTFOLIO.contact} email={profile.email} links={profileLinks} />
 
         {/* The program / mentor / maker credit moved into <SiteFooter>, which every page renders. */}
       </main>

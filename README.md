@@ -58,6 +58,7 @@ The catalog route (`/projects`) used to report NO_LCP, which left it with no tim
 
 ## Data sources
 
+- `src/data/portfolio.js` — all home page text: hero, about, featured projects, GitHub repositories and contact. Experience, education and skills come from `src/data/resume.js`; the email address and profile links come from `catalog/source/site.json`.
 - `catalog/source/site.json` — navigation, hero copy, section copy, certificate labels.
 - `catalog/source/projects-responsive.json`, `catalog/source/projects-static.json` — project records and metadata.
 - `catalog/source/projects-python.json` — portfolio metadata for the 388 supplied Python practice questions.

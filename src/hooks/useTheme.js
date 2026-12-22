@@ -24,7 +24,7 @@ import { DEFAULT_PLAYGROUND_THEME, normalizePlaygroundTheme } from "../config/th
 
 export const THEME_STORAGE_KEY = "portfolio-theme-settings";
 export const THEME_MODES = ["dark", "light"];
-const SETTINGS_SCHEMA_VERSION = 2;
+const SETTINGS_SCHEMA_VERSION = 3;
 
 export const LOADER_STYLES = ["ring", "dots", "bar"];
 export const LOADER_SPEEDS = ["calm", "normal", "fast"];
@@ -159,12 +159,14 @@ export function normalizeCardUISettings(value = {}) {
   return normalized;
 }
 
+const themePresets = {
+  dark: { primary: "#f2b441", secondary: "#7fd6cf", accent: "#f0906f", background: "#0a1519" },
+  light: { primary: "#6d5ce8", secondary: "#0891b2", accent: "#db2777", background: "#f1f5fb" },
+};
+
 export const DEFAULT_THEME_SETTINGS = {
-  mode: "light",
-  primary: "#6d5ce8",
-  secondary: "#0891b2",
-  accent: "#db2777",
-  background: "#f1f5fb",
+  mode: "dark",
+  ...themePresets.dark,
   cardOpacity: 14,
   blur: 24,
   borderOpacity: 20,
@@ -183,11 +185,6 @@ export const DEFAULT_THEME_SETTINGS = {
   featureRail: DEFAULT_FEATURE_RAIL,
   look: DEFAULT_SITE_LOOK,
   playgroundTheme: DEFAULT_PLAYGROUND_THEME,
-};
-
-const themePresets = {
-  dark: { primary: "#8b5cf6", secondary: "#22d3ee", accent: "#f472b6", background: "#070b14" },
-  light: { primary: "#6d5ce8", secondary: "#0891b2", accent: "#db2777", background: "#f1f5fb" },
 };
 
 function normalizeMode(value) {
@@ -218,8 +215,14 @@ function ensureCardTextContrast(cardUI, mode) {
 // becomes the rail once. The schema stamp written on the next save keeps a
 // later, deliberate Studio grid choice intact.
 function migrateCardLayout(cardUI, parsed) {
-  if (parsed?.schema === SETTINGS_SCHEMA_VERSION) return cardUI;
+  if (parsed?.schema >= 2) return cardUI;
   return cardUI.cardLayout === "grid" ? { ...cardUI, cardLayout: "rail" } : cardUI;
+}
+
+// Schema 3 made dark the default. The theme was saved on every visit before that, so an older saved
+// "light" says nothing about what the visitor chose. It becomes dark once, and the toggle still works.
+function savedThemeMode(parsed) {
+  return parsed?.schema >= 3 ? normalizeMode(parsed.mode) : "dark";
 }
 
 function getInitialSettings() {
@@ -227,7 +230,7 @@ function getInitialSettings() {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
-      const mode = normalizeMode(parsed?.mode);
+      const mode = savedThemeMode(parsed);
       return {
         ...DEFAULT_THEME_SETTINGS,
         ...themePresets[mode],

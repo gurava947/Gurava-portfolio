@@ -29,18 +29,21 @@
 /* Dark mode */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --theme-background: #070b14;
-  --theme-surface-base: #dbeafe;
-  --theme-border-color: #e2e8f0;
-  --theme-text: #f8fafc;
-  --theme-muted-text: #bac8da;
-  --theme-on-primary: #ffffff;
-  --theme-card-bg: #202822;
-  --theme-card-text: #eef2e8;
-  --theme-card-muted: #aab4a8;
-  --theme-card-border: #3a453b;
-  --theme-card-chip-bg: #273329;
-  --theme-card-image-bg: #29352d;
+  --theme-primary: #f2b441;
+  --theme-secondary: #7fd6cf;
+  --theme-accent: #f0906f;
+  --theme-background: #0a1519;
+  --theme-surface-base: #d8ebea;
+  --theme-border-color: #dcebea;
+  --theme-text: #eef5f3;
+  --theme-muted-text: #aabfc0;
+  --theme-on-primary: #1b1303;
+  --theme-card-bg: #13242b;
+  --theme-card-text: #eef5f3;
+  --theme-card-muted: #a9bbbb;
+  --theme-card-border: #2b444c;
+  --theme-card-chip-bg: #1b3038;
+  --theme-card-image-bg: #1b3038;
 }
 
 /* White mode */
