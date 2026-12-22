@@ -8,7 +8,9 @@ import { Group, Segments, Slider, Switch } from "./controls";
 
 const options = (labels) => Object.entries(labels).map(([id, label]) => ({ id, label }));
 
-const HEROES = options({ orb: "Particle orb", flow: "App diagram", stack: "Stack", ring: "Turning ring", deck: "Fanned deck", shelves: "Project shelves" });
+const HEROES = options({ lights: "Project lights", orb: "Particle orb", flow: "App diagram", stack: "Stack", ring: "Turning ring", deck: "Fanned deck", shelves: "Project shelves" });
+const LIGHT_PAGES = options({ pages: "Every page", home: "Home page only", off: "Off" });
+const GAME = options({ on: "Show", off: "Hide" });
 const RESULTS = options({ scores: "Scores", cards: "Cards" });
 const REVEALS = options({ stand: "Stand up", swing: "Swing in", rise: "Rise", unfold: "Unfold" });
 const POINTERS = options({ glow: "Soft light", ring: "Ring", none: "None" });
@@ -17,7 +19,7 @@ const LIGHTS = options({ beam: "Beam", pools: "Soft colour", none: "None" });
 const TYPES = options({ signature: "Signature", duo: "Light and bold", accent: "Serif accent", editorial: "Editorial", mono: "Code", clean: "Clean" });
 const SPACES = options({ compact: "Compact", regular: "Regular", roomy: "Roomy" });
 const FORMS = options({
-  auto: "Change by section", sphere: "Ball", core: "Planet", layers: "Layers", wave: "Wave", knot: "Knot", helix: "Helix", orbit: "Orbit",
+  auto: "Change by section", halo: "Ring", sphere: "Ball", core: "Planet", layers: "Layers", wave: "Wave", knot: "Knot", helix: "Helix", orbit: "Orbit",
   brackets: "Code", cube: "Cube", bubble: "Chat", database: "Database", infinity: "Loop", chart: "Chart",
 });
 const LEVELS = options(Object.fromEntries(Object.entries(MOTION_LEVELS).map(([id, level]) => [id, level.label])));
@@ -152,6 +154,8 @@ export default function DesignPanels({ settings, onExperience, onThree3d, onLook
           </div>
         )}
         <Segments label="Top of the home page" options={HEROES} value={experience.hero} onChange={set("hero")} />
+        <Segments label="One light for each project" options={LIGHT_PAGES} value={experience.lights} onChange={set("lights")} />
+        <Segments label="Ball game on the home page" options={GAME} value={experience.game} onChange={set("game")} />
         <Segments label="Certificates on the home page" options={RESULTS} value={experience.results} onChange={set("results")} />
         <Slider label="Card tilt" unit="°" value={experience.tilt} range={range("tilt")} onChange={set("tilt")} />
       </Group>

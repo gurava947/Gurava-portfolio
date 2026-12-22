@@ -44,6 +44,7 @@ export default function Three3DStage({
   surface = null,
   waitForUse = false,
   form = "auto",
+  restBetween = false,
 }) {
   const canvasRef = useRef(null);
   const stageRef = useRef(null);
@@ -55,7 +56,7 @@ export default function Three3DStage({
   const used = useFirstUse(waitForUse);
   const active = normalized.style !== "off" && used;
   const latest = useRef(null);
-  latest.current = { settings: normalized, projects, palette, reducedMotion, onStats, form };
+  latest.current = { settings: normalized, projects, palette, reducedMotion, onStats, form, restBetween };
 
   /* The engine compares its own settings, so it is driven by the values rather than by prop
      identity: the App passes a freshly built palette object on every render, and reacting to that
@@ -149,7 +150,8 @@ export default function Three3DStage({
       const chosenForm = latest.current.form === "auto" ? chosen.dataset.three3dForm : latest.current.form;
       stageRef.current?.setSurface(surfaceId);
       const slot = chosen.closest("section")?.querySelector("[data-three3d-anchor]") || null;
-      if (chosenForm) stageRef.current?.setForm?.(chosenForm, surfaceId === "hero" ? "hero" : "page", slot);
+      const place = surfaceId === "hero" ? "hero" : latest.current.restBetween ? "rest" : "page";
+      if (chosenForm) stageRef.current?.setForm?.(chosenForm, place, slot);
     };
 
     const attach = () => {

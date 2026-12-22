@@ -289,6 +289,10 @@
     animation: exp-toast 4s cubic-bezier(0.2, 1.1, 0.4, 1) both;
   }
 
+  :root[data-anim~="micro"] .folio-repos li {
+    transition: background-size 420ms cubic-bezier(0.2, 0.75, 0.3, 1), color 200ms ease;
+  }
+
   /* ---------- Advanced ---------- */
 
   :root[data-anim~="timeline"] .folio-enter {
@@ -456,8 +460,35 @@
       animation-timeline: view();
     }
 
-    :root[data-anim~="kinetic"] .kinetic p + p {
+    :root[data-anim~="kinetic"] .kinetic p:nth-child(even) {
       animation-direction: reverse;
+    }
+
+    :root[data-anim~="split"] .folio-about-text {
+      view-timeline: --about block;
+    }
+
+    /* Readable from the start, brighter once lit. */
+    :root[data-anim~="split"] .lit-word {
+      animation: exp-light-up linear both;
+      animation-timeline: --about;
+      animation-range: cover calc(16% + var(--at) * 34%) cover calc(24% + var(--at) * 34%);
+    }
+
+    :root[data-anim~="wipe"] .doorway {
+      view-timeline: --doorway block;
+    }
+
+    :root[data-anim~="wipe"] .doorway i {
+      animation: exp-open-door linear both;
+      animation-timeline: --doorway;
+      animation-range: entry 45% cover 48%;
+    }
+
+    :root[data-anim~="wipe"] .doorway p span {
+      animation: exp-letter linear both;
+      animation-timeline: --doorway;
+      animation-range: cover calc(24% + var(--letter) * 1.7%) cover calc(33% + var(--letter) * 1.7%);
     }
 
     :root[data-anim~="kinetic"] .kinetic span:nth-child(3n + 2) {
@@ -586,6 +617,21 @@
 
 @keyframes exp-word {
   from { opacity: 0; transform: translate3d(0, calc(var(--exp-amount, 1) * 0.28em), 0) rotate(calc(var(--exp-amount, 1) * 5deg)); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes exp-light-up {
+  from { opacity: 0.6; }
+  to { opacity: 1; }
+}
+
+@keyframes exp-open-door {
+  from { transform: scaleX(0.012); }
+  to { transform: none; }
+}
+
+@keyframes exp-letter {
+  from { opacity: 0; transform: translate3d(-0.35em, 0, 0); }
   to { opacity: 1; transform: none; }
 }
 

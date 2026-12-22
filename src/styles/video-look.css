@@ -187,6 +187,7 @@
 }
 
 .hero-orb-foot {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) auto;
   gap: 30px clamp(30px, 6vw, 96px);
@@ -453,7 +454,18 @@
 .site-intro i {
   flex: 1;
   margin-right: -1px;
-  background: linear-gradient(180deg, color-mix(in oklab, var(--theme-primary) 26%, #000000), color-mix(in oklab, var(--theme-primary) 66%, #000000));
+  background: #000000;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--theme-primary) 70%, #ffffff), 0 0 70px 6px var(--theme-primary);
+}
+
+.site-intro em {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 1px);
+  width: 3px;
+  height: 100%;
+  background: color-mix(in srgb, var(--theme-primary) 40%, #ffffff);
+  box-shadow: 0 0 34px 5px var(--theme-primary);
 }
 
 .site-intro p {
@@ -585,8 +597,16 @@
   }
 
   .site-intro i {
-    animation: exp-lift 480ms cubic-bezier(0.7, 0, 0.2, 1) both;
-    animation-delay: calc(380ms + var(--column) * 45ms);
+    animation: exp-door-left 620ms cubic-bezier(0.72, 0, 0.18, 1) 380ms both;
+  }
+
+  .site-intro i + i {
+    animation-name: exp-door-right;
+  }
+
+  .site-intro em {
+    transform-origin: 50% 50%;
+    animation: exp-line-of-light 380ms cubic-bezier(0.3, 0, 0.2, 1) both, exp-line-out 160ms ease 420ms forwards;
   }
 
   .site-intro b {
@@ -650,8 +670,20 @@
   to { transform: translate3d(calc(var(--exp-amount, 1) * -16vw), 0, 0); }
 }
 
-@keyframes exp-lift {
-  to { transform: translate3d(0, -101%, 0); }
+@keyframes exp-door-left {
+  to { transform: translate3d(-104%, 0, 0); }
+}
+
+@keyframes exp-door-right {
+  to { transform: translate3d(104%, 0, 0); }
+}
+
+@keyframes exp-line-of-light {
+  from { transform: scaleY(0); }
+}
+
+@keyframes exp-line-out {
+  to { opacity: 0; }
 }
 
 @keyframes exp-intro-count {

@@ -21,15 +21,15 @@ function SkillCard({ group, tone, usedIn, active, onActivate }) {
   );
 }
 
-// Two rows of the skills in very large type that slide past each other as the page scrolls. They move
+// One row of large type for each group of skills. Neighbouring rows slide in opposite directions. They move
 // only while the visitor scrolls, so nothing needs a pause button. The same skills are listed as text
 // right below, so these words are drawn by the stylesheet and are not content.
 function KineticBand({ groups }) {
-  const rows = [groups.slice(0, 2), groups.slice(2)].map((half) => half.flatMap((group) => group.skills));
   return (
     <div className="kinetic" aria-hidden="true">
-      {rows.map((skills) => (
-        <p key={skills[0]}>{skills.map((skill) => <span key={skill} data-word={skill} />)}</p>
+      {groups.map(({ label, skills }) => (
+        // Twice, so a short row still reaches both edges of a wide screen.
+        <p key={label}>{[...skills, ...skills].map((skill, index) => <span key={`${skill}-${index}`} data-word={skill} />)}</p>
       ))}
     </div>
   );
@@ -43,6 +43,7 @@ export default function HomeSkills({ copy }) {
       <HomeSection id="skills" title={copy.skillsTitle} note={copy.skillsNote} form="knot">
         <div className="folio-skills">
           <div className="folio-skills-globe">
+            <i className="skill-ring" data-lights="ring" aria-hidden="true" />
             <SkillGlobe groups={copy.skillGroups} activeGroup={active} onPick={setActive} />
             <p aria-hidden="true">{copy.skillsGlobeHint}</p>
           </div>

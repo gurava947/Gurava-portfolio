@@ -25,7 +25,10 @@ import ProjectCard from "./components/ProjectCard";
 import GlassFolderCard from "./components/ui/GlassFolderCard";
 import CollectionCredits from "./components/ui/CollectionCredits";
 import FooterContactWindows from "./components/FooterContactWindows";
+import LibraryMap from "./components/home/LibraryMap";
+import NameGame from "./components/home/NameGame";
 import Backdrop from "./components/motion/Backdrop";
+import ProjectLights from "./components/motion/ProjectLights";
 import SiteStage from "./components/motion/SiteStage";
 import ToastHost from "./components/motion/ToastHost";
 import { ExperienceContext } from "./hooks/useAnimation";
@@ -533,6 +536,7 @@ function PortfolioHome({
               </div>
               <p className="section-note">{copy.collections.note}</p>
             </header>
+            <LibraryMap copy={PORTFOLIO.library} collections={collections} onNavigate={navigate} />
             <div className="home-collection-grid" data-layout-pattern={settings.layout.homeCollections}>
               {collections.map((collection, index) => (
                 <GlassFolderCard
@@ -581,6 +585,7 @@ function PortfolioHome({
           </div>
         </section>
 
+        {settings.experience.game === "on" && <NameGame copy={PORTFOLIO.game} names={PORTFOLIO.hero.name} projects={catalog.projects} />}
         <HomeContact copy={PORTFOLIO.contact} email={profile.email} links={profileLinks} />
 
         {/* The program / mentor / maker credit moved into <SiteFooter>, which every page renders. */}
@@ -622,6 +627,7 @@ function MissingPage({
   primaryLabel = "Browse all projects",
   secondaryHref = "/",
   secondaryLabel = "Go home",
+  lights = true,
   onNavigate,
 }) {
   return (
@@ -631,6 +637,7 @@ function MissingPage({
           <a className="lab-back-link" href={backHref} onClick={(event) => onNavigate(event, backHref)}>
             <span aria-hidden="true">←</span> {backLabel}
           </a>
+          {lights && <span className="lights-number is-large" data-lights="count" data-lights-text="404" aria-hidden="true" />}
           <p className="lab-eyebrow">404</p>
           <h1>{title}</h1>
           <p className="lab-hero-summary">{description}</p>
@@ -910,6 +917,7 @@ function App() {
             <h1>{site.profile.cardStudio?.title || "Design settings"}</h1>
             <p>Changes show straight away and stay in this browser. Copy a design to make it the one every visitor sees.</p>
           </header>
+          <span className="lights-rule" data-lights="line" aria-hidden="true" />
           <Suspense fallback={<RouteFallback loader={settings.loader} />}>
             <ExperienceStudio {...designProps} onOpenSection={(section) => setWantedSection({ section })} sharedDesign={new URLSearchParams(routeSearch).get("design")} />
           </Suspense>
@@ -980,6 +988,7 @@ function App() {
           description="This certificate is not in the local records. Browse the certificate shelf instead."
           backHref="/certificates"
           backLabel={site.certificate.back}
+          lights={false}
           onNavigate={navigate}
         />
         <SiteFooter site={site} onNavigate={navigate} />
@@ -1058,6 +1067,10 @@ function App() {
     <ExperienceContext.Provider value={running}>
       <span className="site-look-layer" aria-hidden="true" />
       <Backdrop experience={running} />
+      {/* The certificate pages stay as they are. */}
+      {!isCertificates && !isCertificateRoute && (
+        <ProjectLights projects={projects} palette={three3dPalette} experience={running} page={normalizedPath} onOpen={navigate} />
+      )}
       <SiteStage settings={settings} projects={catalog.projects} />
       {viewError}
       {isLoading && !projects.length ? <AppGate loader={settings.loader} /> : page}

@@ -3,6 +3,8 @@ import HomeSection from "./HomeSection";
 export default function HomeTimeline({ title, items }) {
   return (
     <HomeSection id="experience" title={title} form="helix">
+      <div className="folio-timeline-frame">
+      <i className="timeline-thread" data-lights="thread" aria-hidden="true" />
       <ol className="folio-timeline">
         {items.map((item) => (
           <li key={item.title}>
@@ -17,6 +19,7 @@ export default function HomeTimeline({ title, items }) {
           </li>
         ))}
       </ol>
+      </div>
     </HomeSection>
   );
 }

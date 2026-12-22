@@ -353,6 +353,7 @@ export default function ResumePage({
 
           <p className="resume-action-status" role="status" aria-live="polite">{pdfStatus}</p>
         </header>
+        <span className="lights-rule" data-lights="line" aria-hidden="true" />
 
         <section className="resume-contact-bar" aria-label="Contact details">
           <ContactLink label="Email" value={email} href={email ? `mailto:${email}` : ""} icon="mail" />

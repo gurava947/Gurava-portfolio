@@ -467,6 +467,9 @@ export default function ProjectDetail({
               <ul className="lab-hero-tech" aria-label={`${fullProject.title} technologies`}>
                 {(fullProject.technologies || []).map((technology) => <li key={technology}>{technology}</li>)}
               </ul>
+              <div className="lab-hero-poster-frame">
+              {/* The other projects on the same shelf circle this one. */}
+              <i className="poster-ring" data-lights="ring" data-lights-group={fullProject.collection} aria-hidden="true" />
               <div className={`lab-hero-poster${posterSrc ? "" : fullProject.cardCode ? " is-code" : " is-placeholder"}`}>
                 {posterSrc ? (
                   <img src={posterSrc} alt="" loading="lazy" />
@@ -476,6 +479,7 @@ export default function ProjectDetail({
                   <span className="lab-hero-poster-monogram" aria-hidden="true">{initials}</span>
                 )}
                 <span className="lab-hero-poster-tag" aria-hidden="true">{fullProject.collectionLabel || "Build"}</span>
+              </div>
               </div>
             </div>
             <dl className="lab-facts" aria-label={`${fullProject.title} project facts`}>

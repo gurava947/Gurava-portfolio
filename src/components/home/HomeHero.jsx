@@ -1,4 +1,4 @@
-import { lazy, Suspense, useContext } from "react";
+import { Fragment, lazy, Suspense, useContext } from "react";
 import { ExperienceContext } from "../../hooks/useAnimation";
 import HeroWords from "../HeroWords";
 import ParticleForm from "../motion/ParticleForm";
@@ -48,6 +48,54 @@ function HeroLinks({ links, step }) {
   );
 }
 
+function HeroFoot({ copy, links, counts, onNavigate }) {
+  return (
+    <div className="hero-orb-foot">
+      <div>
+        <HeroIntro copy={copy} onNavigate={onNavigate} step={2} />
+      </div>
+      <div>
+        <dl className="hero-stats folio-enter" style={{ "--step": 4 }}>
+          {copy.stats.filter((stat) => counts[stat.id] > 0).map((stat) => (
+            <div key={stat.id}>
+              <dt>{stat.label}</dt>
+              <dd><CountUp value={counts[stat.id]} /></dd>
+            </div>
+          ))}
+        </dl>
+        <HeroLinks links={links} step={5} />
+      </div>
+    </div>
+  );
+}
+
+// The name, written by one light for each project. It is printed first; the lights take its place once
+// they have arrived (motion/ProjectLights.jsx), and without them it simply stays printed.
+function LightsHero({ copy, links, counts, onNavigate }) {
+  return (
+    <section className="home-hero folio-hero is-lights" data-three3d-surface="hero" data-three3d-form="halo">
+      <div className="container hero-lights-layout">
+        <div className="hero-lights-stage">
+          <span className="hero-lights-halo" data-three3d-anchor aria-hidden="true" />
+          <p className="folio-role folio-enter" style={{ "--step": 0 }}>{copy.role}</p>
+          <h1 className="hero-title home-hero-title lights-name" data-lights="name">
+            {copy.name.map((word, index) => (
+              <Fragment key={word}>
+                {index > 0 && " "}
+                <span className="lights-line" data-lights-line><HeroWords text={word} offset={index} /></span>
+              </Fragment>
+            ))}
+          </h1>
+          <p className="lights-hint folio-enter" style={{ "--step": 1 }}>
+            <span className="lights-hint-text">{copy.lightsHint.replace("{count}", counts.builds)}</span>
+          </p>
+        </div>
+        <HeroFoot copy={copy} links={links} counts={counts} onNavigate={onNavigate} />
+      </div>
+    </section>
+  );
+}
+
 // The name over a ball of particles, with the rest of the introduction along the bottom edge.
 function OrbHero({ copy, links, counts, onNavigate }) {
   return (
@@ -63,22 +111,7 @@ function OrbHero({ copy, links, counts, onNavigate }) {
             <HeroTitle name={copy.name} />
           </div>
         </div>
-        <div className="hero-orb-foot">
-          <div>
-            <HeroIntro copy={copy} onNavigate={onNavigate} step={2} />
-          </div>
-          <div>
-            <dl className="hero-stats folio-enter" style={{ "--step": 4 }}>
-              {copy.stats.filter((stat) => counts[stat.id] > 0).map((stat) => (
-                <div key={stat.id}>
-                  <dt>{stat.label}</dt>
-                  <dd><CountUp value={counts[stat.id]} /></dd>
-                </div>
-              ))}
-            </dl>
-            <HeroLinks links={links} step={5} />
-          </div>
-        </div>
+        <HeroFoot copy={copy} links={links} counts={counts} onNavigate={onNavigate} />
       </div>
     </section>
   );
@@ -95,6 +128,7 @@ export default function HomeHero({ copy, stack, projects, links, counts, layout,
       </Suspense>
     );
   }
+  if (hero === "lights") return <LightsHero copy={copy} links={links} counts={counts} onNavigate={onNavigate} />;
   if (hero === "orb") return <OrbHero copy={copy} links={links} counts={counts} onNavigate={onNavigate} />;
   return (
     <section className="home-hero folio-hero" data-three3d-surface="hero" data-three3d-form="core">

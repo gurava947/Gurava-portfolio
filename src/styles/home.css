@@ -139,6 +139,17 @@
   letter-spacing: -0.055em;
 }
 
+.folio-hero .home-hero-title .hero-title-accent {
+  background: none;
+}
+
+/* An italic letter leans out of its box, and the gradient is painted only inside it. */
+.folio-gradient-text {
+  display: inline-block;
+  padding-inline: 0.06em 0.14em;
+  margin-inline: -0.06em -0.14em;
+}
+
 .folio-statement {
   max-width: 30rem;
   margin: 0 0 18px;
@@ -471,6 +482,27 @@
   color: var(--theme-text);
 }
 
+/* A row turns over when it is touched: light runs in from the left and the words go dark. */
+.folio-repos li {
+  position: relative;
+  background: linear-gradient(var(--theme-text), var(--theme-text)) 0 0 / 0 100% no-repeat;
+}
+
+.folio-repos li:is(:hover, :focus-within) {
+  background-size: 100% 100%;
+  color: var(--theme-background);
+}
+
+.folio-repos li:is(:hover, :focus-within) :is(a, span) {
+  color: var(--theme-background);
+}
+
+.folio-repos li > a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
 .folio-section .folio-repos ul {
   margin: 0 0 26px;
   border-top: 1px solid var(--folio-line);
@@ -601,7 +633,7 @@
   overflow: clip;
   padding: clamp(24px, 5vw, 64px) 0 0;
   font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: clamp(3rem, 10vw, 8.5rem);
+  font-size: clamp(2.2rem, 6.4vw, 6rem);
   font-weight: 700;
   letter-spacing: -0.05em;
   line-height: 1.02;
@@ -616,11 +648,16 @@
   white-space: nowrap;
 }
 
+/* The odd rows start further left, because they travel to the right. */
+.kinetic p:nth-child(even) {
+  margin-left: -30vw;
+}
+
 .kinetic span::before {
   content: attr(data-word);
 }
 
-.kinetic p + p {
+.kinetic p:nth-child(even) {
   color: transparent;
   -webkit-text-stroke: 1.5px color-mix(in srgb, var(--theme-secondary) 82%, transparent);
 }

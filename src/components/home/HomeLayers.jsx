@@ -13,7 +13,7 @@ export default function HomeLayers({ copy }) {
   const marks = useRef(null);
   const layers = copy.stack;
   // The older heroes already show the same five layers.
-  const shown = hero === "orb" || hero === "flow";
+  const shown = hero === "lights" || hero === "orb" || hero === "flow";
 
   useEffect(() => {
     if (!shown || !marks.current || typeof IntersectionObserver === "undefined") return undefined;

@@ -7,6 +7,17 @@ import MessageAnimation from "./MessageAnimation";
 
 const DONE_MS = 2200;
 
+// A line of light that opens into a doorway as it scrolls into view, with large letters in front of it.
+// The heading right below says the same thing in full, so this is hidden from screen readers.
+function Doorway({ text }) {
+  return (
+    <div className="doorway" aria-hidden="true">
+      <span className="doorway-frame" data-lights="door"><i /></span>
+      <p>{[...text].map((letter, index) => <span key={index} style={{ "--letter": index }}>{letter === " " ? "\u00a0" : letter}</span>)}</p>
+    </div>
+  );
+}
+
 export default function HomeContact({ copy, email, links }) {
   const [copied, setCopied] = useState(false);
 
@@ -27,7 +38,7 @@ export default function HomeContact({ copy, email, links }) {
   };
 
   return (
-    <HomeSection id="contact" title={copy.title} form="orbit" className="folio-contact">
+    <HomeSection id="contact" title={copy.title} form="orbit" className="folio-contact" lead={<Doorway text={copy.callout} />}>
       <div className="folio-glass folio-contact-card folio-zoom">
         <div>
           <p>{copy.text}</p>

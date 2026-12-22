@@ -630,7 +630,7 @@ select:focus-visible,
   line-height: 0.97;
 }
 
-.hero-title span {
+.is-shelves .hero-title span {
   color: #829352;
 }
 
@@ -938,7 +938,7 @@ select:focus-visible,
   color: #c7e38d;
 }
 
-.theme-dark .hero-title span {
+.theme-dark .is-shelves .hero-title span {
   color: #c7e38d;
 }
 

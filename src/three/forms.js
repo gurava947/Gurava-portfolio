@@ -50,6 +50,13 @@ const FORMS = {
   sphere(i) {
     return onSphere(i, i % 8 === 0 ? 3.9 * Math.cbrt(w(i)) : 3.75 + w(i) * 0.3);
   },
+  // One thin ring standing upright, with a trail of dust. The hero's shape behind a written name.
+  halo(i) {
+    const angle = TAU * u(i);
+    const loose = i % 6 === 0;
+    const radius = 4.1 + (v(i) - 0.5) * (loose ? 1.7 : 0.14);
+    return [Math.cos(angle) * radius, Math.sin(angle) * radius, (w(i) - 0.5) * (loose ? 1.6 : 0.2)];
+  },
   // A shell around a dense centre, crossed by one bright belt.
   core(i) {
     if (i % 5 === 0) return onSphere(i, 1.5 * Math.cbrt(w(i)));
@@ -184,7 +191,7 @@ const FORMS = {
 export const FORM_IDS = Object.keys(FORMS);
 
 // Drawings with a front. They sway towards the reader; everything else can turn all the way round.
-const FACING = new Set(["brackets", "bubble", "infinity", "chart"]);
+const FACING = new Set(["brackets", "bubble", "infinity", "chart", "halo"]);
 export const isFacing = (id) => FACING.has(id);
 
 // Half the height of the tallest form. Whoever draws one scales it to fit from this.

@@ -23,6 +23,8 @@ export const PORTFOLIO = {
       "certificates you can check by QR code",
       "a Python editor that runs in the browser",
     ],
+    // Shown when the lights write the name.
+    lightsHint: "{count} lights, one for each project. Tap one to open it.",
     primaryAction: "See my projects",
     resumeAction: "Resume",
     // The numbers themselves are counted from the catalogue, never typed in.
@@ -219,7 +221,27 @@ export const PORTFOLIO = {
   achievementsNote: "Exam scores from my NxtWave Intensive certificates. Open one to see the certificate.",
   achievementsAction: "All certificates",
 
+  library: {
+    title: "The whole library, one light each",
+    note: "Tap a light to open its project, or pick a shelf.",
+  },
+
+  game: {
+    title: "Take a break: knock my name down",
+    note: "Every brick is one of the {count} projects. Hit one to see which.",
+    start: "Start the game",
+    again: "Play again",
+    pause: "Pause",
+    resume: "Carry on",
+    stop: "Stop",
+    help: "Slide your finger or mouse to move. On a keyboard, use the left and right arrow keys, and Space to pause.",
+    hit: "{hit} of {count}. Last one: {title}",
+    won: "All {count} down. Well played.",
+    lost: "{hit} of {count} down. Another go?",
+  },
+
   contact: {
+    callout: "Let's build",
     title: "Hiring for a full-stack role?",
     text: "Email is the quickest way to reach me. I am also happy to talk about code reviews and working together.",
     place: { name: "Hyderabad", timeZone: "Asia/Kolkata" },

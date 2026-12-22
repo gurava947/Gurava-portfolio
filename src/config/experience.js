@@ -33,6 +33,11 @@ export const PALETTES = {
     dark: { primary: "#9a92ff", secondary: "#c8ccff", accent: "#6f9bff", background: "#040407" },
     light: { primary: "#5146c4", secondary: "#2f61a8", accent: "#8a3fb0", background: "#f4f3fd" },
   },
+  ember: {
+    label: "Ember",
+    dark: { primary: "#ff6a55", secondary: "#ffd9cf", accent: "#ff9f5a", background: "#070304" },
+    light: { primary: "#b3261a", secondary: "#8a4636", accent: "#a34c00", background: "#fcf3f1" },
+  },
   voltage: {
     label: "Voltage",
     dark: { primary: "#d8f24a", secondary: "#86bdf2", accent: "#f3f7cf", background: "#040503" },
@@ -85,7 +90,9 @@ export const COLOR_KEYS = ["primary", "secondary", "accent", "background"];
 export const CHOICES = {
   palette: [...Object.keys(PALETTES), "custom"],
   motion: Object.keys(MOTION_LEVELS),
-  hero: ["orb", "flow", "stack", "ring", "deck", "shelves"],
+  hero: ["lights", "orb", "flow", "stack", "ring", "deck", "shelves"],
+  lights: ["pages", "home", "off"],
+  game: ["on", "off"],
   results: ["scores", "cards"],
   reveal: ["stand", "swing", "rise", "unfold"],
   pointer: ["glow", "ring", "none"],
@@ -94,7 +101,7 @@ export const CHOICES = {
   type: ["signature", "duo", "accent", "editorial", "mono", "clean"],
   space: ["compact", "regular", "roomy"],
   form: [
-    "auto", "sphere", "core", "layers", "wave", "knot", "helix", "orbit",
+    "auto", "halo", "sphere", "core", "layers", "wave", "knot", "helix", "orbit",
     "brackets", "cube", "bubble", "database", "infinity", "chart",
   ],
 };
@@ -116,6 +123,8 @@ export const DEFAULT_EXPERIENCE = Object.freeze({
   speed: 100,
   off: Object.freeze([]),
   hero: "stack",
+  lights: "pages",
+  game: "on",
   results: "scores",
   reveal: "stand",
   pointer: "glow",
@@ -242,5 +251,6 @@ export function getExperienceAttributes(value) {
     "data-exp-page": settings.page,
     "data-exp-type": settings.type,
     "data-exp-light": settings.light,
+    "data-exp-lights": settings.lights,
   };
 }

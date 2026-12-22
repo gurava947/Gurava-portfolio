@@ -388,8 +388,15 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
     build = null;
   };
 
+  let blank = false;
   const render = () => {
     build?.update(elapsed);
+    if (build?.hidden) {
+      if (!blank) renderer.clear();
+      blank = true;
+      return;
+    }
+    blank = false;
     renderer.render(scene, camera);
   };
 

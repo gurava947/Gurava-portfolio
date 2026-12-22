@@ -157,6 +157,8 @@ export function buildSculpture({ instances, ramp, additive, form = "core", place
     kind: "sculpture",
     count,
     setForm,
+    // Faded out completely, so there is nothing to draw until the next section asks for a shape.
+    get hidden() { return currentPlace === "rest" && uniforms.uOpacity.value < 0.01; },
     // The engine drives density through `mesh.count` for every style.
     mesh: {
       get count() { return drawn; },
@@ -177,7 +179,7 @@ export function buildSculpture({ instances, ramp, additive, form = "core", place
       root.position.y += (spot.y - root.position.y) * ease;
       root.scale.setScalar(root.scale.x + (spot.scale - root.scale.x) * ease);
       uniforms.uMix.value = still ? 1 : Math.min(1, uniforms.uMix.value + delta / MORPH_SECONDS);
-      const opacity = currentPlace === "hero" || anchorNode ? brightest : brightest * BEHIND_TEXT;
+      const opacity = currentPlace === "hero" || anchorNode ? brightest : currentPlace === "rest" ? 0 : brightest * BEHIND_TEXT;
       uniforms.uOpacity.value += (opacity - uniforms.uOpacity.value) * ease;
       uniforms.uTime.value = time;
       // A shape in a small slot gets smaller points, or it would fill in.

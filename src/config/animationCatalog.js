@@ -49,7 +49,7 @@ export const ANIMATION_CATALOG = [
       { id: "timeline", label: "Timeline", where: "The opening, the hero entrance and the counters" },
       { id: "morph", label: "Morphing", where: "The 3D shape changes with each section" },
       { id: "three-d", label: "3D", where: "Hero shapes and skills globe" },
-      { id: "particle", label: "Particles", where: "Sparks where you tap or click" },
+      { id: "particle", label: "Particles", where: "The project lights, and sparks where you tap" },
       { id: "webgl", label: "WebGL / Three.js", where: "The live 3D scene behind the page" },
       { id: "lottie", label: "Lottie", where: "The message drawing in Contact" },
     ],

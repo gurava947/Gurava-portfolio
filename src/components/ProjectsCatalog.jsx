@@ -1,6 +1,7 @@
 import "../styles/projects-page.css";
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import CollectionShelf from "./CollectionShelf";
+import { setPicked } from "../lights/picked";
 import ProjectCard from "./ProjectCard";
 import ProjectSlider from "./ProjectSlider";
 import { DEFAULT_SHELF_MOTION } from "../config/cardMotion";
@@ -227,6 +228,13 @@ export default function ProjectsCatalog({ catalog, routeSearch = "", onNavigate,
     technology: filters.technology,
   }), [catalog.projects, deferredQuery, filters.collection, filters.category, filters.technology]);
 
+  // Tells the lights which projects are on the list.
+  const narrowed = filtered.length < catalog.projects.length;
+  useEffect(() => {
+    setPicked(narrowed ? new Set(filtered.map((project) => project.id)) : null);
+    return () => setPicked(null);
+  }, [filtered, narrowed]);
+
   const sorted = useMemo(() => sortProjects(filtered, filters.sort), [filtered, filters.sort]);
   const pagination = useMemo(
     () => paginateProjects(sorted, filters.page, isRail ? PROJECTS_PER_RAIL_PAGE : PROJECTS_PER_PAGE),
@@ -338,6 +346,8 @@ export default function ProjectsCatalog({ catalog, routeSearch = "", onNavigate,
             />
           </div>
 
+          {/* The number of results, written by that many project lights. The next line says it in words. */}
+          <span className="lights-number" data-lights="count" data-lights-text={String(pagination.total)} aria-hidden="true" />
           <div className="lab-catalog-summary">
             <p role="status" aria-live="polite">{resultsLabel}</p>
             <div className="lab-catalog-summary-side">
