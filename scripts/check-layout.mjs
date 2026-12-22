@@ -75,7 +75,7 @@ async function open(screen, { path = "/", reducedMotion = "reduce", settings, sl
   const errors = [];
   page.on("pageerror", (error) => errors.push(`error: ${error.message}`));
   page.on("console", (message) => {
-    if (message.type() === "error") errors.push(`console: ${message.text().slice(0, 200)}`);
+    if (message.type() === "error" || message.text().startsWith("Part of the page was drawn again")) errors.push(`console: ${message.text().slice(0, 200)}`);
   });
   if (slow > 1) {
     const session = await context.newCDPSession(page);

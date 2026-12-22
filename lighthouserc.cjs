@@ -102,6 +102,18 @@ module.exports = {
           },
         },
         {
+          // The icon font used to add 373 KB here. It now holds only the icons in use, 6 KB.
+          matchingUrlPattern: "^https?://[^/]+/resume$",
+          assertions: {
+            ...shared,
+            "first-contentful-paint": ["error", { maxNumericValue: 3000 }],
+            "largest-contentful-paint": ["error", { maxNumericValue: 3500 }],
+            "total-blocking-time": ["error", { maxNumericValue: 400 }],
+            "resource-summary:total:size": ["error", { maxNumericValue: 500 * 1024 }],
+            "categories:performance": ["warn", { minScore: 0.85 }],
+          },
+        },
+        {
           // This project page boots the real Pyodide runtime, so it legitimately transfers
           // megabytes. The ceiling guards against growing that further. The stylesheet allowance is
           // above the shared one because the embedded playground iframe carries its own 23KB of

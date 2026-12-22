@@ -60,14 +60,23 @@ const problems = [...pages].flatMap(([path, runs]) => {
   return Object.entries(report.categories).flatMap(([category, { auditRefs }]) => auditRefs
     .filter(({ id, weight }) => weight > 0 && report.audits[id].score !== null && report.audits[id].score < 0.9)
     .map(({ id }) => {
-      const nodes = (report.audits[id].details?.items || []).slice(0, 4).map((item) => item.node?.selector || item.url || item.description || item.source || "").filter(Boolean);
+      const nodes = (report.audits[id].details?.items || []).slice(0, 4).map((item) => item.fontSize && `${item.fontSize} on ${item.coverage} of the text (${item.selector?.selector || item.selector?.value || item.selector || "inherited"})` || item.node?.selector || item.url || item.description || item.source || "").filter(Boolean);
       return `- ${path} ${category}: ${id} ${Math.round(report.audits[id].score * 100)}${report.audits[id].displayValue ? ` (${report.audits[id].displayValue})` : ""}${nodes.length ? ` ${nodes.join(" ; ")}` : ""}`;
     }));
 });
 const details = [...pages].flatMap(([path, [report]]) => {
   const element = report.audits["largest-contentful-paint-element"]?.details?.items?.[0]?.items?.[0]?.node
     || report.audits["lcp-breakdown-insight"]?.details?.items?.find((item) => item.type === "node" || item.selector);
-  return element ? [`- ${path} largest element: ${element.selector || element.snippet || ""}`] : [];
+  // The real times on this machine, and what was still loading before the largest element appeared.
+  // Lighthouse builds its slow-phone estimate from these.
+  const seen = report.audits.metrics?.details?.items?.[0] || {};
+  const before = (report.audits["network-requests"]?.details?.items || [])
+    .filter((item) => item.networkRequestTime <= seen.observedLargestContentfulPaint)
+    .map((item) => `${new URL(item.url).pathname.split("/").at(-1) || "page"} ${Math.round(item.transferSize / 1024)} KB at ${Math.round(item.networkRequestTime)}`);
+  return [
+    ...(element ? [`- ${path} largest element: ${element.selector || element.snippet || ""}`] : []),
+    `- ${path} unslowed: first paint ${seen.observedFirstContentfulPaint} ms, largest paint ${seen.observedLargestContentfulPaint} ms, asked for before it: ${before.join(", ")}`,
+  ];
 });
 
 const text = `### ${title}\n\n${conditions}\n\n${table}\n\n${[...problems, ...details].join("\n")}\n`;
