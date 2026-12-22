@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useAnimation } from "../../hooks/useAnimation";
+import { afterNextPaint } from "../../utils/motion";
 
 const STEP_MS = 1900;
 const CLOSE_MS = 260;
@@ -13,8 +14,11 @@ export default function ProjectDialog({ project, title, onClose }) {
   const animated = useAnimation("modal");
   const last = project.flow.length - 1;
 
+  // Opening it restyles the whole page behind it, so the button shows it was pressed first.
   useEffect(() => {
-    dialog.current?.showModal?.();
+    afterNextPaint(() => {
+      if (dialog.current && !dialog.current.open) dialog.current.showModal?.();
+    });
   }, []);
 
   useEffect(() => {
