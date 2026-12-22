@@ -13,6 +13,7 @@ const SURFACE_RESCAN_MS = 400;
 /* The first sign that somebody is using the page. The site-level stage waits for one, so the engine's
    150KB never competes with the first paint. */
 const FIRST_USE_EVENTS = ["pointermove", "pointerdown", "touchstart", "wheel", "scroll", "keydown"];
+const QUIET_MS = 900;
 
 function useFirstUse(waiting) {
   const [used, setUsed] = useState(!waiting);
@@ -20,9 +21,25 @@ function useFirstUse(waiting) {
     if (used) return undefined;
     // Data saver on, or a device with very little memory: the page is complete without the stage.
     if (navigator.connection?.saveData || navigator.deviceMemory < 2) return undefined;
+    /* Starting the engine is the longest piece of work on the page. It waits for a pause, so the tap or
+       the scroll that woke it is answered first. The project lights draw the shapes until then. */
+    let pause = 0;
+    let idle = 0;
     const start = () => setUsed(true);
-    FIRST_USE_EVENTS.forEach((name) => window.addEventListener(name, start, { passive: true, once: true }));
-    return () => FIRST_USE_EVENTS.forEach((name) => window.removeEventListener(name, start));
+    const whenQuiet = () => {
+      window.clearTimeout(pause);
+      window.cancelIdleCallback?.(idle);
+      pause = window.setTimeout(() => {
+        if (window.requestIdleCallback) idle = window.requestIdleCallback(start, { timeout: 2000 });
+        else start();
+      }, QUIET_MS);
+    };
+    FIRST_USE_EVENTS.forEach((name) => window.addEventListener(name, whenQuiet, { passive: true }));
+    return () => {
+      window.clearTimeout(pause);
+      window.cancelIdleCallback?.(idle);
+      FIRST_USE_EVENTS.forEach((name) => window.removeEventListener(name, whenQuiet));
+    };
   }, [used]);
   return used;
 }
@@ -74,6 +91,8 @@ export default function Three3DStage({
     let stage = null;
 
     import("../three/stage3d")
+      // Reading the engine in and building the scene are two long steps, so input can get in between.
+      .then((engine) => new Promise((resolve) => { window.setTimeout(resolve, 0, engine); }))
       .then((engine) => {
         if (cancelled) return;
         stage = engine.createThree3DStage({

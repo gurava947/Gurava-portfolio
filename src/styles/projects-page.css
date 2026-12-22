@@ -1030,8 +1030,7 @@ html[data-fr-indicators="off"] .lab-card-rail-shell .lab-card-rail-page {
   }
 }
 
-.lab-catalog-controls,
-.lab-catalog-summary {
+.lab-catalog-controls {
   background:
     linear-gradient(160deg, color-mix(in srgb, var(--look-wash-a) var(--look-surface-strength), transparent), transparent 62%),
     color-mix(in srgb, var(--look-wash-b) calc(var(--look-surface-strength) / 2), var(--theme-card-bg));

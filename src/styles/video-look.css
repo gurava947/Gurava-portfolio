@@ -552,6 +552,8 @@
 
   :root[data-anim~="sticky"] .layer-tour-shape {
     width: 100%;
+    /* Without this it is centred in its row with no height, and no shape is drawn. */
+    align-self: stretch;
     aspect-ratio: auto;
   }
 
