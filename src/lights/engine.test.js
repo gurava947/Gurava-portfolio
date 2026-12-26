@@ -16,7 +16,7 @@ beforeEach(() => {
     clearRect: () => { drawn = []; },
     drawImage: (_, x, y, size) => drawn.push([x + size / 2, y + size / 2]),
   };
-  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context);
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation((kind) => (kind === "2d" ? context : null));
   vi.stubGlobal("requestAnimationFrame", (task) => { turn = task; return 1; });
   vi.stubGlobal("cancelAnimationFrame", () => { turn = null; });
   document.body.innerHTML = '<h1 data-lights="name"><span data-lights-line>AB</span></h1>';

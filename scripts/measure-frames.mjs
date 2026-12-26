@@ -2,7 +2,9 @@
 //
 //   npm install --no-save playwright-core@1
 //   node scripts/serve-dist.mjs dist 4180 &
-//   node scripts/measure-frames.mjs http://127.0.0.1:4180
+//   node scripts/measure-frames.mjs after=http://127.0.0.1:4180 [before=http://127.0.0.1:4181]
+//
+// Give it two builds to compare them on one machine. Two machines are too different for that.
 //
 // A test browser shows 60 frames a second at most, so a 90, 120 or 144 Hz screen cannot be seen in it.
 // Two things can be measured instead: how many frames a second the page reaches with that limit taken
@@ -11,7 +13,8 @@
 import { appendFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 
-const origin = process.argv[2] || "http://127.0.0.1:4180";
+const given = process.argv.slice(2).map((text) => text.split("="));
+const BUILDS = given.length ? given.map(([label, ...rest]) => ({ label, origin: rest.join("=") })) : [{ label: "build", origin: "http://127.0.0.1:4180" }];
 const RATES = [60, 90, 120, 144];
 const PHONE = { name: "phone", width: 390, height: 844, touch: true };
 const DESKTOP = { name: "desktop", width: 1440, height: 900 };
@@ -32,7 +35,7 @@ const say = (text) => {
   console.log(text);
 };
 
-async function open(browser, { screen, path, slow }) {
+async function open(browser, { screen, path, slow, origin }) {
   const context = await browser.newContext({
     viewport: { width: screen.width, height: screen.height },
     hasTouch: Boolean(screen.touch),
@@ -83,14 +86,15 @@ async function scroll({ page, session }, screen) {
   });
 }
 
-const nameOf = ({ screen, path, slow }) => `${screen.name} ${path}${slow > 1 ? `, processor ${slow}x slower` : ""}`;
+const nameOf = ({ screen, path, slow, label }) => `${label}: ${screen.name} ${path}${slow > 1 ? `, processor ${slow}x slower` : ""}`;
+const ALL = CASES.flatMap((item) => BUILDS.map((build) => ({ ...item, ...build })));
 
 async function reach() {
   say("\n## Frames a second with the browser's own limit taken off");
   say(`| page | frames a second | ${RATES.map((rate) => `fit ${rate} Hz`).join(" | ")} | 95th percentile | slowest |`);
   say(`|---|---|${RATES.map(() => "---|").join("")}---|---|`);
   const browser = await chromium.launch({ channel: "chrome", args: UNLIMITED });
-  for (const item of CASES) {
+  for (const item of ALL) {
     const opened = await open(browser, item);
     const times = (await scroll(opened, item.screen)).sort((a, b) => a - b);
     const total = times.reduce((sum, value) => sum + value, 0);
@@ -107,7 +111,7 @@ async function work() {
   say(`|---|---|---|${STEPS.map(() => "---|").join("")}`);
   const scripts = [];
   const browser = await chromium.launch({ channel: "chrome" });
-  for (const item of CASES) {
+  for (const item of ALL) {
     const opened = await open(browser, item);
     await opened.session.send("Profiler.enable");
     await browser.startTracing(opened.page, { categories: ["devtools.timeline", "disabled-by-default-devtools.timeline", "toplevel"] });

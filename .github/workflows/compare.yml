@@ -23,6 +23,10 @@ jobs:
       matrix:
         version: [before, after]
         check: [mobile speed, desktop speed, layout, smoothness]
+        # This one builds both versions itself and measures them in turn, on one machine.
+        exclude:
+          - version: before
+            check: smoothness
     env:
       # The runner has Chrome installed already.
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
@@ -74,10 +78,20 @@ jobs:
           mv .checks/node_modules node_modules
           node scripts/check-layout.mjs http://127.0.0.1:4180
 
+      - name: Get the version it would replace
+        if: matrix.check == 'smoothness'
+        uses: actions/checkout@v4
+        with:
+          path: base
+          ref: ${{ github.event.pull_request.base.sha }}
+
       - name: Measure frames while scrolling
         if: matrix.check == 'smoothness'
-        working-directory: tools
         run: |
+          (cd base && npm ci && npm run build:vercel)
+          node tools/scripts/serve-dist.mjs base/dist 4181 &
+          curl --silent --retry 20 --retry-connrefused --retry-delay 1 --output /dev/null http://127.0.0.1:4181/
+          cd tools
           npm install --no-save --no-package-lock --ignore-scripts --prefix .checks playwright-core@1
           mv .checks/node_modules node_modules
-          node scripts/measure-frames.mjs http://127.0.0.1:4180
+          node scripts/measure-frames.mjs before=http://127.0.0.1:4181 after=http://127.0.0.1:4180
