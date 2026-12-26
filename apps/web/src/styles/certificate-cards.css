@@ -72,27 +72,6 @@
   font-weight: 700;
 }
 
-.lab-certificate-index {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  display: inline-grid;
-  min-width: 40px;
-  min-height: 26px;
-  padding: 0 8px;
-  place-items: center;
-  border: 1px solid rgb(255 255 255 / 24%);
-  border-radius: var(--radius-round);
-  background: rgb(8 14 22 / 72%);
-  color: #f2f7ff;
-  font-family: var(--font-code);
-  font-size: var(--text-1);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  backdrop-filter: blur(9px);
-  -webkit-backdrop-filter: blur(9px);
-}
-
 .lab-certificate-seal {
   position: absolute;
   top: 11px;
@@ -198,21 +177,9 @@
 }
 
 .lab-certificate-card {
-  background:
-    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--theme-primary) 8%, transparent), transparent 58%),
-    linear-gradient(180deg, color-mix(in srgb, var(--theme-card-bg) 96%, var(--theme-primary) 2%), var(--theme-card-bg));
-  box-shadow:
-    var(--shadow-3), inset 0 1px 0 rgb(255 255 255 / 42%);
-}
-
-.lab-certificate-card::before {
-  position: absolute;
-  z-index: 3;
-  inset: 0 0 auto;
-  height: 3px;
-  background: linear-gradient(90deg, var(--theme-primary), color-mix(in srgb, var(--theme-secondary) 72%, var(--theme-primary)) 52%, transparent 94%);
-  content: "";
-  pointer-events: none;
+  border-color: var(--glass-line);
+  background: var(--glass-panel);
+  box-shadow: var(--glass-edge), var(--shadow-2);
 }
 
 .lab-certificate-card:hover,
@@ -245,13 +212,6 @@
   box-shadow:
     var(--shadow-3), 0 0 0 1px rgb(13 21 32 / 8%);
   transform: scale(1.015);
-}
-
-.lab-certificate-index {
-  border-color: rgb(255 255 255 / 30%);
-  background: linear-gradient(135deg, rgb(12 20 30 / 86%), rgb(12 20 30 / 68%));
-  font-size: var(--text-1);
-  letter-spacing: 0.08em;
 }
 
 .lab-certificate-seal {
@@ -340,60 +300,6 @@
   }
 }
 
-.lab-certificates-hero {
-  padding: 52px 0 26px;
-  background:
-    radial-gradient(760px 380px at 90% -10%, color-mix(in srgb, var(--theme-primary) 10%, transparent), transparent 62%),
-    var(--theme-background);
-}
-
-.lab-certificates-hero h1 {
-  margin-bottom: 18px;
-}
-
-.lab-certificates-count {
-  display: flex;
-  flex-direction: column;
-  padding: 22px;
-  border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-  border-radius: var(--radius-4);
-  background:
-    radial-gradient(120% 110% at 100% 0%, color-mix(in srgb, var(--theme-primary) 14%, transparent), transparent 60%),
-    var(--theme-card-bg);
-  box-shadow: var(--shadow-3);
-}
-
-.lab-certificates-count-kicker {
-  color: var(--theme-muted-text);
-  font-size: var(--text-1);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.lab-certificates-count strong {
-  margin: 8px 0 0;
-  color: var(--theme-text);
-  font-family: var(--font-display);
-  font-size: var(--text-8);
-  font-weight: 700;
-  letter-spacing: -0.07em;
-  line-height: 0.9;
-}
-
-.lab-certificates-count-rule {
-  width: 100%;
-  height: 1px;
-  margin: 16px 0 12px;
-  background: color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-}
-
-.lab-certificates-count small {
-  color: var(--theme-muted-text);
-  font-size: var(--text-1);
-  line-height: 1.5;
-}
-
 .lab-certificates-section {
   padding-top: 12px;
   padding-bottom: 64px;
@@ -403,14 +309,6 @@
   background: #0a1218;
 }
 
-.theme-dark .lab-certificates-count {
-  box-shadow: var(--shadow-3);
-}
-
-.theme-dark .lab-certificate-card {
-  box-shadow: var(--shadow-3);
-}
-
 @media (max-width: 767.98px) {
   .home-certificates-section {
     padding: 54px 0;
@@ -418,20 +316,6 @@
 
   .lab-certificate-media {
     height: 180px;
-  }
-
-  .lab-certificates-hero {
-    padding: 34px 0 20px;
-  }
-
-  .lab-certificates-count {
-    width: 100%;
-    max-width: 280px;
-    padding: 18px;
-  }
-
-  .lab-certificates-count strong {
-    font-size: var(--text-7);
   }
 }
 
@@ -500,14 +384,6 @@
   :root[data-layout-certificate-cards="magazine"] .lab-certificate-grid > .lab-certificate-card:first-child {
     grid-column: span 1;
   }
-}
-
-:root[data-layout-internal-pages="z-pattern"] .lab-certificates-count {
-  justify-self: end;
-}
-
-:root[data-layout-internal-pages="hero-landing"] .lab-certificates-count {
-  max-width: 340px;
 }
 
 :root[data-layout-internal-pages="full-screen"] .lab-certificates-hero > .lab-workspace-wide {
@@ -695,7 +571,6 @@
   transition: none !important;
 }
 
-.lab-certificates-count,
 .lab-certificate-body,
 .lab-certificate-metrics > * {
   background:

@@ -1,8 +1,15 @@
-// The page for an address that leads nowhere: what happened, and two ways on.
+import { useMemo, useState } from "react";
+import SearchField from "@portfolio/ui/SearchField";
+import { suggestProjects } from "../../utils/catalogFilters";
+import PageHead from "./PageHead";
+
+// The page for an address that leads nowhere: what happened, and two ways on. With `projects` a visitor
+// can also look for the one they meant.
 export default function MissingPage({
   site,
   title,
   description,
+  projects,
   backHref = "/projects",
   backLabel = site.detail.backToCatalog,
   primaryHref = "/projects",
@@ -12,23 +19,36 @@ export default function MissingPage({
   lights = true,
   onNavigate,
 }) {
+  const [query, setQuery] = useState("");
+  const offers = useMemo(
+    () => suggestProjects(projects || [], query).map((project) => ({ id: project.id, label: project.title, note: project.collectionLabel, route: project.route })),
+    [projects, query],
+  );
   return (
     <main className="lab-main">
-      <section className="lab-hero">
-        <div className="lab-workspace-wide">
-          <a className="lab-back-link" href={backHref} onClick={(event) => onNavigate(event, backHref)}>
-            <span aria-hidden="true">←</span> {backLabel}
-          </a>
-          {lights && <span className="lights-number is-large" data-lights="count" data-lights-text="404" aria-hidden="true" />}
-          <p className="lab-eyebrow">404</p>
-          <h1>{title}</h1>
-          <p className="lab-hero-summary">{description}</p>
-          <div className="lab-hero-actions">
-            <a className="ui-button is-primary" href={primaryHref} onClick={(event) => onNavigate(event, primaryHref)}>{primaryLabel}</a>
-            <a className="ui-button" href={secondaryHref} onClick={(event) => onNavigate(event, secondaryHref)}>{secondaryLabel}</a>
-          </div>
+      <PageHead
+        className="missing-page"
+        title={title}
+        lead={description}
+        back={{ href: backHref, label: backLabel }}
+        onNavigate={onNavigate}
+        aside={lights && <span className="lights-number is-large" data-lights="count" data-lights-text="404" aria-hidden="true" />}
+      >
+        {projects && (
+          <SearchField
+            label={site.catalog.searchLabel}
+            placeholder={site.catalog.searchPlaceholder}
+            value={query}
+            offers={offers}
+            onChange={setQuery}
+            onPick={(offer) => onNavigate(null, offer.route)}
+          />
+        )}
+        <div className="lab-hero-actions">
+          <a className="ui-button is-primary" href={primaryHref} onClick={(event) => onNavigate(event, primaryHref)}>{primaryLabel}</a>
+          <a className="ui-button" href={secondaryHref} onClick={(event) => onNavigate(event, secondaryHref)}>{secondaryLabel}</a>
         </div>
-      </section>
+      </PageHead>
     </main>
   );
 }

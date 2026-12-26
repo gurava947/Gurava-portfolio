@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { getEffectVariables, normalizeCardEffects } from "../config/cardEffects";
 import { useCardPointerFx } from "../hooks/useCardPointerFx";
 import { CARD_LAYOUTS } from "../utils/cardStyle";
+import Icon from "@portfolio/ui/Icon";
 import { prefersReducedMotion } from "@portfolio/ui/motion";
 import useCardHoverPreview from "../hooks/useCardHoverPreview.js";
 
@@ -17,6 +18,10 @@ function monogram(title) {
 
 export default function ProjectCard({ project, onNavigate, cardUI = {}, fx = {}, preview = false, animatePreview = false }) {
   const thumbnail = project.thumbnail || project.image || "";
+  const opens = project.previewType === "python" ? "Runs in your browser" : "Live page";
+  // The topic only when it says more than the shelf does, and the language once.
+  const topic = [project.collection, project.collectionLabel?.toLowerCase()].includes(project.category?.toLowerCase()) ? "" : project.category;
+  const technologies = (project.technologies || []).filter((technology) => technology !== project.language);
   const scrollReveal = !preview && Boolean(cardUI.scrollReveal);
   const entrance = preview && !animatePreview ? "none" : (cardUI.entranceIntensity || "none");
   const pressFeedback = cardUI.pressFeedback !== false;
@@ -41,11 +46,11 @@ export default function ProjectCard({ project, onNavigate, cardUI = {}, fx = {},
     description: project.description,
     tags: project.technologies || [],
     metrics: [
-      { label: "Language", value: project.language },
-      { label: "Preview", value: project.previewType === "python" ? "Pyodide" : "Live build" },
+      { label: "Written in", value: project.language },
+      { label: "Opens as", value: opens },
     ].filter((metric) => metric.value),
-    hint: "Click the card to open the full project",
-  }), [project, thumbnail]);
+    hint: "Click the card to open the project",
+  }), [project, thumbnail, opens]);
   const hoverPreview = useCardHoverPreview(hoverPreviewContent, !preview);
   const navigate = (event, destination) => {
     if (onNavigate) onNavigate(event, destination);
@@ -133,7 +138,7 @@ export default function ProjectCard({ project, onNavigate, cardUI = {}, fx = {},
             <img
               className={`lab-card-image${imageLoaded ? " is-loaded" : ""}`}
               src={thumbnail}
-              alt={project.imageAlt || `${project.title} supplied project preview`}
+              alt={project.imageAlt || `How ${project.title} looks`}
               loading={preview ? "eager" : "lazy"}
               decoding="async"
               onLoad={() => setLoadedThumb(thumbnail)}
@@ -163,13 +168,9 @@ export default function ProjectCard({ project, onNavigate, cardUI = {}, fx = {},
           </div>
         )}
         <span className={`lab-card-collection is-${project.collection}`}>{project.collectionLabel}</span>
-        <span className="lab-card-live">{project.previewType === "python" ? "Pyodide" : "Live build"}</span>
       </div>
       <div className="lab-card-body">
-        <div className="lab-card-meta">
-          <span className="lab-card-category">{project.category}</span>
-          <span className="lab-card-language">{project.language}</span>
-        </div>
+        {topic && <p className="lab-card-meta"><span className="lab-card-category">{topic}</span></p>}
         <div className="lab-card-heading">
           <h3>
             {preview ? project.title : (
@@ -180,19 +181,15 @@ export default function ProjectCard({ project, onNavigate, cardUI = {}, fx = {},
           </h3>
         </div>
         <p className="lab-card-description">{project.description}</p>
-        <ul className="lab-card-tech" aria-label={`${project.title} technologies`}>
-          {(project.technologies || []).slice(0, 4).map((technology) => <li key={technology}>{technology}</li>)}
-        </ul>
+        {technologies.length > 0 && (
+          <ul className="lab-card-tech" aria-label={`${project.title} is built with`}>
+            {technologies.slice(0, 4).map((technology) => <li key={technology}>{technology}</li>)}
+          </ul>
+        )}
         <p className="lab-card-footnote">
-          <span>{project.practiceLabel}</span>
-          <span className="lab-card-runtime">
-            {project.previewType === "python" ? "Real Python run" : "Isolated preview"}
-            <span className="lab-card-open-cue" aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8">
-                <path d="M4.5 11.5 11.5 4.5M5.8 4.5h5.7v5.7" />
-              </svg>
-            </span>
-          </span>
+          <span className="lab-card-language">{project.language}</span>
+          <span className="lab-card-runtime">{opens}</span>
+          <span className="lab-card-open-cue" aria-hidden="true"><Icon name="right" size={16} /></span>
         </p>
       </div>
       {cardEffect === "reveal" && (
@@ -204,10 +201,10 @@ export default function ProjectCard({ project, onNavigate, cardUI = {}, fx = {},
           <div className="lab-card-reveal-body">
             <p>{project.description}</p>
             <dl className="lab-card-reveal-facts">
-              <div><dt>Collection</dt><dd>{project.collectionLabel}</dd></div>
-              <div><dt>Category</dt><dd>{project.category}</dd></div>
+              <div><dt>Shelf</dt><dd>{project.collectionLabel}</dd></div>
+              <div><dt>Topic</dt><dd>{project.category}</dd></div>
               <div><dt>Practice</dt><dd>{project.practiceLabel}</dd></div>
-              <div><dt>Preview</dt><dd>{project.previewType === "python" ? "Live Python" : "Live build"}</dd></div>
+              <div><dt>Opens as</dt><dd>{opens}</dd></div>
             </dl>
             {!preview && (
               <a className="lab-card-reveal-link" href={project.route} onClick={(event) => navigate(event, project.route)}>

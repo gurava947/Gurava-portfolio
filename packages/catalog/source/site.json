@@ -233,107 +233,90 @@
     }
   },
   "catalog": {
-    "eyebrow": "The complete shelf",
     "title": "Projects",
     "titleAccent": "in practice.",
     "backHome": "Back to home",
-    "description": "Search, filter, and page through every supplied build. Only the visible cards are rendered; full previews load when you open a project.",
+    "description": "Every Python program, responsive page and static page I have built in practice. Open one to see it run.",
     "searchLabel": "Search projects",
-    "searchPlaceholder": "Search titles, descriptions, technologies...",
-    "collectionLabel": "Collection",
-    "categoryLabel": "Category",
-    "technologyLabel": "Technology",
-    "sortLabel": "Sort by",
-    "allCollections": "All builds",
-    "allCategories": "All categories",
-    "allTechnologies": "All technologies",
+    "searchPlaceholder": "Try “pyramid” or “Bootstrap”",
+    "collectionLabel": "Shelf",
+    "categoryLabel": "Topic",
+    "technologyLabel": "Built with",
+    "sortLabel": "Order",
     "sortOptions": {
-      "curated": "Curated order",
-      "titleAsc": "Title A–Z",
-      "titleDesc": "Title Z–A"
+      "curated": "As I built them",
+      "titleAsc": "A to Z",
+      "titleDesc": "Z to A"
     },
-    "resultsLabel": "{count} matching {label}",
-    "pageLabel": "Page {page} of {pages}",
     "resultSingle": "project",
     "resultPlural": "projects",
     "clear": "Clear filters",
-    "emptyTitle": "No projects match these filters",
-    "emptyDescription": "Clear one or more filters to return to the shelf.",
-    "previous": "Previous",
-    "next": "Next",
+    "emptyTitle": "No project fits",
+    "emptyDescription": "Try another word, or clear the filters to see all of them.",
+    "previous": "Previous page",
+    "next": "Next page",
     "loading": "Loading the catalog",
     "errorTitle": "The catalog could not load",
-    "retry": "Try again"
+    "retry": "Try again",
+    "all": "All",
+    "filters": "Filters"
   },
   "collectionsPage": {
     "python": {
       "label": "Python",
-      "description": "Python 3.10 practice questions plus a real browser playground running through Pyodide.",
-      "purpose": "Logic first. Every Python brief from the CCBP 4.0 track, solved and runnable without a local setup.",
+      "description": "Practice questions solved in Python 3.10. Every one runs here in your browser.",
+      "purpose": "Every Python question from the CCBP 4.0 track, solved, and ready to run without any setup.",
       "contents": [
-        "Python 3.10 practice questions, one card per brief",
-        "A live Pyodide playground — edit the code and run it in the browser",
-        "Expected output, the idea behind the problem and a score per build"
+        "One card for each question",
+        "A playground where you can change the code and run it",
+        "The expected output and the idea behind each answer"
       ],
       "next": "Data-structure sets and the remaining worksheet modules as each one is completed.",
-      "experience": "Open a card, read the problem, run the code right there — no download, no environment."
+      "experience": "Open a card, read the question and run the code on the same page."
     },
     "static": {
       "label": "Static Web",
-      "description": "39 supplied static-site builds covering HTML, CSS, Bootstrap, layouts, and page composition.",
-      "purpose": "Page composition. HTML and CSS from an empty file to a finished, section-by-section page.",
+      "description": "Websites made with HTML, CSS and Bootstrap, from single sections to complete pages.",
+      "purpose": "HTML and CSS from an empty file to a finished page.",
       "contents": [
         "HTML structure, CSS selectors and the box model, in module order",
-        "Bootstrap components — navbars, cards, carousels, grids",
-        "Full multi-section pages built from the supplied briefs"
+        "Bootstrap components: menus, cards, carousels and grids",
+        "Full pages with several sections"
       ],
       "next": "An accessibility pass and a small design-system pass over the components that repeat.",
-      "experience": "Jump from a thumbnail to the running page, then back to the shelf without losing position."
+      "experience": "Open the running page from its picture, then come back to the same place."
     },
     "responsive": {
       "label": "Responsive Web",
-      "description": "35 supplied responsive sections and full-page builds using Bootstrap grids, flex layouts, and breakpoints.",
-      "purpose": "Layout under pressure. The same section measured across mobile, tablet and desktop.",
+      "description": "Sections and full pages that fit every screen, made with Bootstrap grids, flex layouts and breakpoints.",
+      "purpose": "The same section on a phone, a tablet and a desktop.",
       "contents": [
         "Bootstrap grid behaviour and flex rules, section by section",
         "Breakpoint work shown across three device widths",
-        "Full responsive pages built from the supplied briefs"
+        "Full responsive pages"
       ],
       "next": "The remaining component sections from the responsive module and more full-page builds.",
-      "experience": "Switch devices on the card and watch the layout reflow instead of reading about it."
+      "experience": "Change the screen size and see the page rearrange itself."
     }
   },
   "detail": {
     "backToProjects": "Back to projects",
-    "backToCatalog": "Back to the catalog",
-    "previewEyebrow": "Live build",
-    "previewTitle": "The supplied implementation, running live",
-    "previewNote": "This preview runs the original React component in an isolated frame so each project keeps its own styles.",
-    "aboutEyebrow": "About this project",
-    "aboutTitle": "How this build is put together",
-    "factsLabel": "Project facts",
-    "collection": "Collection",
-    "category": "Category",
-    "previewType": "Preview",
-    "previewReact": "React component",
-    "previewPython": "Python · Pyodide",
-    "technologies": "Technologies",
-    "loadingPreview": "Starting the preview",
-    "previewError": "The preview could not start.",
-    "openInNewTab": "Open preview",
+    "backToCatalog": "All projects",
+    "previewTitle": "The page itself",
+    "collection": "Shelf",
+    "loadingPreview": "Starting the page",
+    "previewError": "This project did not load",
+    "openInNewTab": "Open in a new tab",
     "notFoundTitle": "Project not found",
-    "notFoundDescription": "This project is not in the local catalog. It may have been renamed or removed.",
+    "notFoundDescription": "No project lives at this address. It may have moved, so look for it by name.",
     "previousProject": "Previous project",
-    "nextProject": "Next project",
-    "sourceNote": "Preview content and project data come from the supplied portfolio sources."
+    "nextProject": "Next project"
   },
   "certificatesPage": {
-    "eyebrow": "Records",
     "title": "Certificates",
     "titleAccent": "earned in practice.",
     "backHome": "Back to home",
-    "description": "Course results, scores, and topics exactly as supplied.",
-    "countLabel": "certificates",
+    "description": "course certificates, each with its score and the topics it covers.",
     "openLabel": "Open certificate"
   },
   "certificate": {

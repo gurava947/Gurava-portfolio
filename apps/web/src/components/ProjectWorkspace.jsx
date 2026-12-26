@@ -69,18 +69,6 @@ export function buildWorkspaceConfig(project) {
   };
 }
 
-export function buildPreviewConfig(project) {
-  const data = project?.data || {};
-  return {
-    projectId: project.id,
-    title: project.title,
-    language: data.language || "Python 3.10",
-    runtime: data.runtime || "Python 3.10 · Pyodide",
-    code: data.initialCode || "",
-    cases: projectTestCases(project),
-  };
-}
-
 function matchesFrame(event, frame) {
   return event.origin === window.location.origin && event.source === frame?.contentWindow;
 }
@@ -207,53 +195,5 @@ export function ProjectWorkspace({ project, runRequest = 0, onStatus, loader, si
         <LoaderOverlay settings={loader} label="Starting the Python playground" className="project-workspace-loading" />
       )}
     </div>
-  );
-}
-
-export function ProjectPreviewFrame({ project, runRequest = 0, onStatus }) {
-  const frameRef = useRef(null);
-  const retryTimers = useRef([]);
-  const config = useMemo(() => buildPreviewConfig(project), [project]);
-
-  const postConfig = useCallback(() => {
-    frameRef.current?.contentWindow?.postMessage(
-      { type: "preview:config", config },
-      window.location.origin
-    );
-  }, [config]);
-
-  useEffect(() => {
-    const receive = (event) => {
-      if (!matchesFrame(event, frameRef.current) || !event.data || typeof event.data !== "object") return;
-      if (event.data.type === "preview:ready") postConfig();
-      else if (event.data.type === "preview:status") onStatus?.(event.data);
-    };
-    window.addEventListener("message", receive);
-    return () => window.removeEventListener("message", receive);
-  }, [onStatus, postConfig]);
-
-  useEffect(() => {
-    if (!runRequest) return;
-    frameRef.current?.contentWindow?.postMessage(
-      { type: "preview:run" },
-      window.location.origin
-    );
-  }, [runRequest]);
-
-  useEffect(() => () => retryTimers.current.forEach((timer) => window.clearTimeout(timer)), []);
-
-  const handleLoad = () => {
-    retryTimers.current.forEach((timer) => window.clearTimeout(timer));
-    retryTimers.current = [0, 700, 1600].map((delay) => window.setTimeout(postConfig, delay));
-  };
-
-  return (
-    <iframe
-      ref={frameRef}
-      className="project-preview-frame"
-      src={publicPath("playground/preview.html?embed=1")}
-      title={`${project.title} mobile preview`}
-      onLoad={handleLoad}
-    />
   );
 }

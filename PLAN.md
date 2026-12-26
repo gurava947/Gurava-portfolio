@@ -42,38 +42,38 @@ Written 2026-12-26 on `main` at `a0a7e16`. Approved the same day with "Ok to sta
 
 | ID | Route | Purpose | Layout now | Problems | Modern change | Status |
 |---|---|---|---|---|---|---|
-| P-01 | `/` | Show who you are and what you can build | 13 sections in one column | About 13 screens long on phone and desktop. Skills are shown four times and the library twice | Same content in 9 steps, each with one main thing to look at. Details in P-02 to P-13 | To do |
-| P-02 | `/` opening | First impression | Line of light, count to 100, two doors open | None found. It plays once per visit | Keep. The doors open onto the beam of P-03 | To do |
-| P-03 | `/` hero | Name, role, first action | Name written by 463 lights, text and counters below | On a desktop the buttons touch the bottom edge of a 900 px screen, so the first action is easy to miss | Beam fans into strands that write the name. Role, text and two buttons move up beside it | To do |
-| P-04 | `/` every layer of an app | Which tools you use where | Pinned cards that slide sideways | Cards that are not active look empty: a number and a title | Cards open like V-02: the active one grows, the others wait as slim glass cards with tools visible | To do |
-| P-05 | `/` about me | Who you are | Words light up beside a glass card | Large empty area on the right on a desktop | Text and "working on now" share one wide glass panel | To do |
-| P-06 | `/` projects | Your four main apps | Four tall glass cards pinned on top of each other | No pictures of the apps, text only | Full-width showcase with cards that open (V-01 to V-06). Pictures of the apps are needed from you | To do |
-| P-07 | `/` skills | All skills by group | Moving rows, globe, four cards | The same 27 skills in three forms one after the other | Rows stay as the entrance. Globe and cards become one panel: pick a group, the globe turns to it | To do |
-| P-08 | `/` experience and education | Dates and places | Thread of light with three entries | Right half of the desktop page is empty | Two columns: dates on the thread, a glass card for the entry in view | To do |
-| P-09 | `/` course results | Eight exam scores | Two columns of bars | All bars look nearly full, so they say little | Scores on a dotted light panel (V-30), the number first. Same scores, same links | To do |
-| P-10 | `/` three ways of building | The library in three shelves | Three discs of light, then three folder cards | Says the same thing twice | Discs over a water line (V-29). A disc opens into its folder card when chosen | To do |
-| P-11 | `/` featured builds | Nine picked projects | Grid of nine cards | Third list of projects on one page | One row that slides, with "All projects" at the end. The grid stays available in Settings | To do |
-| P-12 | `/` ball game | A short break | Game on a glass field | None found | Keep. New glass frame and buttons only | To do |
-| P-13 | `/` contact | Get in touch | Doorway, email, clock, drawing | The large words fill a whole screen before the email shows | Doorway at half the height, with the email button inside it | To do |
+| P-01 | `/` | Show who you are and what you can build | 13 sections in one column | About 13 screens long on phone and desktop. Skills are shown four times and the library twice | Same content in 9 steps, each with one main thing to look at. Details in P-02 to P-13 | Done |
+| P-02 | `/` opening | First impression | Line of light, count to 100, two doors open | None found. It plays once per visit | Keep. The doors open onto the beam of P-03 | Done |
+| P-03 | `/` hero | Name, role, first action | Name written by 463 lights, text and counters below | On a desktop the buttons touch the bottom edge of a 900 px screen, so the first action is easy to miss | Beam fans into strands that write the name. Role, text and two buttons move up beside it | Done |
+| P-04 | `/` every layer of an app | Which tools you use where | Pinned cards that slide sideways | Cards that are not active look empty: a number and a title | Cards open like V-02: the active one grows, the others wait as slim glass cards with tools visible | Done |
+| P-05 | `/` about me | Who you are | Words light up beside a glass card | Large empty area on the right on a desktop | Text and "working on now" share one wide glass panel | Done |
+| P-06 | `/` projects | Your four main apps | Four tall glass cards pinned on top of each other | No pictures of the apps, text only | Full-width showcase with cards that open (V-01 to V-06). Pictures of the apps are needed from you | Done |
+| P-07 | `/` skills | All skills by group | Moving rows, globe, four cards | The same 27 skills in three forms one after the other | Rows stay as the entrance. Globe and cards become one panel: pick a group, the globe turns to it | Done |
+| P-08 | `/` experience and education | Dates and places | Thread of light with three entries | Right half of the desktop page is empty | Two columns: dates on the thread, a glass card for the entry in view | Done |
+| P-09 | `/` course results | Eight exam scores | Two columns of bars | All bars look nearly full, so they say little | Scores on a dotted light panel (V-30), the number first. Same scores, same links | Done |
+| P-10 | `/` three ways of building | The library in three shelves | Three discs of light, then three folder cards | Says the same thing twice | Discs over a water line (V-29). A disc opens into its folder card when chosen | Done |
+| P-11 | `/` featured builds | Nine picked projects | Grid of nine cards | Third list of projects on one page | One row that slides, with "All projects" at the end. The grid stays available in Settings | Done |
+| P-12 | `/` ball game | A short break | Game on a glass field | None found | Keep. New glass frame and buttons only | Done |
+| P-13 | `/` contact | Get in touch | Doorway, email, clock, drawing | The large words fill a whole screen before the email shows | Doorway at half the height, with the email button inside it | Done |
 | P-14 | Every page: header | Move around | Logo, four links, contact, theme | On a phone it takes two rows, about 130 px. The pink logo does not follow the palette. Your name is not in it | Phone: slim top row with name, glass bar at the bottom with four links. Desktop: glass bar with sliding pill | Done |
 | P-15 | Every page: footer | Credits, contact, back to top | Three credit cards, contact rows, links | Repeats the contact section right after it on the home page | One glass panel: credits, links, back to top. Contact windows stay | Done |
-| P-16 | `/projects` | Find any of 463 projects | Large shelf, search, three lists, cards | On a phone the results come after the shelf, the search and three lists. Texts talk about how the site is built ("only the visible cards are rendered"). Card titles are cut on phones | Search first, shelves as a segmented control, other filters in one sheet. Titles on two lines. Texts written for visitors | To do |
-| P-17 | `/projects/:id` Python | Read and run a program | Code card, facts, playground, tests, text | Facts are numbered 01 to 04 although they have no order | Playground moves up beside the code on a desktop. Facts in one line | To do |
-| P-18 | `/projects/:id` responsive and static | See a page I built | Picture, facts, live preview with screen sizes, text | Picture and live preview show the same thing twice | Live preview is the main thing. Screen sizes as a segmented control with a sliding pill | To do |
-| P-19 | `/projects/:id/playground` and `/preview` | Direct links into P-17 and P-18 | Same page | None found | Keep the links working | To do |
-| P-20 | `/certificates` | List of eight certificates | Large title, count, cards | Not seen in a picture. In code it uses an older style than the home page | New header and glass cards. The certificates themselves unchanged | To do |
+| P-16 | `/projects` | Find any of 463 projects | Large shelf, search, three lists, cards | On a phone the results come after the shelf, the search and three lists. Texts talk about how the site is built ("only the visible cards are rendered"). Card titles are cut on phones | Search first, shelves as a segmented control, other filters in one sheet. Titles on two lines. Texts written for visitors | Done |
+| P-17 | `/projects/:id` Python | Read and run a program | Code card, facts, playground, tests, text | Facts are numbered 01 to 04 although they have no order | Playground moves up beside the code on a desktop. Facts in one line | Done |
+| P-18 | `/projects/:id` responsive and static | See a page I built | Picture, facts, live preview with screen sizes, text | Picture and live preview show the same thing twice | Live preview is the main thing. Screen sizes as a segmented control with a sliding pill | Done |
+| P-19 | `/projects/:id/playground` and `/preview` | Direct links into P-17 and P-18 | Same page | None found | Keep the links working | Done |
+| P-20 | `/certificates` | List of eight certificates | Large title, count, cards | Not seen in a picture. In code it uses an older style than the home page | New header and glass cards. The certificates themselves unchanged | Done |
 | P-21 | `/certificates/:slug` (8 pages) | One certificate with scores and topics | Its own green and gold design | None. You asked not to touch it | **Keep as is.** Only the shared header around it changes | Kept as it is, as you asked |
 | P-22 | `/resume` | Full resume, PDF, print | Header card, contact row, sections, project library | Contains a second full project search, which is P-16 again. "Download ATS PDF" is jargon | Resume first, on one clear page. The project library stays but closed until opened. Button says "Download PDF" | To do |
 | P-23 | `/settings` whole site | Change the look of the site | Toolbar, panels, preview | Good base. Two ways of saving on one page, see list 3 | One Settings page: section list on the left, options in a joined white-edge panel, live preview on the right | To do |
 | P-24 | `/settings` cards, shelves and pages | Change cards and page layouts | 12 sections in 3 tabs, each with Apply | Different controls and a different way of saving from the part above it | Becomes part of the same page as P-23, same controls, same saving | To do |
 | P-25 | Every page: design panel | Change the design while looking at a page | Floating panel, opened from Settings | None found | Same controls as P-23. On a phone a sheet from the bottom that can be pulled | To do |
-| P-26 | Any unknown address | Help someone who is lost | 404 written in lights, two buttons | None found | New buttons and glass only | To do |
-| P-27 | Unknown project address | Same, for a project | Message and link | Not seen in a picture | Same design as P-26, with search | To do |
+| P-26 | Any unknown address | Help someone who is lost | 404 written in lights, two buttons | None found | New buttons and glass only | Done |
+| P-27 | Unknown project address | Same, for a project | Message and link | Not seen in a picture | Same design as P-26, with search | Done |
 | P-28 | Unknown certificate address | Same, for a certificate | Message and link | Not seen in a picture | Same design as P-26 | Done |
 | P-29 | Loading and error screen | While the catalogue loads, or when it fails | Spinner, message, retry | A spinner alone says little | Shapes of the page that is coming. Error keeps its retry button | To do |
-| P-30 | `/preview.html` | Runs one React project inside P-18 | Empty page with the project | None found | No change. It must stay separate from the site's styles | To do |
-| P-31 | `/playground/` | Python editor inside P-17 | Ready-built app with its own theme | Built elsewhere, so its look can only be set to light or dark | No change inside. New frame around it | To do |
-| P-32 | `/api/health`, `/portfolio`, `/projects`, `/projects/:id`, `/categories`, `/settings` (read and write) | Local server with a database | JSON | Used only when run on your computer. The live site does not call it | Moves to `apps/api`, same addresses | To do |
+| P-30 | `/preview.html` | Runs one React project inside P-18 | Empty page with the project | None found | No change. It must stay separate from the site's styles | Kept as it is |
+| P-31 | `/playground/` | Python editor inside P-17 | Ready-built app with its own theme | Built elsewhere, so its look can only be set to light or dark | No change inside. New frame around it | Kept as it is |
+| P-32 | `/api/health`, `/portfolio`, `/projects`, `/projects/:id`, `/categories`, `/settings` (read and write) | Local server with a database | JSON | Used only when run on your computer. The live site does not call it | Moves to `apps/api`, same addresses | Done (moved in Phase 2) |
 | P-33 | Printed resume and PDF | Paper version | Print styles and a PDF file | None found | Keep. Check both after the resume changes | To do |
 
 ## 2. Features
@@ -82,55 +82,55 @@ Written 2026-12-26 on `main` at `a0a7e16`. Approved the same day with "Ok to sta
 
 | ID | What it does today | File | Working? | Improvement | Status |
 |---|---|---|---|---|---|
-| F-01 | Opens pages without a reload, with a transition, back button and page titles | `src/App.jsx`, `config/pages.js`, `utils/sharedTitle.js` | Works | Split `App.jsx` (1,108 lines) into router, header, footer and home page | To do |
-| F-02 | Loads the project list once, keeps it for 10 minutes, retries on failure | `services/catalogApi.js`, `hooks/useCatalog.js`, `hooks/useProjectDetail.js`, `startPage.jsx`, `index.jsx` | Works | Keep | To do |
-| F-03 | Sends ready-made HTML first, scripts later | `prerender.jsx`, `boot.js`, `scripts/prerender.mjs` | Works | Keep. The new hero must also have a first picture without scripts | To do |
-| F-04 | Header with links, current page, contact and theme switch | `App.jsx` (SiteNav), `styles/site-nav.css` | Works | New header P-14 with sliding pill and keyboard shortcuts | To do |
-| F-05 | Profile card from the logo, editable in your browser | `ProfilePopover.jsx`, `ProfileIcon.jsx`, `utils/profile.js` | Works | New card design V-55. Editing changes only the visitor's own view, so the card must say so | To do |
-| F-06 | Light and dark theme | `hooks/useTheme.js`, `styles/theme.css` | Works | Light theme gets its own colours instead of a reversed dark theme | To do |
-| F-07 | Footer with credits | `App.jsx` (SiteFooter), `ui/CollectionCredits.jsx` | Works | P-15 | To do |
-| F-08 | Small windows for email, phone and links that can be dragged | `FooterContactWindows.jsx` | Works | Glass look. On a phone they become a sheet | To do |
-| F-09 | Opening doors | `motion/SiteIntro.jsx`, `boot.js` | Works | Keep | To do |
-| F-10 | 463 lights that write the name, shapes and result counts. A light opens its project | `motion/ProjectLights.jsx`, `lights/engine.js`, `lights/formations.js`, `lights/letters.js`, `lights/painter.js`, `lights/picked.js` | Works | Each light gets a strand. Drawn in the same single call, so the cost stays low | To do |
-| F-11 | 3D scene behind the page, 13 styles | `motion/SiteStage.jsx`, `Three3DStage.jsx`, `three/stage3d.js`, `three/forms.js`, `three/ribbon.js`, `three/sculpture.js`, `utils/stageForms.js`, `utils/stageColor.js` | Works | Water line, ring and net shapes from V-29, V-41 and V-42 | To do |
-| F-12 | Keeps 90, 120 and 144 Hz by lowering sharpness when frames are late | `utils/frameGovernor.js`, `utils/motion.js`, `hooks/useFirstUse.js` | Works. Not tested on a real 120 Hz phone | Also switches off the strands' glow first on slow phones | To do |
-| F-13 | Shape drawn without WebGL | `motion/ParticleForm.jsx` | Works | Keep as the fallback | To do |
-| F-14 | Progress bar, moving colour, grain, sparks on tap | `motion/Backdrop.jsx` | Works | Progress moves into the section handle V-34 | To do |
-| F-15 | Light or ring that follows the mouse | `motion/PointerLight.jsx` | Works | Also lights the glass edges near it (V-23) | To do |
-| F-16 | Short messages at the bottom | `motion/ToastHost.jsx`, `utils/toast.js` | Works | Success and error looks, with an icon | To do |
-| F-17 | 30 animation types, each can be switched off | `hooks/useAnimation.js`, `config/animationCatalog.js` | Works | Keep all 30 switches. New movements belong to one of them | To do |
-| F-18 | Name, typed line, counters, buttons and links in the hero | `home/HomeHero.jsx`, `HeroWords.jsx`, `home/Typewriter.jsx`, `home/CountUp.jsx`, `home/ExternalLink.jsx`, `home/usePointerVars.js` | Works | P-03. Typed line decodes letter by letter (V-37) | To do |
-| F-19 | Hero choice: one app as a path of steps | `home/HeroFlow.jsx` | Works | Keep as a choice in Settings | To do |
-| F-20 | Hero choices: stack, ring and deck of layers | `home/HeroStack.jsx` | Works | Keep as a choice | To do |
-| F-21 | Hero choice: first design with three shelves | `home/HeroShelves.jsx` | Works | Keep as a choice | To do |
-| F-22 | App layers that move while the page is pinned | `home/HomeLayers.jsx` | Works | P-04 | To do |
-| F-23 | About text that lights up word by word | `home/HomeAbout.jsx` | Works | P-05 | To do |
-| F-24 | Headings that arrive word by word | `home/HomeSection.jsx`, `home/SplitWords.jsx` | Works | One heading component for every page | To do |
-| F-25 | Main projects with live demo and source links | `home/HomeProjects.jsx` | Works. Demo pages of Certificate System and Playground answer. InChat: not tested, my access cannot open it | P-06 | To do |
-| F-26 | "How it works" shows the path through an app step by step | `home/ProjectDialog.jsx` | Works | Panel rises tilted and flattens (V-44). Previous and next project inside it | To do |
-| F-27 | "More on GitHub" opens a list of four repositories | `home/HomeProjects.jsx` | Works | Same accordion as in Settings | To do |
-| F-28 | Moving rows of technology names and skill cards | `home/HomeSkills.jsx` | Works | P-07 | To do |
-| F-29 | Globe of skills that can be turned | `home/SkillGlobe.jsx` | Works | Turns to the chosen group | To do |
-| F-30 | Timeline | `home/HomeTimeline.jsx` | Works | P-08 | To do |
-| F-31 | Course scores that link to each certificate | `home/HomeAchievements.jsx` | Works | P-09 | To do |
-| F-32 | Certificate cards on the home page (choice in Settings) | `home/HomeCertificates.jsx`, `CertificateCard.jsx` | Works | Keep as a choice, new card frame | To do |
-| F-33 | Library as three discs of light | `home/LibraryMap.jsx` | Works | P-10 | To do |
-| F-34 | Folder card for each shelf | `ui/GlassFolderCard.jsx` | Works | P-10 | To do |
-| F-35 | Featured builds as grid, slider or posters | `FeatureRail.jsx`, `config/featureRail.js` | Works | P-11 | To do |
-| F-36 | Ball game with real projects as bricks | `home/NameGame.jsx`, `lights/game.js` | Works | P-12 | To do |
-| F-37 | Copy email, local time, message drawing | `home/HomeContact.jsx`, `home/LocalClock.jsx`, `home/MessageAnimation.jsx`, `data/message-animation.json` | Works | P-13 | To do |
-| F-38 | Project card with tilt, colours, code picture and image fallback | `ProjectCard.jsx`, `ui/CodePlate.jsx`, `utils/cardStyle.js`, `utils/imageFallback.jsx`, `hooks/useCardPointerFx.js`, `config/cardEffects.js`, `config/cardPresets.js` | Works | Round arrow button and sunken facts row (V-56). Full title on phones | To do |
-| F-39 | Larger preview when a card is hovered or held | `CardHoverPreview.jsx`, `hooks/useCardHoverPreview.js` | Works | Glass look | To do |
-| F-40 | Shelf of three collections that can be dragged | `CollectionShelf.jsx`, `config/cardMotion.js`, `config/shelf3d.js`, `config/collections.js` | Works | Curved glass cards around the lights (V-28), half as tall on phones | To do |
-| F-41 | Search and filters, kept in the address | `ProjectsCatalog.jsx`, `utils/catalogFilters.js` | Works | Suggestions while typing, filter sheet, chips for what is active | To do |
-| F-42 | Pages of cards as slider or grid | `ProjectSlider.jsx` | Works | Keep, new arrows | To do |
-| F-43 | Project page with facts, related projects, previous and next | `ProjectDetail.jsx` | Works | P-17 and P-18 | To do |
-| F-44 | Python editor, test cases and theme link | `ProjectWorkspace.jsx`, `config/themeSync.js` | Works | P-17 | To do |
-| F-45 | Live preview in phone, tablet and desktop size | `ProjectWorkspace.jsx`, `preview/main.jsx` | Works | P-18 | To do |
-| F-46 | Certificate list | `CertificatesIndex.jsx` | Works | P-20 | To do |
-| F-47 | Certificate page: download, share, post, copy | `CertificateShowcase.jsx` | Works | Keep as is | To do |
+| F-01 | Opens pages without a reload, with a transition, back button and page titles | `src/App.jsx`, `config/pages.js`, `utils/sharedTitle.js` | Works | Split `App.jsx` (1,108 lines) into router, header, footer and home page | Done |
+| F-02 | Loads the project list once, keeps it for 10 minutes, retries on failure | `services/catalogApi.js`, `hooks/useCatalog.js`, `hooks/useProjectDetail.js`, `startPage.jsx`, `index.jsx` | Works | Keep | Done (kept as it was) |
+| F-03 | Sends ready-made HTML first, scripts later | `prerender.jsx`, `boot.js`, `scripts/prerender.mjs` | Works | Keep. The new hero must also have a first picture without scripts | Done (kept as it was) |
+| F-04 | Header with links, current page, contact and theme switch | `App.jsx` (SiteNav), `styles/site-nav.css` | Works | New header P-14 with sliding pill and keyboard shortcuts | Done |
+| F-05 | Profile card from the logo, editable in your browser | `ProfilePopover.jsx`, `ProfileIcon.jsx`, `utils/profile.js` | Works | New card design V-55. Editing changes only the visitor's own view, so the card must say so | Done |
+| F-06 | Light and dark theme | `hooks/useTheme.js`, `styles/theme.css` | Works | Light theme gets its own colours instead of a reversed dark theme | Done |
+| F-07 | Footer with credits | `App.jsx` (SiteFooter), `ui/CollectionCredits.jsx` | Works | P-15 | Done |
+| F-08 | Small windows for email, phone and links that can be dragged | `FooterContactWindows.jsx` | Works | Glass look. On a phone they become a sheet | Done |
+| F-09 | Opening doors | `motion/SiteIntro.jsx`, `boot.js` | Works | Keep | Done (kept as it was) |
+| F-10 | 463 lights that write the name, shapes and result counts. A light opens its project | `motion/ProjectLights.jsx`, `lights/engine.js`, `lights/formations.js`, `lights/letters.js`, `lights/painter.js`, `lights/picked.js` | Works | Each light gets a strand. Drawn in the same single call, so the cost stays low | Done |
+| F-11 | 3D scene behind the page, 13 styles | `motion/SiteStage.jsx`, `Three3DStage.jsx`, `three/stage3d.js`, `three/forms.js`, `three/ribbon.js`, `three/sculpture.js`, `utils/stageForms.js`, `utils/stageColor.js` | Works | Water line, ring and net shapes from V-29, V-41 and V-42 | Done |
+| F-12 | Keeps 90, 120 and 144 Hz by lowering sharpness when frames are late | `utils/frameGovernor.js`, `utils/motion.js`, `hooks/useFirstUse.js` | Works. Not tested on a real 120 Hz phone | Also switches off the strands' glow first on slow phones | Done |
+| F-13 | Shape drawn without WebGL | `motion/ParticleForm.jsx` | Works | Keep as the fallback | Done |
+| F-14 | Progress bar, moving colour, grain, sparks on tap | `motion/Backdrop.jsx` | Works | Progress moves into the section handle V-34 | Done |
+| F-15 | Light or ring that follows the mouse | `motion/PointerLight.jsx` | Works | Also lights the glass edges near it (V-23) | Done |
+| F-16 | Short messages at the bottom | `motion/ToastHost.jsx`, `utils/toast.js` | Works | Success and error looks, with an icon | Done |
+| F-17 | 30 animation types, each can be switched off | `hooks/useAnimation.js`, `config/animationCatalog.js` | Works | Keep all 30 switches. New movements belong to one of them | Done (kept as it was) |
+| F-18 | Name, typed line, counters, buttons and links in the hero | `home/HomeHero.jsx`, `HeroWords.jsx`, `home/Typewriter.jsx`, `home/CountUp.jsx`, `home/ExternalLink.jsx`, `home/usePointerVars.js` | Works | P-03. Typed line decodes letter by letter (V-37) | Done |
+| F-19 | Hero choice: one app as a path of steps | `home/HeroFlow.jsx` | Works | Keep as a choice in Settings | Done |
+| F-20 | Hero choices: stack, ring and deck of layers | `home/HeroStack.jsx` | Works | Keep as a choice | Done |
+| F-21 | Hero choice: first design with three shelves | `home/HeroShelves.jsx` | Works | Keep as a choice | Done |
+| F-22 | App layers that move while the page is pinned | `home/HomeLayers.jsx` | Works | P-04 | Done |
+| F-23 | About text that lights up word by word | `home/HomeAbout.jsx` | Works | P-05 | Done |
+| F-24 | Headings that arrive word by word | `home/HomeSection.jsx`, `home/SplitWords.jsx` | Works | One heading component for every page | Done |
+| F-25 | Main projects with live demo and source links | `home/HomeProjects.jsx` | Works. Demo pages of Certificate System and Playground answer. InChat: not tested, my access cannot open it | P-06 | Done |
+| F-26 | "How it works" shows the path through an app step by step | `home/ProjectDialog.jsx` | Works | Panel rises tilted and flattens (V-44). Previous and next project inside it | Done |
+| F-27 | "More on GitHub" opens a list of four repositories | `home/HomeProjects.jsx` | Works | Same accordion as in Settings | Done |
+| F-28 | Moving rows of technology names and skill cards | `home/HomeSkills.jsx` | Works | P-07 | Done |
+| F-29 | Globe of skills that can be turned | `home/SkillGlobe.jsx` | Works | Turns to the chosen group | Done |
+| F-30 | Timeline | `home/HomeTimeline.jsx` | Works | P-08 | Done |
+| F-31 | Course scores that link to each certificate | `home/HomeAchievements.jsx` | Works | P-09 | Done |
+| F-32 | Certificate cards on the home page (choice in Settings) | `home/HomeCertificates.jsx`, `CertificateCard.jsx` | Works | Keep as a choice, new card frame | Done |
+| F-33 | Library as three discs of light | `home/LibraryMap.jsx` | Works | P-10 | Done |
+| F-34 | Folder card for each shelf | `ui/GlassFolderCard.jsx` | Works | P-10 | Done |
+| F-35 | Featured builds as grid, slider or posters | `FeatureRail.jsx`, `config/featureRail.js` | Works | P-11 | Done |
+| F-36 | Ball game with real projects as bricks | `home/NameGame.jsx`, `lights/game.js` | Works | P-12 | Done |
+| F-37 | Copy email, local time, message drawing | `home/HomeContact.jsx`, `home/LocalClock.jsx`, `home/MessageAnimation.jsx`, `data/message-animation.json` | Works | P-13 | Done |
+| F-38 | Project card with tilt, colours, code picture and image fallback | `ProjectCard.jsx`, `ui/CodePlate.jsx`, `utils/cardStyle.js`, `utils/imageFallback.jsx`, `hooks/useCardPointerFx.js`, `config/cardEffects.js`, `config/cardPresets.js` | Works | Round arrow button and sunken facts row (V-56). Full title on phones | Done |
+| F-39 | Larger preview when a card is hovered or held | `CardHoverPreview.jsx`, `hooks/useCardHoverPreview.js` | Works | Glass look | Done |
+| F-40 | Shelf of three collections that can be dragged | `CollectionShelf.jsx`, `config/cardMotion.js`, `config/shelf3d.js`, `config/collections.js` | Works | Curved glass cards around the lights (V-28), half as tall on phones | Done |
+| F-41 | Search and filters, kept in the address | `ProjectsCatalog.jsx`, `utils/catalogFilters.js` | Works | Suggestions while typing, filter sheet, chips for what is active | Done |
+| F-42 | Pages of cards as slider or grid | `ProjectSlider.jsx` | Works | Keep, new arrows | Done |
+| F-43 | Project page with facts, related projects, previous and next | `ProjectDetail.jsx` | Works | P-17 and P-18 | Done |
+| F-44 | Python editor, test cases and theme link | `ProjectWorkspace.jsx`, `config/themeSync.js` | Works | P-17 | Done |
+| F-45 | Live preview in phone, tablet and desktop size | `ProjectWorkspace.jsx`, `preview/main.jsx` | Works | P-18 | Done |
+| F-46 | Certificate list | `CertificatesIndex.jsx` | Works | P-20 | Done |
+| F-47 | Certificate page: download, share, post, copy | `CertificateShowcase.jsx` | Works | Keep as is | Done (kept as it was) |
 | F-48 | Resume page with several layouts | `ResumePage.jsx`, `data/resume.js`, `hooks/useResumeLayout.js` | Works | P-22 | To do |
-| F-49 | Resume as a PDF file | `utils/resumePdf.js` | Works | Keep | To do |
+| F-49 | Resume as a PDF file | `utils/resumePdf.js` | Works | Keep | Done (kept as it was) |
 | F-50 | Settings for the whole site with undo and redo | `design/ExperienceStudio.jsx`, `design/DesignPanels.jsx`, `design/DesignToolbar.jsx`, `design/controls.jsx`, `design/HeroSketch.jsx`, `design/useDesignHistory.js`, `config/experience.js` | Works | P-23. Undo also covers cards and layouts | To do |
 | F-51 | Save, share, copy and paste designs | `design/SavedDesigns.jsx`, `utils/designCode.js`, `config/designWorlds.js`, `data/design.json` | Works | Small picture for each saved design | To do |
 | F-52 | Design panel on every page | `design/DesignDock.jsx` | Works | P-25 | To do |
@@ -138,11 +138,11 @@ Written 2026-12-26 on `main` at `a0a7e16`. Approved the same day with "Ok to sta
 | F-54 | Preview window before applying card changes | `CardPreviewDialog.jsx` | Works | Not needed when changes show at once. Kept as "See on a page" | To do |
 | F-55 | Loading signs in three styles | `LoadSpinner.jsx` | Works | P-29 | To do |
 | F-56 | Icons | `MaterialSymbol.jsx`, `ProfileIcon.jsx` | Works | One icon component instead of two | To do |
-| F-57 | Home page texts and links in one file | `data/portfolio.js` | Works | Keep. New texts go here too | To do |
-| F-58 | Local server: seven addresses, database, write protection, request limits | `backend/` (25 files) | Works, 26 tests pass | Moves to `apps/api` | To do |
-| F-59 | Builds the project list, pictures and records from the sources | `scripts/build-catalog.mjs`, `catalog/`, `python-projects/` | Works | Moves to `packages/catalog` | To do |
+| F-57 | Home page texts and links in one file | `data/portfolio.js` | Works | Keep. New texts go here too | Done |
+| F-58 | Local server: seven addresses, database, write protection, request limits | `backend/` (25 files) | Works, 26 tests pass | Moves to `apps/api` | Done (moved in Phase 2) |
+| F-59 | Builds the project list, pictures and records from the sources | `scripts/build-catalog.mjs`, `catalog/`, `python-projects/` | Works | Moves to `packages/catalog` | Done (moved in Phase 2) |
 | F-60 | Checks on every pull request: tests, speed limits, security, layout, taps, pictures | `.github/workflows/`, `scripts/` | Works. There is no lint check | Add lint. Add a check that every setting survives a reload | To do |
-| F-61 | Search engine and sharing data | `index.html`, `public/robots.txt`, `public/sitemap.xml`, `public/llms.txt`, `public/og-image.png` | Works | Keep | To do |
+| F-61 | Search engine and sharing data | `index.html`, `public/robots.txt`, `public/sitemap.xml`, `public/llms.txt`, `public/og-image.png` | Works | Keep | Kept as it is |
 
 ## 3. Settings
 
@@ -363,72 +363,72 @@ Movement times read from the frames: a card opens in 0.85 s with the curve `cubi
 
 | ID | Video, time | What it does | Type | Where it goes in my site | Status |
 |---|---|---|---|---|---|
-| V-01 | Opening cards, all | One full picture, text on the left, three cards waiting on the right | Layout | P-06, `home/HomeProjects.jsx` | Planned |
-| V-02 | Opening cards, 0:01 | First waiting card grows until it fills the frame, in 0.85 s | Animation | P-04 and P-06, `packages/ui` CardOpening | Planned |
-| V-03 | Opening cards, 0:01 | The other cards move up and a new one enters from the right | Animation | Same | Planned |
-| V-04 | Opening cards, 0:01 | Old text dims in 0.3 s, new text arrives after the card has opened | Animation | Same | Planned |
-| V-05 | Opening cards, all | Thin line and number show which card of how many | Function | Same. The number is true here: it is a place in a list | Planned |
-| V-06 | Opening cards, every 3 s | Moves on by itself | Function | Same, with a pause button. Stops at the first touch, and is off with less motion | Planned |
-| V-07 | Opening cards, all | Outlined pill button under a short line | Button | `packages/ui` Button | Planned |
+| V-01 | Opening cards, all | One full picture, text on the left, three cards waiting on the right | Layout | P-06, `home/HomeProjects.jsx` | Done |
+| V-02 | Opening cards, 0:01 | First waiting card grows until it fills the frame, in 0.85 s | Animation | P-04 and P-06, `packages/ui` CardOpening | Done |
+| V-03 | Opening cards, 0:01 | The other cards move up and a new one enters from the right | Animation | Same | Done |
+| V-04 | Opening cards, 0:01 | Old text dims in 0.3 s, new text arrives after the card has opened | Animation | Same | Done |
+| V-05 | Opening cards, all | Thin line and number show which card of how many | Function | Same. The number is true here: it is a place in a list | Done |
+| V-06 | Opening cards, every 3 s | Moves on by itself | Function | Same, with a pause button. Stops at the first touch, and is off with less motion | Done |
+| V-07 | Opening cards, all | Outlined pill button under a short line | Button | `packages/ui` Button | Done |
 | V-08 | Fibre hero, 0:00 | Light grey stage in a rounded frame, warm light under it | Colour | New ready-made design "Daylight", also the base for the light theme | Planned |
-| V-09 | Fibre hero, 0:00 | Menu stacked on the right, arrows after each word | Navigation | Footer links P-15 and phone menu sheet | Planned |
-| V-10 | Fibre hero, 0:00 | Large empty space around one object | Spacing | Hero P-03 and section spacing values | Planned |
+| V-09 | Fibre hero, 0:00 | Menu stacked on the right, arrows after each word | Navigation | Footer links P-15 and phone menu sheet | Done |
+| V-10 | Fibre hero, 0:00 | Large empty space around one object | Spacing | Hero P-03 and section spacing values | Done |
 | V-11 | Fibre hero, 0:00 | Heading in mixed sizes with one slanted word | Type | Heading style in Settings, S "Headings" | Planned |
 | V-12 | Fibre hero, 0:00 | Labels (A) and (B) | Style | None | Skip: my content has no A and B, so the labels would mean nothing |
-| V-13 | Fibre hero, 0:00 to 0:02 | Bundle of fibres with glowing tips splits open | Animation | P-03: 463 strands, one for each project, `lights/engine.js` and `lights/painter.js` | Planned |
-| V-14 | Fibre hero, 0:02 to 0:04 | Fibres break up and fan into an arch | Animation | Between P-03 and P-04, while scrolling | Planned |
-| V-15 | Fibre hero, 0:04 to 0:05 | Fibres close into a ring like an iris | Animation | P-07, around the skill globe | Planned |
-| V-16 | Fibre hero, 0:05 | Heading line by line, then text, then button | Animation | Order of arrival on every page header | Planned |
-| V-17 | Glass sidebar, 0:00 | Icons grow as the pointer passes, like a dock | Hover | Header P-14 on desktop | Planned |
-| V-18 | Glass sidebar, 0:00 | Label with a shortcut key next to an icon | Function | Header P-14, with shortcuts that really work | Planned |
-| V-19 | Glass sidebar, 0:01 | Chosen item is a white pill that slides in 0.2 s | Animation | `packages/ui` SlidingPill: header, tabs, filters, Settings | Planned |
+| V-13 | Fibre hero, 0:00 to 0:02 | Bundle of fibres with glowing tips splits open | Animation | P-03: 463 strands, one for each project, `lights/engine.js` and `lights/painter.js` | Done |
+| V-14 | Fibre hero, 0:02 to 0:04 | Fibres break up and fan into an arch | Animation | Between P-03 and P-04, while scrolling | Done |
+| V-15 | Fibre hero, 0:04 to 0:05 | Fibres close into a ring like an iris | Animation | P-07, around the skill globe | Done |
+| V-16 | Fibre hero, 0:05 | Heading line by line, then text, then button | Animation | Order of arrival on every page header | Done |
+| V-17 | Glass sidebar, 0:00 | Icons grow as the pointer passes, like a dock | Hover | Header P-14 on desktop | Done |
+| V-18 | Glass sidebar, 0:00 | Label with a shortcut key next to an icon | Function | Header P-14, with shortcuts that really work | Done |
+| V-19 | Glass sidebar, 0:01 | Chosen item is a white pill that slides in 0.2 s | Animation | `packages/ui` SlidingPill: header, tabs, filters, Settings | Done |
 | V-20 | Glass sidebar, 0:01 | Bar opens in 0.4 s, labels appear at the end | Animation | Settings section list P-23 | Planned |
 | V-21 | Glass sidebar, 0:02 | Chosen item joins the panel beside it with inward corners | Layout | Settings P-23 | Planned |
 | V-22 | Glass sidebar, 0:02 to 0:04 | Tools in the second column change one after another | Animation | Settings P-23 | Planned |
-| V-23 | Glass sidebar, all | Shine follows the pointer over a row | Hover | `packages/ui` glass, on buttons, rows and cards | Planned |
-| V-24 | Glass sidebar, 0:03 | Item opens a list, with a count | Function | Projects in the phone menu: three shelves with real counts | Planned |
-| V-25 | Glass sidebar, 0:04 | Projects with coloured dots | Style | Shelf filter on P-16 | Planned |
+| V-23 | Glass sidebar, all | Shine follows the pointer over a row | Hover | `packages/ui` glass, on buttons, rows and cards | Done |
+| V-24 | Glass sidebar, 0:03 | Item opens a list, with a count | Function | Projects in the phone menu: three shelves with real counts | Done |
+| V-25 | Glass sidebar, 0:04 | Projects with coloured dots | Style | Shelf filter on P-16 | Done |
 | V-26 | Glass sidebar, 0:04 | Card with a progress ring | Function | N-04, projects you have opened | Planned only if N-04 is approved |
-| V-27 | Glass sidebar, 0:04 | Person at the bottom of the bar | Function | Profile card, opened from the name in the header | Planned |
-| V-28 | 3D scroll, 0:00 to 0:02 | Curved glass cards circle a column of points | Animation | P-16: the three shelves, `CollectionShelf.jsx` | Planned |
-| V-29 | 3D scroll, 0:03 to 0:06 | Shape over water that mirrors it | Animation | P-10: three discs over a water line | Planned |
-| V-30 | 3D scroll, 0:06 to 0:08 | Camera goes under water to a wall of light dots | Animation | P-09: scores on a dotted light panel | Planned |
-| V-31 | 3D scroll, 0:08 to 0:10 | Burst of golden points | Animation | Sparks on tap, end of the ball game | Live already |
-| V-32 | 3D scroll, 0:10 to 0:13 | Medal hanging from a thread | Animation | P-09: one medal, with the number of certificates. Not on the certificate page | Planned |
-| V-33 | 3D scroll, all | Small pill menu | Navigation | Header P-14 | Planned |
-| V-34 | 3D scroll, all | Own handle at the side while scrolling | Scroll | Section handle on the home page: names of sections, can be tapped. The normal scroll bar stays | Planned |
-| V-35 | 3D scroll, all | Scrolling moves the camera through one scene | Scroll | The strands of P-03 lead from section to section | Planned |
-| V-36 | Violet strands, 0:00 | Beam enters at the left edge and fans out in 0.9 s | Animation | P-03, right after the doors open | Planned |
-| V-37 | Violet strands, 0:01 | Heading decodes letter by letter in 0.75 s | Text | Typed line in P-03, page titles | Planned |
-| V-38 | Violet strands, 0:02 | Light button grows from a dot in 0.35 s, second button after it | Button | P-03 and P-13 | Planned |
-| V-39 | Violet strands, 0:02 | Menu items drop in one by one | Navigation | Header, first visit only | Planned |
-| V-40 | Violet strands, 0:09 to 0:12 | Fan narrows to one slanted line while scrolling | Scroll | P-03 to P-04 | Planned |
-| V-41 | Violet strands, 0:14 to 0:16 | Net shaped like an hourglass | Animation | New shape in S "Shape", used in P-04 | Planned |
-| V-42 | Violet strands, 0:16 to 0:17 | Ribbon makes a loop and the view passes through | Animation | P-05 to P-06, desktop only | Planned |
+| V-27 | Glass sidebar, 0:04 | Person at the bottom of the bar | Function | Profile card, opened from the name in the header | Done |
+| V-28 | 3D scroll, 0:00 to 0:02 | Curved glass cards circle a column of points | Animation | P-16: the three shelves, `CollectionShelf.jsx` | Done |
+| V-29 | 3D scroll, 0:03 to 0:06 | Shape over water that mirrors it | Animation | P-10: three discs over a water line | Done |
+| V-30 | 3D scroll, 0:06 to 0:08 | Camera goes under water to a wall of light dots | Animation | P-09: scores on a dotted light panel | Done |
+| V-31 | 3D scroll, 0:08 to 0:10 | Burst of golden points | Animation | Sparks on tap, end of the ball game | Kept as it is |
+| V-32 | 3D scroll, 0:10 to 0:13 | Medal hanging from a thread | Animation | P-09: one medal, with the number of certificates. Not on the certificate page | Done |
+| V-33 | 3D scroll, all | Small pill menu | Navigation | Header P-14 | Done |
+| V-34 | 3D scroll, all | Own handle at the side while scrolling | Scroll | Section handle on the home page: names of sections, can be tapped. The normal scroll bar stays | Done |
+| V-35 | 3D scroll, all | Scrolling moves the camera through one scene | Scroll | The strands of P-03 lead from section to section | Done |
+| V-36 | Violet strands, 0:00 | Beam enters at the left edge and fans out in 0.9 s | Animation | P-03, right after the doors open | Done |
+| V-37 | Violet strands, 0:01 | Heading decodes letter by letter in 0.75 s | Text | Typed line in P-03, page titles | Done |
+| V-38 | Violet strands, 0:02 | Light button grows from a dot in 0.35 s, second button after it | Button | P-03 and P-13 | Done |
+| V-39 | Violet strands, 0:02 | Menu items drop in one by one | Navigation | Header, first visit only | Done |
+| V-40 | Violet strands, 0:09 to 0:12 | Fan narrows to one slanted line while scrolling | Scroll | P-03 to P-04 | Done |
+| V-41 | Violet strands, 0:14 to 0:16 | Net shaped like an hourglass | Animation | New shape in S "Shape", used in P-04 | Done |
+| V-42 | Violet strands, 0:16 to 0:17 | Ribbon makes a loop and the view passes through | Animation | P-05 to P-06, desktop only | Done |
 | V-43 | Violet strands, 0:18 to 0:20 | Small iris grows until it fills the screen | Page change | New choice in S "Between pages" | Planned |
-| V-44 | Violet strands, 0:18 to 0:20 | Panel rises tilted and becomes flat | Animation | "How it works" window, project page previews | Planned |
-| V-45 | Violet strands, 0:19 | Numbers count up, bars grow | Animation | Counters in P-03 and P-09, real numbers only | Live already for numbers, planned for bars |
+| V-44 | Violet strands, 0:18 to 0:20 | Panel rises tilted and becomes flat | Animation | "How it works" window, project page previews | Done |
+| V-45 | Violet strands, 0:19 | Numbers count up, bars grow | Animation | Counters in P-03 and P-09, real numbers only | Done |
 | V-46 | Personal site, 0:00 to 0:03 | Dot jumps, letters fall and become a name | Animation | None | Skip: the site already opens with doors. A second opening would make people wait |
 | V-47 | Personal site, 0:04 | Portrait made of points that scatters | Animation | P-05 | Planned only if N-10 is approved, needs your photo |
-| V-48 | Personal site, all | Menu marks the current part, line shows how far you are | Navigation | Progress bar and current page in the header | Live already |
-| V-49 | Personal site, middle | Words light up while scrolling | Scroll | P-05 | Live already |
-| V-50 | Personal site, middle | Moving rows of technology names | Scroll | P-07 | Live already |
-| V-51 | Personal site, middle | Rows change to the opposite colours on hover | Hover | "More on GitHub" rows | Live already |
+| V-48 | Personal site, all | Menu marks the current part, line shows how far you are | Navigation | Progress bar and current page in the header | Kept as it is |
+| V-49 | Personal site, middle | Words light up while scrolling | Scroll | P-05 | Kept as it is |
+| V-50 | Personal site, middle | Moving rows of technology names | Scroll | P-07 | Kept as it is |
+| V-51 | Personal site, middle | Rows change to the opposite colours on hover | Hover | "More on GitHub" rows | Kept as it is |
 | V-52 | Personal site, middle | Projects alternate left and right | Layout | None | Skip: V-01 shows the same projects with one clear focus |
-| V-53 | Personal site, end | Brick game made of words | Function | P-12 | Live already |
-| V-54 | Personal site, end | Contact block and back to top | Section | P-13 and P-15 | Live already |
-| V-55 | Screenshot 1 | Profile card with thick white frame, picture, role, two numbers, pill button | Card | Profile card, with true numbers. No "verified" sign, because nobody verified it | Planned |
-| V-56 | Screenshot 2 | Soft raised card, glass label, sunken facts, round arrow button | Card | `ProjectCard.jsx` | Planned |
-| V-57 | Screenshot 3 | Buttons in every state | Button | `packages/ui` Button: rest, hover, focus, pressed, loading, disabled | Planned |
-| V-58 | Screenshot 3 | Text field, search with suggestions, list, checkbox, switch, tabs | Form | `packages/ui`, used in P-16 and P-23 | Planned |
-| V-59 | Screenshot 3 | Success message, window, stacked cards | Feedback | `packages/ui` Toast and Dialog | Planned |
-| V-60 | Screenshot 4 | Glossy pills, rainbow edges, ring cards | Style | Edge light on the main button and the chosen pill only | Planned |
+| V-53 | Personal site, end | Brick game made of words | Function | P-12 | Kept as it is |
+| V-54 | Personal site, end | Contact block and back to top | Section | P-13 and P-15 | Kept as it is |
+| V-55 | Screenshot 1 | Profile card with thick white frame, picture, role, two numbers, pill button | Card | Profile card, with true numbers. No "verified" sign, because nobody verified it | Done |
+| V-56 | Screenshot 2 | Soft raised card, glass label, sunken facts, round arrow button | Card | `ProjectCard.jsx` | Done |
+| V-57 | Screenshot 3 | Buttons in every state | Button | `packages/ui` Button: rest, hover, focus, pressed, loading, disabled | Done |
+| V-58 | Screenshot 3 | Text field, search with suggestions, list, checkbox, switch, tabs | Form | `packages/ui`, used in P-16 and P-23 | Done |
+| V-59 | Screenshot 3 | Success message, window, stacked cards | Feedback | `packages/ui` Toast and Dialog | Done |
+| V-60 | Screenshot 4 | Glossy pills, rainbow edges, ring cards | Style | Edge light on the main button and the chosen pill only | Done |
 | V-61 | Screenshots 5 and 6 | Colour tiles with a shadow in their own colour, crystal slab | Style | Palette tiles in Settings | Planned |
 | V-62 | Screenshots 5 and 6 | Row of steps for blur, corners, shadow, highlight | Function | Step chips in Settings | Planned |
-| V-63 | Screenshot 7 | Frosted panel, search with round button, two-part switch, slanted light with long soft shadows | Style | Glass values in `packages/ui`, search on P-16 | Planned |
-| V-64 | Earlier video: particle ball | Count to 100, violet beam, ball that changes shape, sliding cards | Animation | Opening, P-04, ready-made design orbit-studio | Live already |
-| V-65 | Earlier video: light strands | Lime strands and a diagram of steps | Animation | Ready-made design light-stream | Live already |
-| V-66 | Earlier video: red door | Line of light opens like a door, large name, ring, doorway with words | Animation | Opening, P-13, ready-made design red-door | Live already |
+| V-63 | Screenshot 7 | Frosted panel, search with round button, two-part switch, slanted light with long soft shadows | Style | Glass values in `packages/ui`, search on P-16 | Done |
+| V-64 | Earlier video: particle ball | Count to 100, violet beam, ball that changes shape, sliding cards | Animation | Opening, P-04, ready-made design orbit-studio | Kept as it is |
+| V-65 | Earlier video: light strands | Lime strands and a diagram of steps | Animation | Ready-made design light-stream | Kept as it is |
+| V-66 | Earlier video: red door | Line of light opens like a door, large name, ring, doorway with words | Animation | Opening, P-13, ready-made design red-door | Kept as it is |
 | V-67 | All videos | Loading: only the count to 100 is shown | Loading | Opening has it. Other loading shapes are my own design, P-29 | Planned |
 | V-68 | All videos | Phone versions are not shown in any of them | Mobile | My own design: bar at the bottom, cards that can be swiped, sheets, fewer strands | Planned |
 

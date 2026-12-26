@@ -1,12 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { LoaderOverlay, LoadSpinner } from "@portfolio/ui/LoadSpinner";
+import { LoaderOverlay } from "@portfolio/ui/LoadSpinner";
 import CodePlate from "@portfolio/ui/CodePlate";
-import { ProjectWorkspace } from "./ProjectWorkspace";
 import HeroWords from "@portfolio/ui/HeroWords";
+import Icon from "@portfolio/ui/Icon";
+import Skeleton from "@portfolio/ui/Skeleton";
+import { Segments } from "@portfolio/ui/controls";
+import { ProjectWorkspace } from "./ProjectWorkspace";
 import FeatureRail from "./FeatureRail";
+import PageHead from "./site/PageHead";
 import { PLAYGROUND_THEME_OPTIONS } from "../config/themeSync";
 import "../styles/project-page.css";
-import "../styles/project-detail-look.css";
 
 function resultOutput(result) {
   if (!result) return "";
@@ -18,70 +21,29 @@ function caseInput(testCase) {
   return typeof testCase.input === "string" ? testCase.input : "";
 }
 
-function DetailState({ title, message, onRetry, isLoading = false, loader }) {
+function DetailError({ title, message, onRetry }) {
   return (
     <section className="lab-section">
       <div className="lab-workspace-wide">
-        <div
-          className={`lab-detail-state${isLoading ? " is-loading" : ""}`}
-          role={onRetry ? "alert" : "status"}
-          aria-busy={isLoading || undefined}
-        >
-          {isLoading && (
-            <div className="lab-detail-state-spinner" aria-hidden="true">
-              <LoadSpinner settings={loader} label="Loading project data" size="lg" />
-            </div>
-          )}
+        <div className="lab-detail-state" role="alert">
           <strong>{title}</strong>
           <p>{message}</p>
-          {onRetry && <button className="ui-button is-primary" type="button" onClick={onRetry}>Try again</button>}
+          <button className="ui-button is-primary" type="button" onClick={onRetry}>Try again</button>
         </div>
       </div>
     </section>
   );
 }
 
-function DeviceGlyph({ width }) {
-  const common = {
-    "aria-hidden": true,
-    fill: "none",
-    stroke: "currentColor",
-    strokeLinecap: "round",
-    strokeLinejoin: "round",
-    strokeWidth: 1.8,
-    viewBox: "0 0 24 24",
-  };
-  if (width < 600) return <svg {...common}><rect x="7" y="2.5" width="10" height="19" rx="2.4" /><path d="M10.5 18.5h3" /></svg>;
-  if (width < 900) return <svg {...common}><rect x="4.5" y="2.5" width="15" height="19" rx="2.6" /><path d="M10 18.5h4" /></svg>;
-  return <svg {...common}><rect x="3" y="4.5" width="18" height="12" rx="2" /><path d="M8.5 20h7M12 16.5V20" /></svg>;
-}
-
-function DeviceToggle({ devices, value, onChange }) {
-  return (
-    <div className="device-toggle" role="group" aria-label="Preview size">
-      {devices.map((device) => (
-        <button
-          key={device.id}
-          type="button"
-          className={`device-toggle-option${value === device.id ? " active" : ""}`}
-          aria-pressed={value === device.id}
-          onClick={() => onChange(device.id)}
-          title={`${device.label} · ${device.range}`}
-        >
-          <span className="device-toggle-glyph"><DeviceGlyph width={device.width} /></span>
-          <span className="device-toggle-copy">
-            <span>{device.label}</span>
-            <small>{device.range}</small>
-          </span>
-        </button>
-      ))}
-    </div>
-  );
+// A visitor starts at the largest screen that is not larger than their own.
+function firstDevice(devices) {
+  const wide = devices.find((device) => device.id === "large") || devices[0];
+  if (window.innerWidth >= 992) return wide.id;
+  return (devices.filter((device) => device.width <= window.innerWidth).at(-1) || devices[0]).id;
 }
 
 function ReactPreview({ project, devices, copy, loader }) {
-  const initialDevice = devices.find((device) => device.id === "large")?.id || devices[0]?.id;
-  const [deviceId, setDeviceId] = useState(initialDevice);
+  const [deviceId, setDeviceId] = useState(() => firstDevice(devices));
   const [stageWidth, setStageWidth] = useState(0);
   const [ready, setReady] = useState(false);
   const stageRef = useRef(null);
@@ -141,22 +103,21 @@ function ReactPreview({ project, devices, copy, loader }) {
   }, [deviceId, project.id]);
 
   return (
-    <section className="lab-workspace-section lab-preview-section" id="preview">
+    <section className="lab-workspace-section lab-preview-section" id="preview" aria-labelledby="preview-title">
       <div className="lab-workspace-wide">
-        <header className="lab-section-heading">
-          <div>
-            <p className="lab-eyebrow">{copy.previewEyebrow}</p>
-            <h2>{copy.previewTitle}</h2>
-          </div>
-          <p className="lab-section-note">{copy.previewNote}</p>
-        </header>
         <div className="lab-workspace-panel lab-build-panel">
           <div className="lab-build-toolbar">
-            <div className="lab-build-meta">
-              <span className="lab-build-dot" aria-hidden="true" />
-              <span>{project.collectionLabel} · supplied React component</span>
-            </div>
-            <DeviceToggle devices={devices} value={deviceId} onChange={setDeviceId} />
+            <h2 id="preview-title">{copy.previewTitle}</h2>
+            <Segments
+              label="Screen size"
+              hideLabel
+              options={devices.map(({ id, label, width }) => ({ id, label: <>{label}<small>{width} px</small></> }))}
+              value={deviceId}
+              onChange={setDeviceId}
+            />
+            <a className="ui-round is-small" href={previewUrl} target="_blank" rel="noreferrer" aria-label={copy.openInNewTab} title={copy.openInNewTab}>
+              <Icon name="out" size={18} />
+            </a>
           </div>
           <div className="lab-build-stage" ref={stageRef}>
             <div className="device-frame-sizer" style={{ width: frameWidth * scale, height: frameHeight * scale }}>
@@ -179,7 +140,6 @@ function ReactPreview({ project, devices, copy, loader }) {
               </div>
             </div>
           </div>
-          <p className="lab-build-caption">{copy.sourceNote}</p>
         </div>
       </div>
     </section>
@@ -198,40 +158,18 @@ function PythonWorkspace({ project, loader, siteMode, playgroundTheme, onPlaygro
 
   return (
     <>
-      <section className="lab-workspace-section" id="workspace">
+      <section className="lab-workspace-section" id="workspace" aria-labelledby="workspace-title">
         <div className="lab-workspace-wide">
           <header className="lab-section-heading">
-            <div>
-              <p className="lab-eyebrow">The playground</p>
-              <h2>Live playground</h2>
-            </div>
-            <p className="lab-section-note lab-workspace-heading-side">
-              The supplied solution is already loaded and runs automatically in your browser through Pyodide.
-            </p>
-            {/* The playground carries its own switch, so the site offers the matching choice here:
-                follow the portfolio, or pin this one area to a theme of its own. */}
-            <div className="lab-theme-sync" role="group" aria-label="Playground theme">
-              <span className="lab-theme-sync-label">Playground theme</span>
-              <span className="lab-theme-sync-options">
-                {PLAYGROUND_THEME_OPTIONS.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    className="lab-theme-sync-option"
-                    aria-pressed={playgroundTheme === option.value}
-                    title={option.hint}
-                    onClick={() => onPlaygroundThemeChange?.(option.value)}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </span>
-              <span className="lab-theme-sync-state" aria-live="polite">
-                {playgroundTheme === "follow"
-                  ? `Following the site — currently ${siteMode === "dark" ? "dark" : "light"}`
-                  : `Pinned to ${playgroundTheme}`}
-              </span>
-            </div>
+            <h2 id="workspace-title">Run it here</h2>
+            <p className="lab-section-note">My solution is loaded and has already run once. Change anything and run it again.</p>
+            <Segments
+              label="Playground theme"
+              hideLabel
+              options={PLAYGROUND_THEME_OPTIONS.map(({ value, label }) => ({ id: value, label }))}
+              value={playgroundTheme}
+              onChange={(value) => onPlaygroundThemeChange?.(value)}
+            />
           </header>
           <div className="lab-workspace-panel">
             <ProjectWorkspace
@@ -246,15 +184,12 @@ function PythonWorkspace({ project, loader, siteMode, playgroundTheme, onPlaygro
         </div>
       </section>
 
-      <section className="lab-section lab-tests-section">
+      <section className="lab-section lab-tests-section" id="tests">
         <div className="lab-workspace-wide">
           <header className="lab-section-heading">
-            <div>
-              <p className="lab-eyebrow">Tests</p>
-              <h2>Test cases</h2>
-            </div>
+            <h2>Test cases</h2>
             <div className="lab-test-badges">
-              {tests.derived && <span className="lab-badge lab-badge-derived">Derived from tutorial</span>}
+              {tests.derived && <span className="lab-badge">Derived from tutorial</span>}
               {testCases.every((testCase) => !caseInput(testCase).trim()) && (
                 <span className="lab-badge">No input required</span>
               )}
@@ -263,12 +198,12 @@ function PythonWorkspace({ project, loader, siteMode, playgroundTheme, onPlaygro
           {tests.note && <p className="lab-section-note lab-tests-note">{tests.note}</p>}
           {testCases.length === 0 ? (
             <div className="lab-empty-tests">
-              <strong>No test cases are available for this project yet.</strong>
-              <p>The workspace can still run any code you write, but no expected output has been supplied.</p>
+              <strong>This project has no test cases yet.</strong>
+              <p>The playground still runs any code you write.</p>
             </div>
           ) : (
             <div className="lab-test-grid">
-              {testCases.map((testCase, index) => {
+              {testCases.map((testCase) => {
                 const result = results.find((item) => item.caseId === testCase.id);
                 const input = caseInput(testCase);
                 const resultState = !status
@@ -279,7 +214,6 @@ function PythonWorkspace({ project, loader, siteMode, playgroundTheme, onPlaygro
                 return (
                   <article className={`lab-test-card is-${resultState}`} key={testCase.id}>
                     <div className="lab-test-card-heading">
-                      <span className="lab-test-number">{String(index + 1).padStart(2, "0")}</span>
                       <h3>{testCase.name}</h3>
                       <span className={`lab-test-state state-${resultState}`}>
                         {resultState === "passed" ? "Passed" : resultState === "failed" ? "Failed" : resultState === "not-run" ? "Not run" : "Waiting"}
@@ -317,11 +251,7 @@ function PythonWorkspace({ project, loader, siteMode, playgroundTheme, onPlaygro
       <section className="lab-section lab-description-section" id="description">
         <div className="lab-workspace-wide">
           <header className="lab-section-heading">
-            <div>
-              <p className="lab-eyebrow">Project description</p>
-              <h2>How {project.title} works</h2>
-            </div>
-            <span className="lab-badge">{data.language || "Python 3.10"}</span>
+            <h2>How {project.title} works</h2>
           </header>
           <div className="lab-description-grid">
             <div className="lab-description-copy">
@@ -339,9 +269,9 @@ function PythonWorkspace({ project, loader, siteMode, playgroundTheme, onPlaygro
               {brief.note && <p className="lab-brief-note">{brief.note}</p>}
             </div>
             <aside className="lab-output-card">
-              <p className="lab-eyebrow">Expected output</p>
-              <pre>{brief.expectedOutput || testCases[0]?.expectedOutput || "(not supplied)"}</pre>
-              <p>This is the exact value the supplied program prints. The live value above comes from a real Python run in your browser.</p>
+              <h3>What it prints</h3>
+              <pre>{brief.expectedOutput || testCases[0]?.expectedOutput || "(nothing)"}</pre>
+              <p>The playground above runs the same program in your browser.</p>
             </aside>
           </div>
         </div>
@@ -351,54 +281,13 @@ function PythonWorkspace({ project, loader, siteMode, playgroundTheme, onPlaygro
         <section className="lab-section lab-instructions-section">
           <div className="lab-workspace-wide">
             <header className="lab-section-heading">
-              <div>
-                <p className="lab-eyebrow">Working in the playground</p>
-                <h2>Instructions</h2>
-              </div>
+              <h2>Working in the playground</h2>
             </header>
             <ol className="lab-instructions">{instructions.map((instruction) => <li key={instruction}>{instruction}</li>)}</ol>
           </div>
         </section>
       )}
     </>
-  );
-}
-
-function ReactAbout({ project, copy }) {
-  return (
-    <section className="lab-section lab-description-section" id="description">
-      <div className="lab-workspace-wide">
-        <header className="lab-section-heading">
-          <div>
-            <p className="lab-eyebrow">{copy.aboutEyebrow}</p>
-            <h2>{copy.aboutTitle}</h2>
-          </div>
-          <span className="lab-badge">{project.collectionLabel}</span>
-        </header>
-        <div className="lab-description-grid">
-          <div className="lab-description-copy">
-            <p className="lab-lead">{project.description}</p>
-            <section className="lab-brief-section">
-              <h3>What this preview is</h3>
-              <p>{copy.previewNote} {copy.sourceNote}</p>
-            </section>
-            <section className="lab-brief-section">
-              <h3>Built with</h3>
-              <ul>{(project.technologies || []).map((technology) => <li key={technology}>{technology}</li>)}</ul>
-            </section>
-          </div>
-          <aside className="lab-output-card">
-            <p className="lab-eyebrow">{copy.factsLabel}</p>
-            <dl className="lab-detail-facts">
-              <div><dt>{copy.collection}</dt><dd>{project.collectionLabel}</dd></div>
-              <div><dt>{copy.category}</dt><dd>{project.category}</dd></div>
-              <div><dt>Practice</dt><dd>{project.practiceLabel}</dd></div>
-              <div><dt>{copy.previewType}</dt><dd>{copy.previewReact}</dd></div>
-            </dl>
-          </aside>
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -429,81 +318,62 @@ export default function ProjectDetail({
 }) {
   const fullProject = detail || project;
   const data = fullProject.data || {};
-  const eyebrow = [...new Set([fullProject.collectionLabel, fullProject.category].filter(Boolean))].join(" · ");
+  const isPython = fullProject.previewType === "python";
   const pythonFacts = Array.isArray(data.facts) ? data.facts : [];
-  const facts = fullProject.previewType === "python" && pythonFacts.length > 0
+  const facts = isPython && pythonFacts.length > 0
     ? pythonFacts
     : [
       { label: copy.collection, value: fullProject.collectionLabel },
-      { label: copy.category, value: fullProject.category },
       { label: "Practice", value: fullProject.practiceLabel },
-      { label: copy.previewType, value: copy.previewReact },
-    ];
+    ].filter((fact) => fact.value);
+  const factValues = facts.map((fact) => fact.value);
+  const technologies = (fullProject.technologies || []).filter((technology) => !factValues.includes(technology));
   const navigate = (event, destination) => {
     if (onNavigate) onNavigate(event, destination);
   };
   const previewDevices = devices?.[fullProject.deviceSet] || devices?.static || [];
-  const posterSrc = fullProject.thumbnail || fullProject.image || "";
-  const initials = String(fullProject.title || "").split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
 
   return (
     <main className="lab-main">
-      <section className="lab-hero lab-detail-hero">
-        <span className="lab-hero-glow" aria-hidden="true" />
-        <div className="lab-workspace-wide">
-          <a className="lab-back-link" href={backHref} onClick={(event) => (onBack ? onBack(event) : navigate(event, backHref))}>
-            <span aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M19 12H5m7 7-7-7 7-7" />
-              </svg>
-            </span>
-            {backLabel || copy.backToCatalog}
-          </a>
-          <div className="lab-hero-grid">
-            <div className="lab-hero-copy">
-              <p className="lab-eyebrow">{eyebrow}</p>
-              <h1><HeroWords text={fullProject.title} /></h1>
-              <p className="lab-hero-summary">{fullProject.description}</p>
-              <ul className="lab-hero-tech" aria-label={`${fullProject.title} technologies`}>
-                {(fullProject.technologies || []).map((technology) => <li key={technology}>{technology}</li>)}
-              </ul>
-              <div className="lab-hero-poster-frame">
-              {/* The other projects on the same shelf circle this one. */}
-              <i className="poster-ring" data-lights="ring" data-lights-group={fullProject.collection} aria-hidden="true" />
-              <div className={`lab-hero-poster${posterSrc ? "" : fullProject.cardCode ? " is-code" : " is-placeholder"}`}>
-                {posterSrc ? (
-                  <img src={posterSrc} alt="" loading="lazy" />
-                ) : fullProject.cardCode ? (
-                  <CodePlate code={fullProject.cardCode} output={fullProject.cardOutput} language={fullProject.language} />
-                ) : (
-                  <span className="lab-hero-poster-monogram" aria-hidden="true">{initials}</span>
-                )}
-                <span className="lab-hero-poster-tag" aria-hidden="true">{fullProject.collectionLabel || "Build"}</span>
-              </div>
-              </div>
-            </div>
-            <dl className="lab-facts" aria-label={`${fullProject.title} project facts`}>
-              {facts.map((fact) => (
-                <div key={`${fact.label}-${fact.value}`}>
-                  <dt>{fact.label}</dt>
-                  <dd>{fact.value}</dd>
-                </div>
-              ))}
-            </dl>
+      <PageHead
+        className="lab-detail-hero"
+        gridClassName="lab-hero-grid"
+        title={<HeroWords text={fullProject.title} />}
+        lead={fullProject.description}
+        back={{ href: backHref, label: backLabel || copy.backToCatalog, onClick: onBack }}
+        onNavigate={navigate}
+        aside={isPython && fullProject.cardCode && (
+          <div className="lab-hero-aside">
+            {/* The other projects on the same shelf circle this one. */}
+            <i className="poster-ring" data-lights="ring" data-lights-group={fullProject.collection} aria-hidden="true" />
+            <CodePlate code={fullProject.cardCode} output={fullProject.cardOutput} language={fullProject.language} />
           </div>
+        )}
+      >
+        <div className="lab-detail-line">
+          <dl className="lab-facts" aria-label={`Facts about ${fullProject.title}`}>
+            {facts.map((fact) => (
+              <div key={`${fact.label}-${fact.value}`}>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {technologies.length > 0 && (
+            <ul className="ui-chips lab-hero-tech" aria-label={`${fullProject.title} is built with`}>
+              {technologies.map((technology) => <li className="ui-chip" key={technology}>{technology}</li>)}
+            </ul>
+          )}
         </div>
-      </section>
+      </PageHead>
 
       {isLoading && (
-        <DetailState
-          title="Loading project"
-          message="Fetching the supplied project data."
-          isLoading
-          loader={loader}
-        />
+        <section className="lab-section">
+          <div className="lab-workspace-wide"><Skeleton label="Loading project" lines={[30]} cards={1} /></div>
+        </section>
       )}
-      {!isLoading && error && <DetailState title={copy.previewError} message={error} onRetry={onRetry} />}
-      {!isLoading && !error && detail && fullProject.previewType === "python" && (
+      {!isLoading && error && <DetailError title={copy.previewError} message={error} onRetry={onRetry} />}
+      {!isLoading && !error && detail && isPython && (
         <PythonWorkspace
           project={fullProject}
           loader={loader}
@@ -513,22 +383,15 @@ export default function ProjectDetail({
           onPlaygroundThemeSwitched={onPlaygroundThemeSwitched}
         />
       )}
-      {!isLoading && !error && detail && fullProject.previewType !== "python" && (
-        <>
-          <ReactPreview project={fullProject} devices={previewDevices} copy={copy} loader={loader} />
-          <ReactAbout project={fullProject} copy={copy} />
-        </>
+      {!isLoading && !error && detail && !isPython && (
+        <ReactPreview project={fullProject} devices={previewDevices} copy={copy} loader={loader} />
       )}
 
       {relatedProjects.length > 0 && (
         <section className="lab-section lab-related-section" aria-labelledby="lab-related-title">
           <div className="lab-workspace-wide">
             <header className="lab-section-heading">
-              <div>
-                <p className="lab-eyebrow">Same shelf</p>
-                <h2 id="lab-related-title">More from {fullProject.collectionLabel || "this collection"}</h2>
-              </div>
-              <p className="lab-section-note">Slide through the rest of the collection, or use the arrows.</p>
+              <h2 id="lab-related-title">More from {fullProject.collectionLabel || "this collection"}</h2>
             </header>
             <FeatureRail
               projects={relatedProjects}
@@ -544,17 +407,17 @@ export default function ProjectDetail({
       )}
 
       {!isLoading && detail && (previousProject || nextProject) && (
-        <nav className="lab-project-nav" aria-label="Project navigation">
+        <nav className="lab-project-nav" aria-label="Projects before and after">
           <div className="lab-workspace-wide lab-project-nav-inner">
             {previousProject ? (
               <a href={previousProject.route} onClick={(event) => navigate(event, previousProject.route)}>
-                <span>{copy.previousProject}</span>
+                <span><Icon name="left" size={16} />{copy.previousProject}</span>
                 <strong>{previousProject.title}</strong>
               </a>
             ) : <span />}
             {nextProject ? (
               <a className="is-next" href={nextProject.route} onClick={(event) => navigate(event, nextProject.route)}>
-                <span>{copy.nextProject}</span>
+                <span>{copy.nextProject}<Icon name="right" size={16} /></span>
                 <strong>{nextProject.title}</strong>
               </a>
             ) : <span />}

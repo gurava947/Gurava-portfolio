@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 
 const BASE = readFileSync("src/styles/site-look.css", "utf8");
 const STUDIO = readFileSync("src/styles/site-look-studio.css", "utf8");
-const DETAIL = readFileSync("src/styles/project-detail-look.css", "utf8");
+const DETAIL = readFileSync("src/styles/project-page.css", "utf8");
 
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 
@@ -48,11 +48,11 @@ describe("hero word wrapping", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("keeps the hero band clipped so the glow cannot push the page sideways", () => {
+  it("keeps the hero band clipped so the ring cannot push the page sideways", () => {
     // Wrapping is what keeps the title inside the box; the box still has to clip, because
-    // `.lab-hero-glow` is inset by -12% and -46% on purpose.
+    // `.poster-ring` reaches past its frame on purpose.
     const rule = ruleFor(DETAIL, ".lab-detail-hero");
-    expect(rule, ".lab-detail-hero must still exist in project-detail-look.css").toBeTruthy();
+    expect(rule, ".lab-detail-hero must still exist in project-page.css").toBeTruthy();
     const body = strip(DETAIL).match(/\.lab-detail-hero\s*\{([^{}]*)\}/)[1];
     expect(body).toMatch(/overflow:\s*hidden/);
   });

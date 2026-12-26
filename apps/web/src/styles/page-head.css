@@ -1,0 +1,118 @@
+/* The top of every page but the home page. */
+.page-head {
+  position: relative;
+  padding: clamp(28px, 4.5vw, 64px) 0 clamp(20px, 3vw, 36px);
+}
+
+.page-back {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 clamp(14px, 2vw, 26px) -4px;
+  padding: 4px;
+  border-radius: var(--radius-1);
+  color: var(--theme-muted-text);
+  font-size: var(--text-2);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page-back .ui-icon {
+  transition: transform var(--time-1) var(--ease-out);
+}
+
+.page-back:hover {
+  color: var(--theme-text);
+}
+
+.page-back:hover .ui-icon {
+  transform: translateX(-4px);
+}
+
+.page-back:focus-visible {
+  outline: 3px solid var(--focus-ring);
+}
+
+.page-head-grid {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 18px clamp(28px, 5vw, 80px);
+  align-items: end;
+}
+
+.page-head h1 {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--exp-display, var(--font-display));
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.page-head-line {
+  display: inline-block;
+  font-weight: inherit;
+}
+
+.page-head .lab-hero-summary {
+  max-width: 34rem;
+  margin: 0 0 0.35em;
+  font-size: var(--text-4);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+@media (max-width: 899.98px) {
+  .page-head-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Only moved, never hidden: the heading is the first thing a visitor waits for. */
+  :root[data-anim~="timeline"] :is(.page-head-line, .page-head .lab-hero-summary) {
+    animation: page-head-arrive var(--time-3) var(--ease-out) backwards;
+  }
+
+  :root[data-anim~="timeline"] .page-head h1 .page-head-line + .page-head-line {
+    animation-delay: 90ms;
+  }
+
+  :root[data-anim~="timeline"] .page-head .lab-hero-summary {
+    animation-delay: 180ms;
+  }
+}
+
+@keyframes page-head-arrive {
+  from { transform: translateY(34px) skewY(1.5deg); }
+}
+
+/* An address that leads nowhere: the numbers stand beside the words. */
+.missing-page .page-head-grid {
+  align-items: center;
+}
+
+.missing-page .lights-number {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+.missing-page .ui-search {
+  max-width: 520px;
+  margin-top: clamp(20px, 3vw, 36px);
+}
+
+.missing-page .lab-hero-actions {
+  margin-top: 24px;
+}
+
+@media (max-width: 899.98px) {
+  .missing-page .lights-number {
+    grid-row: 1;
+    grid-column: 1;
+  }
+}

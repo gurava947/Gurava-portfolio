@@ -14,8 +14,8 @@ export default function HomeCertificates({ copy, cardCopy, certificates, fx, onN
           <p className="section-note">{copy.note}</p>
         </header>
         <div className="lab-certificate-grid lab-home-certificate-grid">
-          {certificates.map((certificate, index) => (
-            <CertificateCard key={certificate.slug} certificate={certificate} copy={cardCopy} index={index} onNavigate={onNavigate} fx={fx} />
+          {certificates.map((certificate) => (
+            <CertificateCard key={certificate.slug} certificate={certificate} copy={cardCopy} onNavigate={onNavigate} fx={fx} />
           ))}
         </div>
         <div className="home-featured-action">

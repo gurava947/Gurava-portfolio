@@ -12,8 +12,8 @@
    * much artwork band is left above it for the deck. Both are re-declared per breakpoint because
    * the label wraps differently as the card narrows — see .collection-shelf-item and
    * .collection-shelf-glass, which both size themselves from these instead of guessing. */
-  --shelf-glass-height: 216px;
-  --shelf-art-band: 260px;
+  --shelf-glass-height: 168px;
+  --shelf-art-band: 192px;
   /* 3D Settings restates the total card height; the artwork band then takes whatever the frosted
    * label panel leaves, floored so a very short card still shows a usable print. With no override
    * the two tokens above decide both numbers, exactly as before. */
@@ -25,71 +25,6 @@
 
 .collection-shelf-window {
   position: relative;
-  padding: 10px 10px 5px;
-  border: 1px solid color-mix(in srgb, var(--theme-text) 11%, transparent);
-  border-radius: var(--radius-4);
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 34%), rgb(255 255 255 / 10%) 46%, rgb(255 255 255 / 4%)),
-    color-mix(in srgb, var(--theme-card-bg) 62%, transparent);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 58%), inset 0 -1px 0 rgb(255 255 255 / 7%), var(--shadow-3);
-  isolation: isolate;
-}
-
-.collection-shelf-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 1px 8px 7px;
-}
-
-.collection-shelf-dots {
-  display: inline-flex;
-  gap: 5px;
-  flex: 0 0 auto;
-  padding-right: 2px;
-}
-
-.collection-shelf-dots i {
-  width: 8px;
-  height: 8px;
-  border: 1px solid rgb(255 255 255 / 32%);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--theme-primary) 34%, var(--theme-card-bg));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 46%);
-}
-
-.collection-shelf-dots i:nth-child(2) {
-  background: color-mix(in srgb, #0891b2 34%, var(--theme-card-bg));
-}
-
-.collection-shelf-dots i:nth-child(3) {
-  background: color-mix(in srgb, #c2780a 34%, var(--theme-card-bg));
-}
-
-.collection-shelf-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--theme-muted-text);
-  font-size: var(--text-1);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.collection-shelf-label::before {
-  width: 22px;
-  height: 1px;
-  flex: 0 0 22px;
-  background: linear-gradient(90deg, var(--theme-primary), transparent);
-  content: "";
-}
-
-.collection-shelf-hint {
-  margin-left: auto;
-  color: var(--theme-muted-text);
-  font-size: var(--text-1);
 }
 
 .collection-shelf-buttons {
@@ -98,40 +33,7 @@
 }
 
 .collection-shelf-button {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  padding: 0;
-  border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--theme-card-bg) 68%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  color: var(--theme-text);
-  cursor: pointer;
-  transition: border-color var(--time-1) ease, background-color var(--time-1) ease, transform var(--time-1) ease, opacity var(--time-1) ease;
-}
-
-.collection-shelf-button svg {
-  width: 16px;
-  height: 16px;
-}
-
-.collection-shelf-button:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--theme-primary) 44%, transparent);
-  background: color-mix(in srgb, var(--theme-primary) 8%, var(--theme-card-bg));
-  transform: translateY(-1px);
-}
-
-.collection-shelf-button:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--theme-primary) 58%, white);
-  outline-offset: 2px;
-}
-
-.collection-shelf-button:disabled {
-  opacity: 0.34;
-  cursor: not-allowed;
+  flex: 0 0 auto;
 }
 
 .collection-shelf-viewport {
@@ -144,7 +46,8 @@
    * picked in 3D Settings, and an inline value outranks every fallback below it. Nothing picked
    * anywhere leaves the shipped `--shelf-window-width` in charge. */
   --shelf-gap: var(--shelf-3d-gap, var(--fr-gap, clamp(16px, 1.8vw, 26px)));
-  --shelf-window-width: 720px;
+  --shelf-per-view: min(3, var(--shelf-items, 3));
+  --shelf-window-width: calc((100% - (var(--shelf-per-view) - 1) * var(--shelf-gap)) / var(--shelf-per-view));
   /* One window at a time, the way the phone already does it: the card takes the track up to a
    * readable measure instead of the row dividing itself into ever narrower tiles. */
   --shelf-card-width: var(--shelf-3d-card-width, min(100%, var(--fr-card-width, var(--shelf-window-width))));
@@ -438,8 +341,8 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, transparent 8%, rgb(7 12 19 / 46%) 58%, rgb(7 12 19 / 62%) 100%),
-    linear-gradient(90deg, color-mix(in srgb, var(--collection-accent) 18%, transparent), transparent 52%);
+    linear-gradient(90deg, rgb(3 6 12 / 52%), transparent 24%, rgb(255 255 255 / 9%) 48%, transparent 74%, rgb(3 6 12 / 52%)),
+    linear-gradient(180deg, transparent 8%, rgb(7 12 19 / 46%) 58%, rgb(7 12 19 / 62%) 100%);
   content: "";
   pointer-events: none;
 }
@@ -582,29 +485,6 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   pointer-events: none;
 }
 
-.collection-shelf-topline {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  color: color-mix(in srgb, var(--collection-accent) 62%, var(--theme-muted-text));
-  font-family: var(--font-code);
-  font-size: var(--text-1);
-  font-weight: 750;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-/* The card's width is a Studio setting, so this row has to survive a panel only as wide as its own
- * type. Each side keeps to one line and loses its tail to an ellipsis rather than riding out over
- * the frosted panel's edge. */
-.collection-shelf-topline > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .collection-shelf-name {
   overflow: hidden;
   color: var(--theme-text);
@@ -618,43 +498,34 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
 }
 
 .collection-shelf-count {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
   color: var(--theme-muted-text);
-  font-size: var(--text-1);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--text-2);
+  font-weight: 600;
 }
 
 .collection-shelf-count b {
-  color: var(--collection-accent);
-  font-family: var(--font-display);
-  font-size: var(--text-5);
+  color: var(--theme-text);
   font-weight: 700;
-  letter-spacing: -0.05em;
-  line-height: 1;
 }
 
 .collection-shelf-desc {
   display: -webkit-box;
-  margin-top: 2px;
   overflow: hidden;
   color: var(--theme-muted-text);
-  font-size: var(--text-1);
-  line-height: 1.5;
+  font-size: var(--text-2);
+  line-height: 1.45;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
 .collection-shelf-cue {
-  margin-top: 4px;
-  color: var(--collection-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  color: color-mix(in srgb, var(--collection-accent) 60%, var(--theme-text));
   font-size: var(--text-1);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 700;
 }
 
 .collection-shelf-fade {
@@ -698,7 +569,12 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin: 0 20px 8px;
+  margin: 0 4px 8px;
+}
+
+/* Every shelf is in view, so there is nowhere to slide to. */
+.collection-shelf-foot.is-whole {
+  display: none;
 }
 
 .collection-shelf-foot .collection-shelf-progress {
@@ -747,7 +623,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
  * ride out over the glass. The miniature stops shrinking before the type does. */
 .collection-shelf.is-preview {
   --shelf-mini-width: min(100%, max(168px, calc(var(--shelf-3d-card-width, 720px) * 0.42)));
-  --shelf-card-total-height: calc(var(--shelf-3d-card-height, 476px) * 0.42);
+  --shelf-card-total-height: calc(var(--shelf-3d-card-height, 360px) * 0.42);
   --shelf-glass-height: 100px;
   --shelf-art-height: max(76px, calc(var(--shelf-card-total-height) - var(--shelf-glass-height)));
 }
@@ -809,11 +685,6 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
  * without losing anything the headline does not already say. */
 .collection-shelf.is-preview .collection-shelf-count b {
   font-size: var(--text-4);
-}
-
-.collection-shelf.is-preview .collection-shelf-topline {
-  gap: 6px;
-  font-size: 0.5rem;
 }
 
 /* Motion presets */
@@ -985,20 +856,6 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   }
 }
 
-.theme-dark .collection-shelf-window {
-  border-color: rgb(255 255 255 / 10%);
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 2%) 48%, transparent),
-    color-mix(in srgb, var(--theme-card-bg) 46%, transparent);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 12%), inset 0 -1px 0 rgb(255 255 255 / 3%), var(--shadow-4);
-}
-
-.theme-dark .collection-shelf-dots i {
-  border-color: rgb(255 255 255 / 18%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%);
-}
-
 .theme-dark .collection-shelf-card {
   box-shadow:
     var(--shadow-3);
@@ -1070,71 +927,28 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
 
 /* Tablet and small laptop — the same single sliding window, stepped down so it still has air on
    both sides and the card keeps its proportions instead of turning into a banner. */
-@media (max-width: 1199.98px) {
+@media (max-width: 1023.98px) {
   .collection-shelf-track {
-    --shelf-window-width: 620px;
-  }
-
-  .collection-shelf {
-    --shelf-glass-height: 196px;
-    --shelf-art-band: 226px;
-  }
-}
-
-/* Extra-large — here there is real room for more than one window, so the row shares itself between
-   up to four of them. Four is the ceiling: a fifth collection is one slide away rather than a
-   narrower tile, which is what keeps the label panel the size its text needs. */
-@media (min-width: 1600px) {
-  .collection-shelf-track {
-    --shelf-per-view: min(4, var(--shelf-items, 4));
-    --shelf-window-width: calc((100% - (var(--shelf-per-view) - 1) * var(--shelf-gap)) / var(--shelf-per-view));
-  }
-
-  .collection-shelf {
-    --shelf-glass-height: 188px;
-    --shelf-art-band: 180px;
-  }
-
-  .collection-shelf-name {
-    font-size: var(--text-5);
+    --shelf-per-view: min(2, var(--shelf-items, 2));
   }
 }
 
 @media (max-width: 767.98px) {
-  .collection-shelf-window {
-    padding: 8px 8px 4px;
-    border-radius: var(--radius-4);
-  }
-
-  .collection-shelf-head {
-    margin: 1px 5px 5px;
-  }
-
-  .collection-shelf-hint {
-    display: none;
-  }
-
-  /* One collection at a time, edge to edge. The card takes the whole width and is tall enough to be
-   * worth looking at — the base window measure is what a phone gives up for that. Both halves of the
-   * card are built from these two tokens, so the deck grows with the panel instead of being left
-   * behind it. */
   .collection-shelf {
-    /* 190px is the shortest panel that still holds everything it puts in itself at these widths:
-     * topline, name, count, three lines of description and the cue, plus their gaps and the
-     * padding. Anything shorter and the label has to be cut, which is the bug the no-shrink rule
-     * above makes visible instead of hiding it. */
-    --shelf-glass-height: clamp(190px, 25vh, 210px);
-    --shelf-art-band: clamp(148px, 30vh, 268px);
+    --shelf-glass-height: 104px;
+    --shelf-art-band: 124px;
+
+    margin-top: 16px;
   }
 
+  /* One shelf and the edge of the next. */
   .collection-shelf-track {
     --shelf-gap: var(--shelf-3d-gap, var(--fr-gap, 14px));
-    --shelf-window-width: 100%;
-    /* A phone is one window wide, full stop: the grid columns fold back into a single lane. */
+    --shelf-window-width: 86%;
     --shelf-3d-columns: 1;
     --shelf-3d-rows: 1;
-    padding: calc(16px + var(--fr-padding, 0px)) calc(12px + var(--fr-padding, 0px)) calc(24px + var(--fr-padding, 0px));
-    margin: -8px -4px -8px;
+
+    padding: calc(14px + var(--fr-padding, 0px)) calc(4px + var(--fr-padding, 0px)) calc(20px + var(--fr-padding, 0px));
   }
 
   .collection-shelf-item,
@@ -1151,61 +965,34 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
 
   .collection-shelf-glass {
     justify-content: center;
-    gap: 6px;
-    padding: 15px 17px 15px;
+    padding: 10px 16px;
   }
 
-  .collection-shelf-name {
-    font-size: var(--text-6);
-  }
-
-  .collection-shelf-desc {
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-  }
-
-  /* The deck has the whole width to itself now, so it is allowed to be big. */
-  .collection-shelf-art img {
-    left: 17%;
-    width: 62%;
-  }
-
-  .collection-shelf-art img:only-child {
-    width: 70%;
-  }
-
-  .collection-shelf-foot {
-    margin: 0 12px 8px;
-  }
-
-  .collection-shelf-progress {
-    margin: 6px 14px 7px;
-  }
-
+  .collection-shelf-desc,
+  .collection-shelf-foot,
   .collection-shelf-fade {
-    width: 32px;
+    display: none;
   }
 }
 
-@media (max-width: 479.98px) {
-  .collection-shelf-track {
-    --shelf-window-width: 100%;
-  }
+/* The row stands on an arc: a shelf turns towards the middle as it comes past. */
+.collection-shelf:not(.is-preview) .collection-shelf-track {
+  perspective: 1500px;
+}
 
-  .collection-shelf {
-    --shelf-glass-height: clamp(190px, 27vh, 200px);
-    --shelf-art-band: clamp(140px, 31vh, 230px);
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-anim~="three-d"] .collection-shelf:not(.is-preview) .collection-shelf-item {
+      animation: shelf-arc linear both;
+      animation-timeline: --shelf-panes;
+    }
   }
+}
 
-  .collection-shelf-label::before {
-    width: 14px;
-    flex-basis: 14px;
-  }
-
-  .collection-shelf-desc {
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-  }
+@keyframes shelf-arc {
+  from { transform: rotateY(-30deg) translateZ(-90px); }
+  50% { transform: none; }
+  to { transform: rotateY(30deg) translateZ(-90px); }
 }
 
 .collection-shelf.is-preview .collection-shelf-track {

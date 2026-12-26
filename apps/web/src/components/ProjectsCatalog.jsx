@@ -1,14 +1,22 @@
 import "../styles/projects-page.css";
-import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import Icon from "@portfolio/ui/Icon";
+import SearchField from "@portfolio/ui/SearchField";
+import { Segments } from "@portfolio/ui/controls";
+import { prefersReducedMotion } from "@portfolio/ui/motion";
+import { useSlidingPill } from "@portfolio/ui/slidingPill";
 import CollectionShelf from "./CollectionShelf";
-import { setPicked } from "../lights/picked";
 import ProjectCard from "./ProjectCard";
 import ProjectSlider from "./ProjectSlider";
+import PageHead from "./site/PageHead";
 import { DEFAULT_SHELF_MOTION } from "../config/cardMotion";
-import { DEFAULT_SHELF_3D } from "../config/shelf3d";
 import { getOrderedCollections } from "../config/collections";
+import { DEFAULT_SHELF_3D } from "../config/shelf3d";
+import { setPicked } from "../lights/picked";
 import { CARD_LAYOUTS } from "../utils/cardStyle";
-import { filterProjects, pageNumbers, paginateProjects, PROJECTS_PER_PAGE, PROJECTS_PER_RAIL_PAGE, sortProjects } from "../utils/catalogFilters";
+import { filterProjects, pageNumbers, paginateProjects, PROJECTS_PER_PAGE, PROJECTS_PER_RAIL_PAGE, sortProjects, suggestProjects } from "../utils/catalogFilters";
+
+const ProjectFilterSheet = lazy(() => import("./ProjectFilterSheet"));
 
 function parseFilters(search) {
   const params = new URLSearchParams(search);
@@ -39,185 +47,25 @@ function writeSearch(search) {
   window.history.replaceState({ ...window.history.state, appRoute: true, appScrollY: window.scrollY }, "", url);
 }
 
-function FilterIcon({ name, className }) {
-  const props = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true, className };
-  if (name === "search") return <svg {...props}><circle cx="11" cy="11" r="7" /><path d="m16.5 16.5 4.5 4.5" /></svg>;
-  if (name === "category") return <svg {...props}><path d="M3 5h18l-7 8v5l-4 2v-7L3 5Z" /></svg>;
-  if (name === "technology") return <svg {...props}><rect x="4" y="4" width="7" height="7" rx="1.6" /><rect x="13" y="4" width="7" height="7" rx="1.6" /><rect x="4" y="13" width="7" height="7" rx="1.6" /><rect x="13" y="13" width="7" height="7" rx="1.6" /></svg>;
-  if (name === "sort") return <svg {...props}><path d="M4 7h12M4 12h9M4 17h6M17 7v10m0 0 3-3m-3 3-3-3" /></svg>;
-  return <svg {...props}><path d="m6 9 6 6 6-6" /></svg>;
-}
-
-export function SelectField({ id, label, icon, value, options, onChange }) {
-  const [open, setOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [dropUp, setDropUp] = useState(false);
-  const [menuMaxHeight, setMenuMaxHeight] = useState(null);
-  const fieldRef = useRef(null);
-  const triggerRef = useRef(null);
-  const menuRef = useRef(null);
-  const optionRefs = useRef([]);
-  const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value));
-  const selected = options[selectedIndex] ?? options[0];
-
-  const closeMenu = (restoreFocus = false) => {
-    setOpen(false);
-    if (restoreFocus) triggerRef.current?.focus();
-  };
-
-  const choose = (option) => {
-    closeMenu(true);
-    if (option.value !== value) onChange(option.value);
-  };
-
-  useLayoutEffect(() => {
-    if (!open) return;
-    const trigger = triggerRef.current;
-    const menu = menuRef.current;
-    if (trigger && menu) {
-      const rect = trigger.getBoundingClientRect();
-      const preferred = Math.min(328, window.innerHeight * 0.58);
-      const desired = Math.min(menu.scrollHeight + 12, preferred);
-      const spaceBelow = window.innerHeight - rect.bottom;
-      const spaceAbove = rect.top;
-      const nextDropUp = spaceBelow < desired + 12 && spaceAbove > spaceBelow;
-      const available = (nextDropUp ? spaceAbove : spaceBelow) - 12;
-      setDropUp(nextDropUp);
-      setMenuMaxHeight(Math.max(132, Math.min(desired, available)));
-    }
-    const node = optionRefs.current[activeIndex];
-    node?.focus({ preventScroll: true });
-    node?.scrollIntoView?.({ block: "nearest" });
-    // Active index is moved manually by the keyboard handler; focus only on open.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const handlePointerDown = (event) => {
-      if (!fieldRef.current?.contains(event.target)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", handlePointerDown);
-    return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [open]);
-
-  const moveFocus = (nextIndex) => {
-    const clamped = (nextIndex + options.length) % options.length;
-    setActiveIndex(clamped);
-    optionRefs.current[clamped]?.focus();
-  };
-
-  const handleKeyDown = (event) => {
-    const { key } = event;
-    if (!open) {
-      if (event.target === triggerRef.current && (key === "ArrowDown" || key === "ArrowUp")) {
-        event.preventDefault();
-        setActiveIndex(selectedIndex);
-        setOpen(true);
-      }
-      return;
-    }
-    if (key === "Escape") {
-      event.preventDefault();
-      closeMenu(true);
-      return;
-    }
-    if (key === "Tab") {
-      setOpen(false);
-      return;
-    }
-    if (key === "ArrowDown" || key === "ArrowUp" || key === "Home" || key === "End") {
-      event.preventDefault();
-      if (key === "Home") moveFocus(0);
-      else if (key === "End") moveFocus(options.length - 1);
-      else moveFocus(activeIndex + (key === "ArrowDown" ? 1 : -1));
-      return;
-    }
-    if (key === "Enter" || key === " ") {
-      event.preventDefault();
-      choose(options[activeIndex]);
-    }
-  };
-
-  return (
-    <div
-      className="lab-catalog-field"
-      ref={fieldRef}
-      onKeyDown={handleKeyDown}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-      }}
-    >
-      <span className="lab-catalog-label" id={`${id}-label`}>{label}</span>
-      <div className={`lab-catalog-control is-select${open ? " is-open" : ""}`}>
-        <span className="lab-catalog-control-icon"><FilterIcon name={icon} /></span>
-        <button
-          type="button"
-          id={id}
-          ref={triggerRef}
-          className="lab-catalog-select-trigger"
-          aria-haspopup="listbox"
-          aria-expanded={open}
-          aria-controls={`${id}-listbox`}
-          aria-labelledby={`${id}-label ${id}-selected`}
-          onClick={() => (open ? closeMenu(false) : (setActiveIndex(selectedIndex), setOpen(true)))}
-        >
-          <span id={`${id}-selected`} className="lab-catalog-select-value">{selected.label}</span>
-          {selected.count != null && <span className="lab-catalog-select-count">{selected.count}</span>}
-        </button>
-        <FilterIcon name="chevron" className="lab-catalog-chevron" />
-        {open && (
-          <ul
-            className={`lab-catalog-menu${dropUp ? " is-drop-up" : ""}`}
-            id={`${id}-listbox`}
-            role="listbox"
-            ref={menuRef}
-            aria-labelledby={`${id}-label`}
-            style={menuMaxHeight ? { maxHeight: `${menuMaxHeight}px` } : undefined}
-          >
-            {options.map((option, index) => (
-              <li
-                key={option.value || "all"}
-                ref={(node) => { optionRefs.current[index] = node; }}
-                className="lab-catalog-option"
-                role="option"
-                aria-selected={option.value === value}
-                tabIndex={-1}
-                onClick={() => choose(option)}
-                onMouseEnter={() => setActiveIndex(index)}
-              >
-                <span className="lab-catalog-option-label">{option.label}</span>
-                {option.count != null && <span className="lab-catalog-option-count">{option.count}</span>}
-                <svg className="lab-catalog-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7" /></svg>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </div>
-  );
-}
+const NONE = { query: "", collection: "", category: "", technology: "", sort: "curated" };
 
 export default function ProjectsCatalog({ catalog, routeSearch = "", onNavigate, copy, cardUI = {}, cardEffects = {}, shelfMotion = DEFAULT_SHELF_MOTION, shelf3d = DEFAULT_SHELF_3D, featureRail = {} }) {
   const [filters, setFilters] = useState(() => parseFilters(routeSearch));
+  const [sheet, setSheet] = useState(false);
   const deferredQuery = useDeferredValue(filters.query);
   const gridRef = useRef(null);
-  const filterSignature = `${routeSearch}`;
   const lastRouteSearch = useRef(routeSearch);
   const cardLayout = CARD_LAYOUTS.includes(cardUI.cardLayout) ? cardUI.cardLayout : "grid";
   const isRail = cardLayout === "rail" || cardLayout === "depth";
   const gridLayoutClass = isRail || cardLayout === "grid" ? "" : ` is-card-${cardLayout}`;
 
   useEffect(() => {
-    if (lastRouteSearch.current === filterSignature) return;
-    lastRouteSearch.current = filterSignature;
+    if (lastRouteSearch.current === routeSearch) return;
+    lastRouteSearch.current = routeSearch;
     setFilters(parseFilters(routeSearch));
-  }, [filterSignature, routeSearch]);
+  }, [routeSearch]);
 
-  const collections = useMemo(
-    () => getOrderedCollections(catalog.collections),
-    [catalog.collections],
-  );
+  const collections = useMemo(() => getOrderedCollections(catalog.collections), [catalog.collections]);
 
   const filtered = useMemo(() => filterProjects(catalog.projects, {
     query: deferredQuery,
@@ -225,6 +73,11 @@ export default function ProjectsCatalog({ catalog, routeSearch = "", onNavigate,
     category: filters.category,
     technology: filters.technology,
   }), [catalog.projects, deferredQuery, filters.collection, filters.category, filters.technology]);
+
+  const offers = useMemo(
+    () => suggestProjects(catalog.projects, deferredQuery).map((project) => ({ id: project.id, label: project.title, note: project.collectionLabel, route: project.route })),
+    [catalog.projects, deferredQuery],
+  );
 
   // Tells the lights which projects are on the list.
   const narrowed = filtered.length < catalog.projects.length;
@@ -239,20 +92,15 @@ export default function ProjectsCatalog({ catalog, routeSearch = "", onNavigate,
     [sorted, filters.page, isRail],
   );
 
-  const update = (patch, options = {}) => {
+  const update = (patch) => {
     const next = { ...filters, page: 1, ...patch };
     setFilters(next);
     writeSearch(filtersToSearch(next));
-    if (options.scroll) {
-      window.requestAnimationFrame(() => gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
-    }
   };
-
+  const clear = () => update(NONE);
   const goToPage = (page) => {
-    const next = { ...filters, page };
-    setFilters(next);
-    writeSearch(filtersToSearch(next));
-    window.requestAnimationFrame(() => gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    update({ page });
+    window.requestAnimationFrame(() => gridRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" }));
   };
 
   useEffect(() => {
@@ -261,160 +109,157 @@ export default function ProjectsCatalog({ catalog, routeSearch = "", onNavigate,
     }
   }, [pagination.page, filters.page]);
 
-  const hasFilters = Boolean(filters.query || filters.collection || filters.category || filters.technology || filters.sort !== "curated");
-  const resultsLabel = copy.resultsLabel
-    .replace("{count}", String(pagination.total))
-    .replace("{label}", pagination.total === 1 ? copy.resultSingle : copy.resultPlural);
+  // What the sheet has switched on. The search and the shelf show themselves where they are chosen.
+  const active = [
+    filters.technology && { id: "technology", label: filters.technology, off: { technology: "" } },
+    filters.category && { id: "category", label: filters.category, off: { category: "" } },
+    filters.sort !== "curated" && { id: "sort", label: copy.sortOptions[filters.sort], off: { sort: "curated" } },
+  ].filter(Boolean);
+  const hasFilters = Boolean(filters.query || filters.collection || active.length);
+  const looking = Boolean(filters.query || filters.category || filters.technology);
+  const shelves = [
+    { id: "", label: <>{copy.all}<small>{catalog.projects.length}</small></> },
+    ...collections.map(({ id, label, count }) => ({
+      id,
+      label: <><i className={`shelf-dot is-${id}`} aria-hidden="true" />{label.replace(/ Web$/, "")}<small>{count}</small></>,
+    })),
+  ];
 
   return (
     <main className="lab-main lab-catalog-main">
-      <section className="lab-hero lab-catalog-hero">
-        <div className="lab-workspace-wide">
-          <a className="lab-back-link" href="/" onClick={(event) => onNavigate(event, "/")}>
-            <span aria-hidden="true">←</span> {copy.backHome || "Back to home"}
-          </a>
-          <p className="lab-eyebrow">{copy.eyebrow}</p>
-          <div className="lab-catalog-hero-grid">
-            <h1>{copy.title} <span>{copy.titleAccent}</span></h1>
-            <p>{copy.description}</p>
-          </div>
-          <CollectionShelf
-            collections={collections}
-            projects={catalog.projects}
-            activeCollection={filters.collection}
-            onSelect={(collection) => update({ collection })}
-            label={copy.collectionLabel}
-            motion={shelfMotion}
-            shelf3d={shelf3d}
-            rail={featureRail}
-          />
-        </div>
-      </section>
+      <PageHead
+        className="lab-catalog-hero"
+        gridClassName="lab-catalog-hero-grid"
+        title={copy.title}
+        accent={copy.titleAccent}
+        lead={copy.description}
+        back={{ href: "/", label: copy.backHome }}
+        onNavigate={onNavigate}
+      />
 
       <section className="lab-section lab-catalog-section" aria-labelledby="catalog-results">
         <h2 id="catalog-results" className="visually-hidden">Project list</h2>
         <div className="lab-workspace-wide">
           <div className="lab-catalog-controls">
-            <label className="lab-catalog-field is-search" htmlFor="catalog-search">
-              <span className="lab-catalog-label">{copy.searchLabel}</span>
-              <span className="lab-catalog-control">
-                <span className="lab-catalog-control-icon"><FilterIcon name="search" /></span>
-                <input
-                  id="catalog-search"
-                  type="search"
-                  value={filters.query}
-                  placeholder={copy.searchPlaceholder}
-                  onChange={(event) => update({ query: event.target.value })}
-                />
-              </span>
-            </label>
-            <SelectField
-              id="catalog-category"
-              label={copy.categoryLabel}
-              icon="category"
-              value={filters.category}
-              onChange={(value) => update({ category: value })}
-              options={[
-                { value: "", label: copy.allCategories },
-                ...catalog.categories.map((category) => ({ value: category.label, label: category.label, count: category.count })),
-              ]}
+            <SearchField
+              label={copy.searchLabel}
+              placeholder={copy.searchPlaceholder}
+              value={filters.query}
+              offers={offers}
+              onChange={(query) => update({ query })}
+              onPick={(offer) => onNavigate(null, offer.route)}
             />
-            <SelectField
-              id="catalog-technology"
-              label={copy.technologyLabel}
-              icon="technology"
-              value={filters.technology}
-              onChange={(value) => update({ technology: value })}
-              options={[
-                { value: "", label: copy.allTechnologies },
-                ...catalog.technologies.map((technology) => ({ value: technology.label, label: technology.label, count: technology.count })),
-              ]}
-            />
-            <SelectField
-              id="catalog-sort"
-              label={copy.sortLabel}
-              icon="sort"
-              value={filters.sort}
-              onChange={(value) => update({ sort: value })}
-              options={[
-                { value: "curated", label: copy.sortOptions.curated },
-                { value: "titleAsc", label: copy.sortOptions.titleAsc },
-                { value: "titleDesc", label: copy.sortOptions.titleDesc },
-              ]}
-            />
-          </div>
-
-          {/* The number of results, written by that many project lights. The next line says it in words. */}
-          <span className="lights-number" data-lights="count" data-lights-text={String(pagination.total)} aria-hidden="true" />
-          <div className="lab-catalog-summary">
-            <p role="status" aria-live="polite">{resultsLabel}</p>
-            <div className="lab-catalog-summary-side">
-              {pagination.total > 0 && <span>{copy.pageLabel.replace("{page}", String(pagination.page)).replace("{pages}", String(pagination.pages))}</span>}
-              {hasFilters && (
-                <button type="button" className="lab-catalog-clear" onClick={() => update({ query: "", collection: "", category: "", technology: "", sort: "curated" })}>
-                  {copy.clear}
-                </button>
-              )}
+            <div className="lab-catalog-choices">
+              <Segments label={copy.collectionLabel} hideLabel options={shelves} value={filters.collection} onChange={(collection) => update({ collection })} />
+              <button type="button" className="ui-button is-small" aria-haspopup="dialog" onClick={() => setSheet(true)}>
+                <Icon name="filter" size={18} />
+                {copy.filters}
+                {active.length > 0 && <b className="lab-catalog-active">{active.length}</b>}
+              </button>
             </div>
           </div>
 
+          {!looking && (
+            <CollectionShelf
+              collections={collections}
+              projects={catalog.projects}
+              activeCollection={filters.collection}
+              onSelect={(collection) => update({ collection })}
+              motion={shelfMotion}
+              shelf3d={shelf3d}
+              rail={featureRail}
+            />
+          )}
+
+          <div className="lab-catalog-summary">
+            {/* The number of results, written by that many project lights. The next line says it in words. */}
+            <span className="lights-number" data-lights="count" data-lights-text={String(pagination.total)} aria-hidden="true" />
+            <p role="status" aria-live="polite">
+              <strong>{pagination.total} {pagination.total === 1 ? copy.resultSingle : copy.resultPlural}</strong>
+              {pagination.pages > 1 && <span>{pagination.start} to {pagination.end} shown</span>}
+            </p>
+            {active.length > 0 && (
+              <ul className="ui-chips" aria-label="Filters that are on">
+                {active.map((filter) => (
+                  <li key={filter.id}>
+                    <button type="button" className="ui-chip" aria-label={`Remove ${filter.label}`} onClick={() => update(filter.off)}>
+                      {filter.label}
+                      <Icon name="close" size={14} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {hasFilters && pagination.total > 0 && (
+              <button type="button" className="folio-link lab-catalog-clear" onClick={clear}>{copy.clear}</button>
+            )}
+          </div>
+
           <div ref={gridRef} className="lab-catalog-grid-anchor">
-            {pagination.items.length > 0 ? (
-              isRail ? (
-                <ProjectSlider
-                  projects={pagination.items}
-                  layout={cardLayout}
-                  cardUI={cardUI}
-                  effects={cardEffects}
-                  rail={featureRail}
-                  onNavigate={onNavigate}
-                  resetKey={`${filterSignature}|${pagination.page}`}
-                  className="lab-catalog-grid"
-                />
-              ) : (
-                <div className={`lab-project-grid lab-catalog-grid${gridLayoutClass}`}>
-                  {pagination.items.map((project) => (
-                    <ProjectCard key={project.id} project={project} onNavigate={onNavigate} cardUI={cardUI} fx={cardEffects} />
-                  ))}
-                </div>
-              )
-            ) : (
-              <div className="lab-detail-state lab-catalog-empty">
+            {pagination.total === 0 ? (
+              <div className="lab-catalog-empty">
                 <strong>{copy.emptyTitle}</strong>
                 <p>{copy.emptyDescription}</p>
-                <button type="button" className="ui-button is-primary" onClick={() => update({ query: "", collection: "", category: "", technology: "", sort: "curated" })}>
-                  {copy.clear}
-                </button>
+                <button type="button" className="ui-button is-primary" onClick={clear}>{copy.clear}</button>
+              </div>
+            ) : isRail ? (
+              <ProjectSlider
+                projects={pagination.items}
+                layout={cardLayout}
+                cardUI={cardUI}
+                effects={cardEffects}
+                rail={featureRail}
+                onNavigate={onNavigate}
+                resetKey={`${filtersToSearch(filters)}|${pagination.page}`}
+                className="lab-catalog-grid"
+              />
+            ) : (
+              <div className={`lab-project-grid lab-catalog-grid${gridLayoutClass}`}>
+                {pagination.items.map((project) => (
+                  <ProjectCard key={project.id} project={project} onNavigate={onNavigate} cardUI={cardUI} fx={cardEffects} />
+                ))}
               </div>
             )}
           </div>
 
-          {pagination.pages > 1 && (
-            <nav className="lab-pagination" aria-label="Catalog pages">
-              <button type="button" className="lab-pagination-button" onClick={() => goToPage(pagination.page - 1)} disabled={pagination.page === 1}>
-                {copy.previous}
-              </button>
-              <div className="lab-pagination-pages">
-                {pageNumbers(pagination.page, pagination.pages).map((page) => (
-                  <button
-                    key={page}
-                    type="button"
-                    className={`lab-pagination-button${page === pagination.page ? " is-active" : ""}`}
-                    aria-current={page === pagination.page ? "page" : undefined}
-                    onClick={() => goToPage(page)}
-                  >
-                    {page}
-                  </button>
-                ))}
-              </div>
-              <button type="button" className="lab-pagination-button" onClick={() => goToPage(pagination.page + 1)} disabled={pagination.page === pagination.pages}>
-                {copy.next}
-              </button>
-            </nav>
-          )}
-          <p className="lab-catalog-footnote">Showing {pagination.start}–{pagination.end} of {pagination.total} · {PROJECTS_PER_PAGE} builds per page</p>
+          {pagination.pages > 1 && <Pages page={pagination.page} pages={pagination.pages} copy={copy} onGo={goToPage} />}
         </div>
       </section>
+
+      {sheet && (
+        <Suspense>
+          <ProjectFilterSheet
+            projects={catalog.projects}
+            filters={filters}
+            total={pagination.total}
+            copy={copy}
+            onChange={update}
+            onClear={clear}
+            onClose={() => setSheet(false)}
+          />
+        </Suspense>
+      )}
     </main>
+  );
+}
+
+function Pages({ page, pages, copy, onGo }) {
+  const track = useSlidingPill(page);
+  return (
+    <nav className="lab-pagination" aria-label="Pages of projects">
+      <button type="button" className="ui-round" aria-label={copy.previous} onClick={() => onGo(page - 1)} disabled={page === 1}>
+        <Icon name="left" />
+      </button>
+      <div className="ui-segments" ref={track}>
+        {pageNumbers(page, pages).map((number) => (
+          <button key={number} type="button" aria-label={`Page ${number}`} aria-current={number === page ? "page" : undefined} data-chosen={number === page} onClick={() => onGo(number)}>
+            {number}
+          </button>
+        ))}
+      </div>
+      <button type="button" className="ui-round" aria-label={copy.next} onClick={() => onGo(page + 1)} disabled={page === pages}>
+        <Icon name="right" />
+      </button>
+    </nav>
   );
 }

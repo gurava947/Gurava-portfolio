@@ -145,7 +145,7 @@ export default function App() {
         return {
           active: "projects",
           surface: "projects",
-          view: <MissingPage {...missing} title={site.detail.notFoundTitle} description={site.detail.notFoundDescription} />,
+          view: <MissingPage {...missing} projects={projects} title={site.detail.notFoundTitle} description={site.detail.notFoundDescription} />,
         };
       }
       const { previous, next, related } = aroundProject(project, sortedProjects);
@@ -200,7 +200,7 @@ export default function App() {
         <MissingPage
           {...missing}
           title="Certificate not found"
-          description="This certificate is not in the local records. Browse the certificate shelf instead."
+          description="No certificate lives at this address. All of them are on the certificates page."
           backHref="/certificates"
           backLabel={site.certificate.back}
           lights={false}
@@ -252,7 +252,7 @@ export default function App() {
         <MissingPage
           {...missing}
           title="Page not found"
-          description="This page is not part of the portfolio. Browse the catalog to find every supplied build."
+          description="Nothing lives at this address. The projects and the certificates are one step away."
           backHref="/"
           backLabel="Back home"
           secondaryHref="/certificates"

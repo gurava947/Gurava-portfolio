@@ -226,8 +226,7 @@
   display: var(--rail-meta-display);
 }
 
-.lab-project-grid.is-card-rail .lab-card-category,
-.lab-project-grid.is-card-rail .lab-card-language {
+.lab-project-grid.is-card-rail .lab-card-category {
   min-height: 0;
   max-width: 100%;
   overflow: hidden;
@@ -239,13 +238,11 @@
 
 /* The tech chips and the footnote row are the two things that cannot shrink into a 115px tile
  * without colliding, and neither carries information the title and preview do not. */
-.lab-project-grid.is-card-rail .lab-card-tech,
-.lab-project-grid.is-card-rail .lab-card-footnote {
+.lab-project-grid.is-card-rail .lab-card-tech {
   display: none;
 }
 
-.lab-project-grid.is-card-rail .lab-card-collection,
-.lab-project-grid.is-card-rail .lab-card-live {
+.lab-project-grid.is-card-rail .lab-card-collection {
   display: var(--rail-badge-display);
   top: 7px;
   gap: 4px;
@@ -256,10 +253,6 @@
 
 .lab-project-grid.is-card-rail .lab-card-collection {
   left: 7px;
-}
-
-.lab-project-grid.is-card-rail .lab-card-live {
-  right: 7px;
 }
 
 /* The Python terminal preview needs the same squeeze or five code lines overflow an 86px box. */
@@ -463,8 +456,7 @@
   gap: 7px;
 }
 
-.lab-card-category,
-.lab-card-language {
+.lab-card-category {
   display: inline-flex;
   align-items: center;
   min-height: 22px;
@@ -479,11 +471,6 @@
 .lab-card-category {
   background: color-mix(in srgb, var(--lab-card-accent) 14%, transparent);
   color: color-mix(in srgb, var(--lab-card-accent) 78%, currentColor);
-}
-
-.lab-card-language {
-  border: 1px solid color-mix(in srgb, currentColor 17%, transparent);
-  color: color-mix(in srgb, currentColor 64%, transparent);
 }
 
 .lab-card-heading h3 {
@@ -564,8 +551,8 @@
   .lab-project-card:hover .lab-card-open-cue {
     border-color: var(--lab-card-accent);
     background: var(--lab-card-accent);
-    color: #fff;
-    transform: translate(1px, -1px);
+    color: #ffffff;
+    transform: translateX(3px);
   }
 }
 
@@ -577,7 +564,7 @@
 .lab-project-card:focus-within .lab-card-open-cue {
   border-color: var(--lab-card-accent);
   background: var(--lab-card-accent);
-  color: #fff;
+  color: #ffffff;
 }
 
 .lab-card-link:focus-visible {
@@ -636,56 +623,6 @@
 .lab-main { color: var(--theme-text); }
 
 .lab-hero { padding: 46px 0 30px; }
-
-.lab-back-link {
-  display: inline-flex;
-  min-height: 38px;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 26px;
-  padding: 4px 14px 4px 4px;
-  border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-  border-radius: var(--radius-round);
-  background: color-mix(in srgb, var(--theme-card-bg) 82%, transparent);
-  box-shadow: var(--shadow-2);
-  color: var(--theme-muted-text);
-  font-size: var(--text-1);
-  font-weight: 700;
-  text-decoration: none;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  transition: color var(--time-1) ease, border-color var(--time-1) ease, box-shadow var(--time-1) ease, transform var(--time-1) ease;
-}
-
-.lab-back-link > span:first-child {
-  display: grid;
-  width: 26px;
-  height: 26px;
-  flex: 0 0 26px;
-  place-items: center;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--theme-primary) 12%, transparent);
-  color: var(--theme-primary);
-  font-size: var(--text-1);
-  transition: transform var(--time-1) ease, background-color var(--time-1) ease;
-}
-
-.lab-back-link:hover {
-  border-color: color-mix(in srgb, var(--theme-primary) 30%, transparent);
-  color: var(--theme-text);
-  box-shadow: var(--shadow-2);
-  transform: translateY(-1px);
-}
-
-.lab-back-link:hover > span:first-child {
-  background: color-mix(in srgb, var(--theme-primary) 18%, transparent);
-  transform: translateX(-2px);
-}
-
-.theme-dark .lab-back-link {
-  background: color-mix(in srgb, var(--theme-card-bg) 78%, transparent);
-  box-shadow: var(--shadow-2);
-}
 
 .lab-hero-grid {
   display: grid;
@@ -783,15 +720,6 @@
   align-items: start;
 }
 
-/* Full application page */
-
-/* Mobile preview page */
-
-.lab-back-link:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--theme-primary) 65%, #ffffff);
-  outline-offset: 3px;
-}
-
 @media (max-width: 1199.98px) {
   .lab-hero-grid { gap: 30px; }
   .lab-workspace-grid { grid-template-columns: minmax(0, 1fr) 320px; }
@@ -807,7 +735,6 @@
 @media (max-width: 680px) {
   .lab-project-grid { grid-template-columns: minmax(0, 1fr); gap: clamp(14px, var(--portfolio-card-gap, 18px), 26px); }
   .lab-hero { padding: 28px 0 18px; }
-  .lab-back-link { margin-bottom: 20px; font-size: var(--text-1); }
   .lab-hero h1 { margin-bottom: 14px; }
   .lab-hero-summary { font-size: var(--text-3); line-height: 1.62; }
   .lab-hero-actions .ui-button { flex: 1 1 150px; }
@@ -861,3 +788,14 @@
 /* A phone gives the control less room to hide behind, so the tiles keep their meta row off and the
  * buttons shrink to the smallest size that is still a comfortable tap. */
 
+/* In a row of narrow cards the language and the arrow are enough. */
+@media (max-width: 767.98px) {
+  .lab-project-grid.is-card-rail .lab-card-runtime {
+    display: none;
+  }
+
+  .lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-heading h3 {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+}

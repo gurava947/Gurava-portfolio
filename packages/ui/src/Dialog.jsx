@@ -6,6 +6,7 @@ const PULL_TO_CLOSE = 90;
 const CLOSE_MS = 260;
 
 // A window over the page. It rises tilted and lies flat; on a phone it is a sheet that can be pulled down.
+// `footer` can be a function: it is given what closes the window.
 // The browser's own <dialog> keeps the focus inside, closes on Escape and hides the page behind it.
 export default function Dialog({ title, note, onClose, className = "", children, footer }) {
   const node = useRef(null);
@@ -64,7 +65,7 @@ export default function Dialog({ title, note, onClose, className = "", children,
           </button>
         </header>
         <div className="ui-dialog-content">{children}</div>
-        {footer && <footer className="ui-dialog-foot">{footer}</footer>}
+        {footer && <footer className="ui-dialog-foot">{typeof footer === "function" ? footer(close) : footer}</footer>}
       </div>
     </dialog>
   );

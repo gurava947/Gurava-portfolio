@@ -8,9 +8,9 @@
 export const SHELF_3D_LAYOUT_PRESETS = [
   {
     id: "single",
-    label: "Single window",
-    note: "One large window at a time — the shelf as it ships.",
-    layout: { columns: 1, rows: 1, cardWidth: 720, cardHeight: 476, gap: 22 },
+    label: "Fit the screen",
+    note: "One shelf at a time on a phone, two on a tablet, all of them on a wide screen.",
+    layout: { columns: 1, rows: 1, cardWidth: 720, cardHeight: 360, gap: 22 },
   },
   {
     id: "pair",
@@ -87,7 +87,7 @@ export const DEFAULT_SHELF_3D = Object.freeze({
   columns: 1,
   rows: 1,
   cardWidth: 720,
-  cardHeight: 476,
+  cardHeight: 360,
   gap: 22,
   model: "deck",
   tilt: 9,

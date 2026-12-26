@@ -11,7 +11,7 @@ function metricValue(value) {
 // One list for every card without results, so the hover preview is not built again on each render.
 const NO_RESULTS = [];
 
-export default function CertificateCard({ certificate, copy = { openLabel: "Open certificate" }, index = 0, onNavigate, fx = {}, preview = false, headingLevel = 3 }) {
+export default function CertificateCard({ certificate, copy = { openLabel: "Open certificate" }, onNavigate, fx = {}, preview = false, headingLevel = 3 }) {
   const image = (certificate.assets || []).find(({ role }) => role === "certificate");
   const performance = Array.isArray(certificate.performance) ? certificate.performance : NO_RESULTS;
   const metrics = ["grade", "percentage", "score"]
@@ -49,7 +49,6 @@ export default function CertificateCard({ certificate, copy = { openLabel: "Open
         ) : (
           <span className="lab-certificate-media-fallback" aria-hidden="true">{certificate.courseTitle.slice(0, 1)}</span>
         )}
-        <span className="lab-certificate-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
         <span className="lab-certificate-seal" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="9" r="5.2" />

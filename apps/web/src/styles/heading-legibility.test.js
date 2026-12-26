@@ -184,15 +184,17 @@ describe("lines keep their own height", () => {
     expect(lineRules[0][1].declarations.get("flex")).toBe("0 0 auto");
   });
 
-  it("gives the small-screen label panel room for the lines it shows", () => {
-    // 190px is the measured floor: topline + name + count + three clamped description lines + cue,
-    // their gaps and the panel's own padding. Anything smaller and the label has to be cut instead.
-    const floors = [...readFileSync("src/styles/collection-shelf.css", "utf8").matchAll(/--shelf-glass-height:\s*clamp\((\d+)px/g)]
-      .map(([, value]) => Number.parseInt(value, 10));
-    expect(floors.length).toBeGreaterThan(0);
-    for (const floor of floors) {
-      expect(floor, "a vh-based panel that can be shorter than its content cuts every line").toBeGreaterThanOrEqual(190);
-    }
+  it("gives the shelf's label panel room for the lines it shows", () => {
+    // Wide: name, count, two lines of description and the cue, their gaps and the padding measure 150px.
+    // On a phone the description is left out, and the rest measures 96px.
+    const css = readFileSync("src/styles/collection-shelf.css", "utf8");
+    const heights = [...css.matchAll(/--shelf-glass-height:\s*(\d+)px/g)].map(([, value]) => Number(value));
+    const [wide, preview, phone] = heights;
+    expect(heights).toHaveLength(3);
+    expect(wide).toBeGreaterThanOrEqual(150);
+    expect(preview).toBeGreaterThanOrEqual(96);
+    expect(phone).toBeGreaterThanOrEqual(96);
+    expect(css.slice(css.indexOf("@media (max-width: 767.98px)"))).toMatch(/\.collection-shelf-desc,[^{]*\{\s*display: none/);
   });
 
   it("keeps the shelf terminal inside the band it is painted onto", () => {

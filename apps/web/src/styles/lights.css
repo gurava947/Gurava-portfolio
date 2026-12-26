@@ -276,10 +276,6 @@
   height: clamp(130px, 22vw, 250px);
 }
 
-.lab-hero-poster-frame {
-  position: relative;
-}
-
 .poster-ring {
   position: absolute;
   inset: -12% -16%;

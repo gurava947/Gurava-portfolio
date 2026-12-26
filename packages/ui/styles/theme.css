@@ -132,12 +132,12 @@
    The rail above is a single line of cards, so one count is enough. The Projects catalogue is a
    two-dimensional grid, so it needs both: --rail-cols is how many cards sit side by side and
    --rail-rows is how many rows fit in the band before the left/right control pages to the next
-   screenful. Phone 2x3, tablet 3x4, desktop 4x6, and a wide desktop gets a fifth column while
-   keeping the six rows. The pair is the contract the layout is held to — the grid divides its
-   content box by exactly these numbers, so no breakpoint can drift into an extra column. */
+   screenful. Phone 2x3, tablet 3x3, desktop 4x2, wide desktop 5x2: a card has room for its picture,
+   a two-line title and what opening it gives. The grid divides its content box by exactly these
+   numbers, so no breakpoint can drift into an extra column. */
 :root {
   --rail-cols: 4;
-  --rail-rows: 6;
+  --rail-rows: 2;
 }
 
 @media (min-width: 1600px) {
@@ -149,7 +149,7 @@
 @media (min-width: 768px) and (max-width: 1199.98px) {
   :root {
     --rail-cols: 3;
-    --rail-rows: 4;
+    --rail-rows: 3;
   }
 }
 

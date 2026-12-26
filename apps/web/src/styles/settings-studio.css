@@ -682,8 +682,7 @@
   font-size: calc(0.53rem * var(--portfolio-card-font-scale, 1));
 }
 
-.card-studio-preview-stage .lab-card-collection,
-.card-studio-preview-stage .lab-card-live {
+.card-studio-preview-stage .lab-card-collection {
   top: 8px;
   padding: 4px 7px;
   font-size: 0.5rem;
@@ -691,10 +690,6 @@
 
 .card-studio-preview-stage .lab-card-collection {
   left: 8px;
-}
-
-.card-studio-preview-stage .lab-card-live {
-  right: 8px;
 }
 
 .card-studio-preview-stage .lab-card-open-cue {
@@ -2044,8 +2039,7 @@
   font-size: 0.48rem;
 }
 
-.layout-preview-cards .lab-card-collection,
-.layout-preview-cards .lab-card-live {
+.layout-preview-cards .lab-card-collection {
   top: 6px;
   padding: 3px 6px;
   font-size: 0.42rem;
@@ -2053,10 +2047,6 @@
 
 .layout-preview-cards .lab-card-collection {
   left: 6px;
-}
-
-.layout-preview-cards .lab-card-live {
-  right: 6px;
 }
 
 .layout-preview-cards .lab-certificate-media {
@@ -2093,14 +2083,6 @@
 
 .layout-preview-cards .lab-certificate-foot {
   display: none;
-}
-
-.layout-preview-cards .lab-certificate-index {
-  top: 6px;
-  left: 6px;
-  min-width: 26px;
-  min-height: 18px;
-  font-size: 0.44rem;
 }
 
 .layout-preview-cards .lab-certificate-seal {

@@ -56,3 +56,25 @@ export function pageNumbers(page, pages, span = 5) {
   start = Math.max(1, end - span + 1);
   return Array.from({ length: end - start + 1 }, (_, index) => start + index);
 }
+
+/* Titles that fit what is being typed: first those that start with it, then those with a word that does,
+ * then the rest. */
+export function suggestProjects(projects, query, limit = 7) {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [];
+  const ranks = [[], [], []];
+  projects.forEach((project) => {
+    const at = project.title.toLowerCase().indexOf(needle);
+    if (at < 0) return;
+    ranks[at === 0 ? 0 : project.title.toLowerCase().includes(` ${needle}`) ? 1 : 2].push(project);
+  });
+  return ranks.flat().slice(0, limit);
+}
+
+/* How many of these projects have each value, the most common first. `read` gives one value or a list. */
+export function countValues(projects, read) {
+  const counts = new Map();
+  projects.forEach((project) => [read(project)].flat().forEach((value) => counts.set(value, (counts.get(value) || 0) + 1)));
+  return [...counts].map(([value, count]) => ({ value, count }))
+    .sort((left, right) => right.count - left.count || left.value.localeCompare(right.value));
+}

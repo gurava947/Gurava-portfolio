@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { DEFAULT_SHELF_MOTION, getShelfMotionStyles, normalizeShelfMotion } from "../config/cardMotion";
 import { DEFAULT_SHELF_3D, getShelf3dAttributes, getShelf3dStyles, normalizeShelf3d } from "../config/shelf3d";
 import { normalizeFeatureRail } from "../config/featureRail";
+import Icon from "@portfolio/ui/Icon";
 import { prefersReducedMotion } from "@portfolio/ui/motion";
 import "../styles/collection-shelf.css";
 
@@ -26,7 +27,7 @@ function previewsFor(inCollection) {
   };
 }
 
-function ShelfCard({ collection, index, total, previews, active, preview, idPrefix, onSelect, onCenter }) {
+function ShelfCard({ collection, index, previews, active, preview, idPrefix, onSelect, onCenter }) {
   const descriptionId = `${idPrefix}-desc-${collection.id}`;
   const content = (
     <>
@@ -51,16 +52,12 @@ function ShelfCard({ collection, index, total, previews, active, preview, idPref
       </span>
       <span className="collection-shelf-sheen" aria-hidden="true" />
       <span className="collection-shelf-glass">
-        <span className="collection-shelf-topline">
-          <span>Collection</span>
-          <span>{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</span>
-        </span>
         <span className="collection-shelf-name">{collection.label}</span>
         <span className="collection-shelf-count"><b>{collection.count}</b> projects</span>
         <span className="collection-shelf-desc" id={descriptionId}>{collection.description}</span>
         <span className="collection-shelf-cue">
-          {active ? "Showing this collection" : "Filter this collection"}
-          <span aria-hidden="true"> →</span>
+          {active ? "Showing this collection" : "Show only these"}
+          <Icon name={active ? "check" : "right"} size={16} />
         </span>
       </span>
     </>
@@ -101,7 +98,6 @@ export default function CollectionShelf({
   projects = [],
   activeCollection = "",
   onSelect,
-  label = "Collection",
   motion = DEFAULT_SHELF_MOTION,
   shelf3d = DEFAULT_SHELF_3D,
   rail,
@@ -326,7 +322,6 @@ export default function CollectionShelf({
               key={collection.id}
               collection={collection}
               index={index}
-              total={collections.length}
               previews={previewsById.get(collection.id) || { images: [], code: "", output: "", title: "" }}
               active={activeCollection === collection.id}
               preview
@@ -346,11 +341,6 @@ export default function CollectionShelf({
       {...shelf3dAttributes}
     >
       <div className="collection-shelf-window">
-        <div className="collection-shelf-head">
-          <span className="collection-shelf-dots" aria-hidden="true"><i /><i /><i /></span>
-          <span className="collection-shelf-label">{label}</span>
-          <span className="collection-shelf-hint">Swipe, scroll, or use the arrows</span>
-        </div>
         <div className="collection-shelf-viewport">
           <div
             ref={trackRef}
@@ -373,7 +363,6 @@ export default function CollectionShelf({
                 key={collection.id}
                 collection={collection}
                 index={index}
-                total={collections.length}
                 previews={previewsById.get(collection.id) || { images: [], code: "", output: "", title: "" }}
                 active={activeCollection === collection.id}
                 idPrefix={idPrefix}
@@ -385,7 +374,7 @@ export default function CollectionShelf({
           <span className={`collection-shelf-fade is-start${scrollState.start ? " is-hidden" : ""}`} aria-hidden="true" />
           <span className={`collection-shelf-fade is-end${scrollState.end ? " is-hidden" : ""}`} aria-hidden="true" />
         </div>
-        <div className="collection-shelf-foot">
+        <div className={`collection-shelf-foot${scrollState.start && scrollState.end ? " is-whole" : ""}`}>
           <div className="collection-shelf-progress" aria-hidden="true">
             <i
               style={{
@@ -397,21 +386,21 @@ export default function CollectionShelf({
           <div className="collection-shelf-buttons">
             <button
               type="button"
-              className="collection-shelf-button"
+              className="ui-round is-small collection-shelf-button"
               onClick={() => stepShelf(-1)}
               disabled={scrollState.start}
               aria-label="Scroll collections left"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg>
+              <Icon name="left" />
             </button>
             <button
               type="button"
-              className="collection-shelf-button"
+              className="ui-round is-small collection-shelf-button"
               onClick={() => stepShelf(1)}
               disabled={scrollState.end}
               aria-label="Scroll collections right"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
+              <Icon name="right" />
             </button>
           </div>
         </div>
