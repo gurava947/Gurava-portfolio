@@ -93,6 +93,22 @@ describe("the frame governor", () => {
     expect(seen).toEqual([]);
   });
 
+  it("learns the screen's pace before it adds detail, so work that is slow from the start is noticed", () => {
+    const { governor } = start({ learn: true });
+    const { interval } = play({ rate: 120, costs: [12, 12, 7, 6, 4], seconds: 8, governor });
+    expect(governor.refreshMs).toBeCloseTo(1000 / 120, 1);
+    expect(interval).toBeCloseTo(1000 / 120, 3);
+    expect(governor.level).toBe(2);
+  });
+
+  it("goes straight to full detail after that where there is time for it", () => {
+    const { governor, seen } = start({ learn: true });
+    expect(governor.level).toBe(LEVELS - 1);
+    play({ rate: 60, costs: [12, 10, 8, 6, 4], seconds: 1, governor });
+    expect(governor.level).toBe(0);
+    expect(seen).toEqual([0]);
+  });
+
   it("can start low and be let go", () => {
     const { governor, seen } = start({ start: 3 });
     expect(governor.level).toBe(3);

@@ -111,8 +111,12 @@ describe("the lights engine", () => {
     vi.stubGlobal("devicePixelRatio", 2);
     const canvas = document.createElement("canvas");
     const lights = createLights({ canvas, projects, readColors: () => ({ dark: true, tones: ["#fff", "#fff", "#fff"] }), picked: () => null });
+    // It starts coarse, learns the pace of the screen, and is sharp within a second.
+    const coarse = canvas.width;
+    run(1000, 1, rate);
     const sharp = canvas.width;
-    run(1000, 2, rate);
+    expect(sharp).toBeGreaterThan(coarse);
+    run(2000, 1, rate);
     expect(canvas.width).toBe(sharp);
     // Every third frame misses a beat for as long as the picture is this sharp.
     let now = 3000;

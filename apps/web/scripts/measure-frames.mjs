@@ -203,7 +203,61 @@ async function recolor() {
   await browser.close();
 }
 
+// How long a visitor waits until the screen answers a tap on the theme switch. A pair is a second tap while
+// the page still changes colour from the first one.
+async function answer() {
+  say("\n## From a tap on the theme switch to the next picture, in ms (middle of five rounds, least to most)");
+  say("| page | first tap | later tap | second tap of a quick pair |");
+  say("|---|---|---|---|");
+  const browser = await chromium.launch({ channel: "chrome" });
+  const items = ALL.filter(({ path }) => path === "/");
+  const rounds = new Map(items.map((item) => [nameOf(item), [[], [], []]]));
+  for (let round = 0; round < 5; round += 1) {
+    for (const item of items) {
+      const opened = await open(browser, item);
+      const { page } = opened;
+      await page.evaluate(() => {
+        window.taps = [];
+        new PerformanceObserver((list) => list.getEntries().forEach((entry) => {
+          if (entry.interactionId) window.taps.push([entry.interactionId, entry.duration]);
+        })).observe({ type: "event", durationThreshold: 16 });
+      });
+      const button = page.locator(".theme-toggle").first();
+      const tap = () => (item.screen.touch ? button.tap() : button.click());
+      // One tap is several events. The longest of them is what the visitor waits for.
+      const waits = async () => {
+        await page.waitForTimeout(3000);
+        return page.evaluate(() => {
+          const longest = new Map();
+          window.taps.splice(0).forEach(([id, ms]) => longest.set(id, Math.max(ms, longest.get(id) || 0)));
+          return [...longest.values()];
+        });
+      };
+      const [first, later, pair] = rounds.get(nameOf(item));
+      await tap();
+      first.push((await waits()).at(-1) ?? 0);
+      await tap();
+      later.push((await waits()).at(-1) ?? 0);
+      const theme = await page.evaluate(() => document.documentElement.dataset.theme);
+      await tap();
+      await page.waitForFunction((before) => document.documentElement.dataset.theme !== before, theme);
+      await tap();
+      pair.push(Math.max(0, ...(await waits())));
+      await opened.context.close();
+    }
+  }
+  await browser.close();
+  rounds.forEach((columns, name) => {
+    const cells = columns.map((all) => {
+      all.sort((a, b) => a - b);
+      return `${all[Math.floor(all.length / 2)]} (${all[0]} to ${all.at(-1)})`;
+    });
+    say(`| ${name} | ${cells.join(" | ")} |`);
+  });
+}
+
 await reach();
 await work();
 await recolor();
+await answer();
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n`);

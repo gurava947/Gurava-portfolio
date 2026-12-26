@@ -8,6 +8,9 @@
 // Every frame arriving at half the pace can mean two things: the work just misses each beat, or the
 // screen has slowed down by itself, as phones do to save power. One short try at the lowest level tells
 // which. If the pace stays, it is the screen's own, the detail comes back, and it is remembered.
+//
+// A page that is too heavy from its first frame never shows the screen's real pace. With `learn` it begins
+// at the lowest level, for less than a second, and adds the detail once the pace is known.
 
 const WINDOW = 24;
 const WINDOW_WHEN_FAR = 8;
@@ -24,11 +27,12 @@ const LONGEST_MS = 250;
 
 const near = (a, b) => Math.abs(a - b) < b * 0.1;
 
-export function createFrameGovernor({ levels, start = 0, onChange }) {
+export function createFrameGovernor({ levels, start = 0, learn = false, onChange }) {
   const last = levels - 1;
   const recent = new Float32Array(WINDOW);
   const ownPaces = [];
-  let level = start;
+  let level = learn ? last : start;
+  let learning = learn;
   let refreshMs = 1000 / 60;
   let meanMs = 0;
   let lastMs = 0;
@@ -62,6 +66,12 @@ export function createFrameGovernor({ levels, start = 0, onChange }) {
     count = 0;
     sum = 0;
 
+    if (learning) {
+      learning = false;
+      if (quick < refreshMs * 0.9) refreshMs = quick;
+      move(start);
+      return;
+    }
     if (trial) {
       const { from, pace } = trial;
       trial = null;
@@ -129,6 +139,7 @@ export function createFrameGovernor({ levels, start = 0, onChange }) {
     },
     // Hands all the detail back, for somebody who switches the governor off.
     release() {
+      learning = false;
       tooMuch = -1;
       trial = null;
       climbed = false;

@@ -118,6 +118,7 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
   };
   const governor = createFrameGovernor({
     levels: SHARPNESS.length + 1,
+    learn: true,
     onChange: (level) => {
       fit();
       window.clearTimeout(plainer);
