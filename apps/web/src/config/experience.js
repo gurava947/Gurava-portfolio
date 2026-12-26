@@ -92,8 +92,10 @@ export const CHOICES = {
   motion: Object.keys(MOTION_LEVELS),
   hero: ["lights", "orb", "flow", "stack", "ring", "deck", "shelves"],
   lights: ["pages", "home", "off"],
+  strands: ["on", "off"],
   game: ["on", "off"],
   results: ["scores", "cards"],
+  projects: ["deck", "stack"],
   reveal: ["stand", "swing", "rise", "unfold"],
   pointer: ["glow", "ring", "none"],
   page: ["depth", "slide", "wipe", "fade"],
@@ -102,7 +104,7 @@ export const CHOICES = {
   space: ["compact", "regular", "roomy"],
   form: [
     "auto", "halo", "sphere", "core", "layers", "wave", "knot", "helix", "orbit",
-    "brackets", "cube", "bubble", "database", "infinity", "chart",
+    "brackets", "cube", "bubble", "database", "infinity", "chart", "hourglass", "loop",
   ],
 };
 
@@ -124,8 +126,10 @@ export const DEFAULT_EXPERIENCE = Object.freeze({
   off: Object.freeze([]),
   hero: "stack",
   lights: "pages",
+  strands: "on",
   game: "on",
   results: "scores",
+  projects: "deck",
   reveal: "stand",
   pointer: "glow",
   page: "depth",
@@ -253,5 +257,6 @@ export function getExperienceAttributes(value) {
     "data-exp-type": settings.type,
     "data-exp-light": settings.light,
     "data-exp-lights": settings.lights,
+    "data-exp-strands": settings.strands,
   };
 }

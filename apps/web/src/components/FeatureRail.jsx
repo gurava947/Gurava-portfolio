@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Icon from "@portfolio/ui/Icon";
 import ProjectCard from "./ProjectCard";
 import { getFeatureRailLocalVariables, normalizeFeatureRail } from "../config/featureRail";
 import { prefersReducedMotion } from "@portfolio/ui/motion";
@@ -23,6 +24,7 @@ export default function FeatureRail({
   eyebrow = "Suggested builds",
   art = "contain",
   preview = false,
+  end = null,
 }) {
   const settings = useMemo(() => normalizeFeatureRail(rail), [rail]);
   const scrollerRef = useRef(null);
@@ -170,6 +172,7 @@ export default function FeatureRail({
               <ProjectCard project={project} onNavigate={onNavigate} cardUI={cardUI} fx={fx} preview={preview} />
             </div>
           ))}
+          {end && <div className="feature-rail-item is-end">{end}</div>}
         </div>
       ) : null}
 
@@ -177,21 +180,21 @@ export default function FeatureRail({
         <div className="feature-rail-controls">
           <button
             type="button"
-            className="feature-rail-arrow is-prev"
+            className="ui-round"
             aria-label={vertical ? "Scroll cards up" : "Scroll cards left"}
             disabled={!edges.start}
             onClick={() => scrollByPage(-1)}
           >
-            {vertical ? "↑" : "‹"}
+            <Icon name={vertical ? "up" : "left"} />
           </button>
           <button
             type="button"
-            className="feature-rail-arrow is-next"
+            className="ui-round"
             aria-label={vertical ? "Scroll cards down" : "Scroll cards right"}
             disabled={!edges.end}
             onClick={() => scrollByPage(1)}
           >
-            {vertical ? "↓" : "›"}
+            <Icon name={vertical ? "down" : "right"} />
           </button>
         </div>
       ) : null}

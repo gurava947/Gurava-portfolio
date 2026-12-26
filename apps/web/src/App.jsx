@@ -22,7 +22,6 @@ import ToastHost from "@portfolio/ui/ToastHost";
 import Backdrop from "./components/motion/Backdrop";
 import ProjectLights from "./components/motion/ProjectLights";
 import SiteStage from "./components/motion/SiteStage";
-import HomePage from "./components/home/HomePage";
 import AppGate from "./components/site/AppGate";
 import MissingPage from "./components/site/MissingPage";
 import SiteFooter from "./components/site/SiteFooter";
@@ -37,7 +36,8 @@ import { useRoute } from "./hooks/useRoute";
 import { useTheme } from "./hooks/useTheme";
 import { attachImageFallbacks } from "./utils/imageFallback";
 
-// Pages are loaded when they are opened, so the home page does not carry the others.
+// Each page is loaded when it is opened, so none of them carries the others.
+const HomePage = lazy(() => import("./components/home/HomePage"));
 const ProjectDetail = lazy(() => import("./components/ProjectDetail"));
 const ProjectsCatalog = lazy(() => import("./components/ProjectsCatalog"));
 const CertificatesIndex = lazy(() => import("./components/CertificatesIndex"));

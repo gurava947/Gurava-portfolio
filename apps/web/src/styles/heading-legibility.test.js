@@ -255,7 +255,7 @@ describe("page text keeps the page colour", () => {
 
   it("keeps a real colour on both of them", () => {
     for (const selector of [".site-name", ".section-title"]) {
-      const rules = effects.filter((rule) => rule.selector === selector);
+      const rules = effects.filter((rule) => rule.selector === selector && rule.declarations.has("color"));
       expect(rules.length, `${selector} needs exactly one colour rule`).toBe(1);
       expect(rules[0].declarations.get("color"), `${selector} is not reading the page text colour`).toContain("var(--theme-text)");
     }

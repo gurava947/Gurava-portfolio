@@ -94,7 +94,7 @@
 
 .home-hero.is-orb {
   display: grid;
-  min-height: calc(100svh - 76px);
+  min-height: calc(100svh - var(--header-height));
   padding: clamp(8px, 1.5vw, 20px) 0 clamp(30px, 3.6vw, 52px);
   background: none;
 }
@@ -296,11 +296,25 @@
   display: flex;
   overflow: hidden;
   flex-direction: column;
-  gap: 10px;
-  padding: 22px;
-  border: 1px solid var(--folio-line);
+  gap: 14px;
+  padding: 24px;
+  border: 1px solid var(--glass-line);
   border-radius: var(--radius-4);
-  background: color-mix(in srgb, var(--theme-card-bg) 88%, transparent);
+  background: var(--glass-solid);
+  box-shadow: var(--shadow-2);
+}
+
+.layer-tour-cards .folio-chips {
+  position: relative;
+  z-index: 1;
+}
+
+.folio-section .layer-tour-cards .folio-chips {
+  margin: 0;
+}
+
+.layer-tour-cards .layer-tour-detail {
+  margin-top: auto;
 }
 
 /* A corner of dots, like a halftone print. */
@@ -372,7 +386,8 @@
     height: 100svh;
     overflow: clip;
     align-items: center;
-    padding-top: 72px;
+    padding-top: var(--header-height);
+    padding-bottom: var(--dock-height);
   }
 
   :root[data-anim~="sticky"] .layer-tour-cards {
@@ -385,7 +400,13 @@
   :root[data-anim~="sticky"] .layer-tour-cards > li {
     min-height: clamp(300px, 44svh, 390px);
     flex: 0 0 var(--card);
-    transition: opacity var(--time-2) ease, background-color var(--time-2) ease, border-color var(--time-2) ease;
+    transform: scale(0.94);
+    transform-origin: 0 50%;
+    transition: opacity var(--time-2) ease, transform var(--time-4) var(--ease-out), background-color var(--time-2) ease, border-color var(--time-2) ease;
+  }
+
+  :root[data-anim~="sticky"] .layer-tour-cards > li.is-active {
+    transform: none;
   }
 
   :root[data-anim~="sticky"] .layer-tour-cards > li.is-past {
@@ -542,7 +563,7 @@
 @media (max-width: 991.98px) and (min-height: 660px) and (prefers-reduced-motion: no-preference) {
   :root[data-anim~="sticky"] .layer-tour-view {
     align-items: stretch;
-    padding-bottom: 22px;
+    padding-bottom: calc(18px + var(--dock-height));
   }
 
   :root[data-anim~="sticky"] .layer-tour-grid {

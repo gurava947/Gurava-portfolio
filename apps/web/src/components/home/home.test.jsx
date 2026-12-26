@@ -15,6 +15,8 @@ import HomeHero from "./HomeHero";
 import HomeLayers from "./HomeLayers";
 import HomeProjects from "./HomeProjects";
 import HomeSkills from "./HomeSkills";
+import LibraryMap from "./LibraryMap";
+import SectionHandle from "./SectionHandle";
 import ToastHost from "@portfolio/ui/ToastHost";
 
 const titles = PORTFOLIO.projects.map((project) => project.title);
@@ -121,11 +123,25 @@ describe("HeroStack", () => {
 describe("HomeProjects", () => {
   it("links every project to its source, and to a demo when there is one", () => {
     render(<HomeProjects copy={PORTFOLIO} githubUrl="https://github.com/gurava947" />);
-    PORTFOLIO.projects.forEach((project) => {
-      const card = within(screen.getByRole("heading", { name: project.title }).closest("article"));
+    PORTFOLIO.projects.forEach((project, index) => {
+      if (index) fireEvent.click(screen.getByRole("button", { name: "Next" }));
+      const card = within(screen.getByRole("heading", { name: project.title }).closest(".ui-deck-words"));
       expect(card.getByRole("link", { name: /source code/ })).toHaveAttribute("href", project.source);
       if (project.live) expect(card.getByRole("link", { name: /live demo/ })).toHaveAttribute("href", project.live);
       else expect(card.queryByRole("link", { name: /live demo/ })).toBeNull();
+    });
+  });
+
+  it("can show the same projects as a stack instead", () => {
+    render(
+      <ExperienceContext.Provider value={{ ...DEFAULT_EXPERIENCE, projects: "stack" }}>
+        <HomeProjects copy={PORTFOLIO} githubUrl="https://github.com/gurava947" />
+      </ExperienceContext.Provider>
+    );
+    expect(document.querySelector(".ui-deck")).toBeNull();
+    PORTFOLIO.projects.forEach((project) => {
+      const card = within(screen.getByRole("heading", { name: project.title }).closest("article"));
+      expect(card.getByRole("link", { name: /source code/ })).toHaveAttribute("href", project.source);
     });
   });
 });
@@ -144,6 +160,17 @@ describe("How a project works", () => {
     expect(steps[0]).not.toHaveAttribute("aria-current");
     expect(steps[2]).toHaveTextContent(project.flow[2].note);
   });
+
+  it("goes on to the next project in the same window, from its first step", () => {
+    render(<HomeProjects copy={PORTFOLIO} githubUrl="https://github.com/gurava947" />);
+    const [first, second] = PORTFOLIO.projects;
+    fireEvent.click(screen.getByRole("button", { name: `How it works: ${first.title}` }));
+    const opened = document.querySelector("dialog");
+    fireEvent.click(within(opened).getAllByRole("button", { hidden: true }).find((node) => node.getAttribute("aria-label") === `Next: ${second.title}`));
+    expect(document.querySelector("dialog")).toBe(opened);
+    expect(opened).toHaveTextContent(second.flow[0].note);
+    expect(within(opened).getByText(second.flow[0].name).closest("button")).toHaveAttribute("aria-current", "step");
+  });
 });
 
 describe("HomeSkills", () => {
@@ -153,7 +180,7 @@ describe("HomeSkills", () => {
     expect(words.map((word) => word.textContent).sort()).toEqual([...RESUME_CONTENT.skills].sort());
 
     fireEvent.click(words.find((word) => word.textContent === "Docker"));
-    expect(screen.getByRole("heading", { name: "Tools and delivery" }).closest("article")).toHaveClass("is-active");
+    expect(screen.getByRole("heading", { name: "Tools and delivery" }).closest(".folio-skill")).toHaveClass("is-active");
   });
 });
 
@@ -161,8 +188,7 @@ describe("HomeAchievements", () => {
   it("shows each recorded score and opens its certificate", () => {
     const onNavigate = vi.fn((event) => event.preventDefault());
     render(<HomeAchievements copy={PORTFOLIO} certificates={certificates} onNavigate={onNavigate} />);
-    expect(screen.getByText("206 out of 210")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("link", { name: /Programming Foundations with Python/ }));
+    fireEvent.click(screen.getByRole("link", { name: /206 out of 210\s*Programming Foundations with Python/ }));
     expect(onNavigate).toHaveBeenCalledWith(expect.anything(), "/certificates/programming-foundations-with-python");
   });
 });
@@ -192,5 +218,42 @@ describe("the plainer glass of a device that runs short of time", () => {
     expect([game.matches(selector), card.matches(selector)]).toEqual([false, true]);
     delete document.documentElement.dataset.glass;
     document.body.innerHTML = "";
+  });
+});
+
+describe("SectionHandle", () => {
+  it("links to each section and marks the one being read", () => {
+    let report;
+    const observed = [];
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(callback) { report = callback; }
+      observe(node) { observed.push(node.id); }
+      disconnect() {}
+    });
+    render(<><section id="about" /><section id="contact" /><SectionHandle sections={[{ id: "about", label: "About" }, { id: "contact", label: "Contact" }]} /></>);
+    expect(observed).toEqual(["about", "contact"]);
+    const contact = screen.getByRole("link", { name: "Contact" });
+    expect(contact).toHaveAttribute("href", "#contact");
+    expect(contact).not.toHaveAttribute("aria-current");
+    act(() => report([{ isIntersecting: true, target: document.getElementById("contact") }]));
+    expect(contact).toHaveAttribute("aria-current", "location");
+    expect(screen.getByRole("link", { name: "About" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("only names sections the home page has", () => {
+    const sources = import.meta.glob("./Home*.jsx", { query: "?raw", import: "default", eager: true });
+    const all = Object.values(sources).join("\n");
+    PORTFOLIO.sections.forEach(({ id }) => expect(all, id).toMatch(new RegExp(`id="${id}"`)));
+  });
+});
+
+describe("LibraryMap", () => {
+  it("says which shelf is open and opens another one", () => {
+    const onChoose = vi.fn();
+    const collections = [{ id: "python", label: "Python", count: 400 }, { id: "static", label: "Static", count: 20 }];
+    render(<LibraryMap copy={PORTFOLIO.library} collections={collections} chosen="python" onChoose={onChoose} />);
+    expect(screen.getByRole("button", { name: "400 Python" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "20 Static" }));
+    expect(onChoose).toHaveBeenCalledWith("static");
   });
 });

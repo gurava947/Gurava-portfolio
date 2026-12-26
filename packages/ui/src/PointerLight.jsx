@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import { follow } from "./motion";
 
+// These carry a shine that stands where the mouse is. styles/controls.css draws it.
+const SHINY = ".ui-button, .ui-round";
 const INTERACTIVE = "a, button, summary, input, select, textarea, label";
 
 // A soft light or a thin ring that trails the mouse. Phones have no pointer to follow, so it never
@@ -34,6 +36,12 @@ export default function PointerLight({ kind }) {
         visible = true;
         Object.assign(position, target);
         node.current.dataset.visible = "true";
+      }
+      const shiny = event.target.closest?.(SHINY);
+      if (shiny) {
+        const box = shiny.getBoundingClientRect();
+        shiny.style.setProperty("--shine-x", `${(event.clientX - box.left).toFixed(0)}px`);
+        shiny.style.setProperty("--shine-y", `${(event.clientY - box.top).toFixed(0)}px`);
       }
       node.current.dataset.over = String(Boolean(event.target.closest?.(INTERACTIVE)));
       if (!frame) frame = window.requestAnimationFrame(step);

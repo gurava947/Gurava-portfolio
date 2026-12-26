@@ -38,3 +38,16 @@ describe("the light that follows the mouse", () => {
     expect(Math.abs(leftAfter(rate, 0.1) - usual)).toBeLessThan(40);
   });
 });
+
+describe("the shine on a button", () => {
+  it("stands where the mouse is", () => {
+    const { getByRole } = render(<><button className="ui-button" type="button">Save</button><PointerLight kind="glow" /></>);
+    const button = getByRole("button");
+    button.getBoundingClientRect = () => ({ left: 100, top: 20 });
+    const event = new MouseEvent("pointermove", { clientX: 130, clientY: 32, bubbles: true });
+    Object.defineProperty(event, "pointerType", { value: "mouse" });
+    fireEvent(button, event);
+    expect(button.style.getPropertyValue("--shine-x")).toBe("30px");
+    expect(button.style.getPropertyValue("--shine-y")).toBe("12px");
+  });
+});

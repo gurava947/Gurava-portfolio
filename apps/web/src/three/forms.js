@@ -186,6 +186,26 @@ const FORMS = {
     else point[1] = height;
     return [(bar - 1.5) * 2 + point[0], point[1] - 3.4, point[2]];
   },
+  // A net of straight threads, twisted until it is narrow in the middle.
+  hourglass(i) {
+    const threads = 28;
+    const angle = (TAU * (i % threads)) / threads;
+    const along = v(i);
+    const twist = i % 2 ? 2.2 : -2.2;
+    const [low, high] = [angle - twist / 2, angle + twist / 2];
+    return [
+      (Math.cos(low) * (1 - along) + Math.cos(high) * along) * 3.3,
+      (along - 0.5) * 8.2,
+      (Math.sin(low) * (1 - along) + Math.sin(high) * along) * 3.3,
+    ];
+  },
+  // A wide band that runs across and turns over once in the middle.
+  loop(i) {
+    const along = u(i);
+    const turn = TAU * Math.min(1, Math.max(0, (along - 0.22) / 0.56));
+    const [x, y] = [(along - 0.5) * 7.6 - Math.sin(turn) * 1.5, (1 - Math.cos(turn)) * 1.9 - 1.9];
+    return [x, y, (v(i) - 0.5) * 2.6 + (along - 0.5) * 3];
+  },
 };
 
 export const FORM_IDS = Object.keys(FORMS);

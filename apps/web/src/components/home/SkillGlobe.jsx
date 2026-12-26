@@ -21,15 +21,27 @@ function place(index, total) {
 // cards beside it hold the same skills as text, so this one is hidden from screen readers.
 export default function SkillGlobe({ groups, activeGroup, onPick }) {
   const root = useRef(null);
+  const redraw = useRef(null);
   const animated = useAnimation("three-d");
   const inView = useInView(root);
-  const motion = useRef({ ...START, spin: IDLE_SPIN, tilt: 0, drag: null, dragged: [0, 0] });
+  const motion = useRef({ ...START, spin: IDLE_SPIN, tilt: 0, goal: null, drag: null, dragged: [0, 0] });
 
   const words = useMemo(() => {
     const all = groups.flatMap((group, tone) => group.skills.map((skill) => ({ skill, group: group.label, tone })));
-    // Neighbours in the list belong to the same group, so step through it to mix the groups up.
-    return all.map((_, index) => all[(index * 11) % all.length]).map((word, index) => ({ ...word, point: place(index, all.length) }));
+    // Each group has a side of the globe to itself, so the globe can turn to it.
+    const points = all.map((_, index) => place(index, all.length)).sort((a, b) => Math.atan2(a[2], a[0]) - Math.atan2(b[2], b[0]));
+    return all.map((word, index) => ({ ...word, point: points[index] }));
   }, [groups]);
+
+  useEffect(() => {
+    const members = words.filter((word) => word.group === activeGroup);
+    const [x, z] = members.reduce(([sumX, sumZ], { point }) => [sumX + point[0], sumZ + point[2]], [0, 0]);
+    const state = motion.current;
+    state.goal = members.length ? Math.atan2(z, x) - Math.PI / 2 : null;
+    if (animated || state.goal === null) return;
+    state.yaw = state.goal;
+    redraw.current?.();
+  }, [words, activeGroup, animated]);
 
   useEffect(() => {
     const node = root.current;
@@ -75,6 +87,13 @@ export default function SkillGlobe({ groups, activeGroup, onPick }) {
         state.dragged = [0, 0];
         state.spin += (x / elapsed - state.spin) * follow(30, elapsed);
         state.tilt += (y / elapsed - state.tilt) * follow(30, elapsed);
+      } else if (state.goal !== null) {
+        // The shorter way round to the chosen group.
+        const rest = Math.atan2(Math.sin(state.goal - state.yaw), Math.cos(state.goal - state.yaw));
+        state.yaw += rest * follow(3.4, elapsed);
+        state.pitch += (0 - state.pitch) * follow(2, elapsed);
+        state.spin = 0;
+        state.tilt = 0;
       } else {
         state.yaw += state.spin * elapsed;
         state.pitch += state.tilt * elapsed;
@@ -93,6 +112,7 @@ export default function SkillGlobe({ groups, activeGroup, onPick }) {
     };
 
     onResize();
+    redraw.current = draw;
     if (animated && inView) frame = window.requestAnimationFrame(tick);
     window.addEventListener("resize", onResize);
     return () => {

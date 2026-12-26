@@ -219,6 +219,11 @@
 
   /* ---------- Advanced ---------- */
 
+  :root[data-anim~="float"] .medal {
+    animation: exp-hang calc(3.8s * var(--exp-pace, 1)) ease-in-out infinite alternate;
+    transform-origin: 50% 0;
+  }
+
   :root[data-anim~="timeline"] .folio-enter {
     animation: exp-enter calc(720ms * var(--exp-pace, 1)) cubic-bezier(0.2, 0.75, 0.3, 1) both;
     animation-delay: calc(var(--step, 0) * 90ms * var(--exp-pace, 1));
@@ -290,6 +295,11 @@
   /* ---------- Driven by scrolling ---------- */
 
   @supports (animation-timeline: view()) {
+    :root[data-anim~="progress"] .section-handle-line i {
+      animation: exp-read linear both;
+      animation-timeline: scroll(root);
+    }
+
     :root[data-anim~="progress"] .scroll-progress {
       animation: exp-fill-x linear both;
       animation-timeline: scroll(root);
@@ -535,6 +545,15 @@
 @keyframes exp-letter {
   from { opacity: 0; transform: translate3d(-0.35em, 0, 0); }
   to { opacity: 1; transform: none; }
+}
+
+@keyframes exp-read {
+  to { transform: scaleY(1); }
+}
+
+@keyframes exp-hang {
+  from { rotate: calc(var(--exp-amount, 1) * -2.4deg); }
+  to { rotate: calc(var(--exp-amount, 1) * 2.4deg); }
 }
 
 @keyframes exp-kinetic {

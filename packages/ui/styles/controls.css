@@ -64,6 +64,11 @@
   transform: scale(0.96);
 }
 
+/* The shine under the mouse. src/PointerLight.jsx says where the mouse is; without it there is none. */
+:is(.ui-button, .ui-round):not(:disabled):hover {
+  background-image: radial-gradient(80px circle at var(--shine-x, -200px) var(--shine-y, 0), rgb(255 255 255 / 18%), transparent);
+}
+
 /* The main button has light running round its rim: the brightest thing on the screen after the name. */
 .ui-button.is-primary {
   border-color: transparent;
@@ -780,6 +785,11 @@ button.ui-chip:hover {
 
 /* ---------- Movement. Each block follows its own switch in Settings ---------- */
 
+/* A button that comes out of a dot. --step is its turn. */
+@keyframes ui-grow {
+  from { opacity: 0; transform: scale(0.1); }
+}
+
 @keyframes ui-turn {
   to { rotate: 360deg; }
 }
@@ -789,6 +799,10 @@ button.ui-chip:hover {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  :root[data-anim~="zoom"] .ui-grow {
+    animation: ui-grow var(--time-2) var(--ease-out) calc(420ms + var(--step, 0) * 130ms) backwards;
+  }
+
   :root[data-anim~="micro"] :is(.ui-button, .ui-round):hover {
     transform: translateY(-2px);
   }

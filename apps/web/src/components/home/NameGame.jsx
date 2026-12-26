@@ -66,7 +66,7 @@ export default function NameGame({ copy, names, projects }) {
 
   return (
     <HomeSection id="play" title={copy.title} note={fill(copy.note, values)} form="core" className="folio-game">
-      <div className="game-field folio-glass" data-lights={open ? undefined : "name"}>
+      <div className="game-field folio-glass" data-lights={open ? undefined : "name"} data-lights-plain>
         {open ? (
           <canvas ref={canvasRef} key={round} tabIndex={0} role="img" aria-label={copy.help} />
         ) : (

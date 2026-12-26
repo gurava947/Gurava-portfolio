@@ -1,0 +1,46 @@
+/* The drawings on the project cards (home/ProjectArt.jsx). */
+
+.project-art {
+  --one: var(--theme-primary);
+  --two: var(--theme-secondary);
+  display: block;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(60% 70% at 72% 30%, color-mix(in srgb, var(--one) 40%, transparent), transparent),
+    radial-gradient(50% 60% at 30% 90%, color-mix(in srgb, var(--two) 22%, transparent), transparent);
+}
+
+.project-art[data-art="certificate"] {
+  --one: var(--theme-secondary);
+  --two: var(--theme-accent);
+}
+
+.project-art[data-art="code"] {
+  --one: var(--theme-accent);
+  --two: var(--theme-primary);
+}
+
+.project-art path {
+  fill: none;
+  stroke: var(--one);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}
+
+.project-art .project-art-front {
+  stroke: color-mix(in srgb, var(--one) 30%, var(--theme-text));
+  stroke-width: 2.4;
+}
+
+.project-art circle {
+  fill: color-mix(in srgb, var(--one) 30%, var(--theme-text));
+}
+
+/* On the open card the drawing stands to the right of the words. */
+@media (min-width: 992px) {
+  .ui-deck-inside > .ui-deck-art .project-art-drawing {
+    transform: translate(120px, -64px) scale(0.86);
+  }
+}

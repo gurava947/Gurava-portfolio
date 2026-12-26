@@ -446,6 +446,32 @@
   }
 }
 
+/* The shelf whose disc of lights was chosen stands open, on a phone as well. */
+.collection-folder-card[data-open] .collection-folder-sheet:nth-child(1) {
+  transform: translateY(-3%) rotate(-4.6deg);
+}
+
+.collection-folder-card[data-open] .collection-folder-sheet:nth-child(2) {
+  transform: translateY(-7%) rotate(-0.8deg);
+}
+
+.collection-folder-card[data-open] .collection-folder-sheet:nth-child(3) {
+  transform: translateY(-11%) rotate(3.4deg);
+}
+
+.collection-folder-card[data-open] .collection-folder-glass {
+  transform: perspective(760px) rotateX(-3.4deg) translateY(-2px);
+}
+
+.collection-folder-card[data-open] .collection-folder-action span {
+  transform: translateX(4px);
+}
+
+.collection-folder-card[data-open] {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 4px;
+}
+
 .collection-folder-card:active {
   transform: translateY(-1px) scale(0.995);
 }

@@ -24,6 +24,7 @@ const mode = modeFlag > 0 ? process.argv[modeFlag + 1] : "production";
 
 // The part of each page that loads on demand, as the manifest names it.
 const PAGE_MODULES = {
+  home: "src/components/home/HomePage.jsx",
   projects: "src/components/ProjectsCatalog.jsx",
   certificates: "src/components/CertificatesIndex.jsx",
   resume: "src/components/ResumePage.jsx",
@@ -100,7 +101,7 @@ app.primeCatalog(catalog);
 
 const profile = catalog.site.profile.defaultValues;
 const pages = [
-  { path: "/", file: "index.html" },
+  { path: "/", file: "index.html", module: "home" },
   { path: "/projects", file: "projects.html", module: "projects" },
   { path: "/certificates", file: "certificates.html", module: "certificates" },
   { path: "/resume", file: "resume.html", module: "resume" },
@@ -118,7 +119,7 @@ for (const page of pages) {
   const { document } = new JSDOM(shell).window;
   app.applySiteDesign(document.documentElement);
   describe(document, app.describePage(page.path, { profile, counts: { ...catalog.counts, certificates: catalog.certificates.length }, certificate: page.certificate }), page.path);
-  if (page.module) addLinks(document, filesOf(manifest, PAGE_MODULES[page.module]));
+  addLinks(document, filesOf(manifest, PAGE_MODULES[page.module]));
   document.querySelector("noscript")?.remove();
   const script = document.createElement("script");
   script.src = `/${bootFile}`;

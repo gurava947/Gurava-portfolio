@@ -74,7 +74,9 @@ function groups({ slots, members }) {
     at[i * 3] = slot.x + slot.width / 2 + Math.cos(place * GOLDEN_ANGLE) * radius;
     at[i * 3 + 1] = slot.y + slot.height / 2 + Math.sin(place * GOLDEN_ANGLE) * radius;
   });
-  return { at, size: clamp(step * 0.3, 1.4, 4.2) };
+  // They float over water, a little above the lowest slot.
+  const water = Math.max(...slots.map((slot) => slot.y + slot.height)) + 6;
+  return { at, size: clamp(step * 0.3, 1.4, 4.2), water };
 }
 
 // The frame of an open door, and its light falling on the floor in front.

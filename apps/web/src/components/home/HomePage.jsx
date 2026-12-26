@@ -1,4 +1,6 @@
-import { Suspense, lazy, useMemo } from "react";
+import { Suspense, lazy, useMemo, useState } from "react";
+import Icon from "@portfolio/ui/Icon";
+import { prefersReducedMotion } from "@portfolio/ui/motion";
 import { PORTFOLIO } from "../../data/portfolio";
 import { CARD_LAYOUTS } from "../../utils/cardStyle";
 import { externalProfileUrl } from "../../utils/profile";
@@ -9,12 +11,13 @@ import HomeAbout from "./HomeAbout";
 import HomeAchievements from "./HomeAchievements";
 import HomeContact from "./HomeContact";
 import HomeHero from "./HomeHero";
-import HomeLayers from "./HomeLayers";
+import HomeLayers, { showsLayers } from "./HomeLayers";
 import HomeProjects from "./HomeProjects";
 import HomeSkills from "./HomeSkills";
 import HomeTimeline from "./HomeTimeline";
 import LibraryMap from "./LibraryMap";
 import NameGame from "./NameGame";
+import SectionHandle from "./SectionHandle";
 
 const HomeCertificates = lazy(() => import("./HomeCertificates"));
 
@@ -28,6 +31,7 @@ export default function HomePage({
   settings,
 }) {
   const copy = site.home;
+  const [shelf, setShelf] = useState("");
   const collections = useMemo(
     () => HOME_COLLECTION_ORDER
       .map((id) => catalog.collections.find((collection) => collection.id === id))
@@ -61,6 +65,21 @@ export default function HomePage({
     { label: site.profile.labels.linkedin, href: externalProfileUrl(profile.linkedin) },
   ].filter((link) => link.href);
   const navigate = (event, destination) => onNavigate(event, destination);
+  // Not every hero is followed by the layers: some already show them.
+  const sections = PORTFOLIO.sections.filter(({ id }) => id !== "stack" || showsLayers(settings.experience.hero));
+  const openShelf = (id) => {
+    setShelf(id);
+    document.querySelector(`.collection-folder-card.is-${id}`)?.scrollIntoView?.({
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+      block: "nearest",
+      inline: "center",
+    });
+  };
+  const allProjects = (className) => (
+    <a className={className} href="/projects" onClick={(event) => navigate(event, "/projects")}>
+      {copy.projects.action.replace("{count}", String(catalog.counts.projects))} <Icon name="right" />
+    </a>
+  );
   const heroCounts = {
     builds: catalog.counts.projects,
     live: PORTFOLIO.projects.filter((project) => project.live).length,
@@ -69,6 +88,7 @@ export default function HomePage({
 
   return (
     <main>
+      <SectionHandle sections={sections} />
       <HomeHero
         copy={PORTFOLIO.hero}
         stack={PORTFOLIO.stack}
@@ -96,16 +116,15 @@ export default function HomePage({
         <div className="container">
           <header className="home-section-heading">
             <div>
-              <p className="eyebrow">{copy.collections.eyebrow}</p>
               <h2 className="section-title">{copy.collections.title}</h2>
               <p className="home-section-meta">
-                <strong>{String(catalog.counts.projects).padStart(3, "0")}</strong>
+                <strong>{catalog.counts.projects}</strong>{" "}
                 {copy.collections.totalLabel?.replace("{count}", catalog.counts.projects) || `${catalog.counts.projects} builds across three shelves`}
               </p>
             </div>
             <p className="section-note">{copy.collections.note}</p>
           </header>
-          <LibraryMap copy={PORTFOLIO.library} collections={collections} onNavigate={navigate} />
+          <LibraryMap copy={PORTFOLIO.library} collections={collections} chosen={shelf} onChoose={openShelf} />
           <div className="home-collection-grid" data-layout-pattern={settings.layout.homeCollections}>
             {collections.map((collection, index) => (
               <GlassFolderCard
@@ -116,6 +135,7 @@ export default function HomePage({
                 copy={copy.collections}
                 onNavigate={navigate}
                 motion={settings.motion}
+                open={shelf === collection.id}
               />
             ))}
           </div>
@@ -126,7 +146,6 @@ export default function HomePage({
         <div className="container">
           <header className="home-section-heading">
             <div>
-              <p className="eyebrow">{copy.projects.eyebrow.replace("{count}", String(featured.length).padStart(2, "0"))}</p>
               <h2 className="section-title">{copy.projects.title}</h2>
             </div>
             <p className="section-note">{copy.projects.note}</p>
@@ -144,13 +163,10 @@ export default function HomePage({
               fx={settings.effects}
               eyebrow={copy.projects.title}
               art={settings.look.featured === "poster" ? "cover" : "contain"}
+              end={allProjects()}
             />
           )}
-          <div className="home-featured-action">
-            <a className="ui-button" href="/projects" onClick={(event) => navigate(event, "/projects")}>
-              {copy.projects.action.replace("{count}", String(catalog.counts.projects))} <span aria-hidden="true">→</span>
-            </a>
-          </div>
+          {settings.look.featured === "grid" && <div className="home-featured-action">{allProjects("ui-button")}</div>}
         </div>
       </section>
 

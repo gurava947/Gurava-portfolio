@@ -2,6 +2,7 @@ import { Fragment, lazy, Suspense, useContext } from "react";
 import { ExperienceContext } from "../../hooks/useAnimation";
 import HeroWords from "@portfolio/ui/HeroWords";
 import CountUp from "@portfolio/ui/CountUp";
+import Decode from "@portfolio/ui/Decode";
 import ExternalLink from "@portfolio/ui/ExternalLink";
 import Typewriter from "./Typewriter";
 
@@ -25,6 +26,29 @@ function HeroTitle({ name: [firstName, lastName] }) {
   );
 }
 
+// The buttons grow out of a dot, one after the other.
+function HeroActions({ copy, onNavigate }) {
+  return (
+    <div className="folio-actions">
+      <a className="ui-button is-primary ui-grow" style={{ "--step": 0 }} href="#projects">{copy.primaryAction}</a>
+      <a className="ui-button ui-grow" style={{ "--step": 1 }} href="/resume" onClick={(event) => onNavigate(event, "/resume")}>{copy.resumeAction}</a>
+    </div>
+  );
+}
+
+function HeroStats({ copy, counts }) {
+  return (
+    <dl className="hero-stats folio-enter" style={{ "--step": 4 }}>
+      {copy.stats.filter((stat) => counts[stat.id] > 0).map((stat) => (
+        <div key={stat.id}>
+          <dt>{stat.label}</dt>
+          <dd><CountUp value={counts[stat.id]} /></dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function HeroIntro({ copy, onNavigate, step }) {
   return (
     <>
@@ -32,10 +56,7 @@ function HeroIntro({ copy, onNavigate, step }) {
       <div className="folio-enter" style={{ "--step": step + 1 }}>
         <Typewriter label={copy.typedLabel} phrases={copy.typed} />
       </div>
-      <div className="folio-actions folio-enter" style={{ "--step": step + 2 }}>
-        <a className="ui-button is-primary" href="#projects">{copy.primaryAction}</a>
-        <a className="ui-button" href="/resume" onClick={(event) => onNavigate(event, "/resume")}>{copy.resumeAction}</a>
-      </div>
+      <HeroActions copy={copy} onNavigate={onNavigate} />
     </>
   );
 }
@@ -55,22 +76,16 @@ function HeroFoot({ copy, links, counts, onNavigate }) {
         <HeroIntro copy={copy} onNavigate={onNavigate} step={2} />
       </div>
       <div>
-        <dl className="hero-stats folio-enter" style={{ "--step": 4 }}>
-          {copy.stats.filter((stat) => counts[stat.id] > 0).map((stat) => (
-            <div key={stat.id}>
-              <dt>{stat.label}</dt>
-              <dd><CountUp value={counts[stat.id]} /></dd>
-            </div>
-          ))}
-        </dl>
+        <HeroStats copy={copy} counts={counts} />
         <HeroLinks links={links} step={5} />
       </div>
     </div>
   );
 }
 
-// The name, written by one light for each project. It is printed first; the lights take its place once
-// they have arrived (motion/ProjectLights.jsx), and without them it simply stays printed.
+// The name, written by one light for each project at the end of a strand of glass. It is printed first; the
+// lights take its place once they have arrived (motion/ProjectLights.jsx), and without them it simply stays
+// printed. The strands come in below it, in the space the stylesheet keeps free there.
 function LightsHero({ copy, links, counts, onNavigate }) {
   const letters = Math.max(...copy.name.map((word) => word.length));
   return (
@@ -78,7 +93,6 @@ function LightsHero({ copy, links, counts, onNavigate }) {
       <div className="container hero-lights-layout">
         <div className="hero-lights-stage">
           <span className="hero-lights-halo" data-three3d-anchor aria-hidden="true" />
-          <p className="folio-role folio-enter" style={{ "--step": 0 }}>{copy.role}</p>
           <h1 className="hero-title home-hero-title lights-name" data-lights="name" style={{ "--letters": letters }}>
             {copy.name.map((word, index) => (
               <Fragment key={word}>
@@ -87,11 +101,20 @@ function LightsHero({ copy, links, counts, onNavigate }) {
               </Fragment>
             ))}
           </h1>
-          <p className="lights-hint folio-enter" style={{ "--step": 1 }}>
-            <span className="lights-hint-text">{copy.lightsHint.replace("{count}", counts.builds)}</span>
-          </p>
+          <div className="hero-lights-intro">
+            <p className="folio-role"><Decode text={copy.role} /></p>
+            <p className="folio-statement folio-enter is-solid" style={{ "--step": 1 }}>{copy.statement}</p>
+            <HeroActions copy={copy} onNavigate={onNavigate} />
+          </div>
         </div>
-        <HeroFoot copy={copy} links={links} counts={counts} onNavigate={onNavigate} />
+        <div className="hero-lights-foot">
+          <div className="folio-enter" style={{ "--step": 4 }}>
+            <Typewriter label={copy.typedLabel} phrases={copy.typed} />
+            <p className="lights-hint">{copy.lightsHint.replace("{count}", counts.builds)}</p>
+          </div>
+          <HeroStats copy={copy} counts={counts} />
+          <HeroLinks links={links} step={5} />
+        </div>
       </div>
     </section>
   );

@@ -9,7 +9,7 @@ export default function HomeTimeline({ title, items }) {
         {items.map((item) => (
           <li key={item.title}>
             <p className="folio-timeline-dates folio-fade">{item.dates}</p>
-            <div className="folio-slide">
+            <div className="folio-glass folio-slide folio-timeline-card">
               <h3>{item.title}</h3>
               <p className="folio-timeline-place">{item.place}</p>
               <ul>

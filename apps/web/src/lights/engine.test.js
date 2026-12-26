@@ -58,6 +58,30 @@ describe("the lights engine", () => {
     expect(turn).toBeNull();
   });
 
+  it("takes the name apart as it leaves the screen, and the printed one comes back", () => {
+    const lights = start();
+    const now = run(1000, 4, 60);
+    const name = document.querySelector("h1");
+    name.getBoundingClientRect = boxOf(100, -60, 400, 200);
+    run(now, 3, 60);
+    expect(name.hasAttribute("data-lit")).toBe(false);
+    lights.dispose();
+  });
+
+  it("mirrors the shelves in the water under them", () => {
+    document.body.innerHTML = '<div data-lights="groups"><span data-lights-slot="python"></span><span data-lights-slot="static"></span></div>';
+    const [map, left, right] = document.querySelectorAll("div, span");
+    map.getBoundingClientRect = boxOf(100, 200, 600, 260);
+    left.getBoundingClientRect = boxOf(100, 200, 300, 240);
+    right.getBoundingClientRect = boxOf(400, 200, 300, 240);
+    const lights = start();
+    run(1000, 5, 60);
+    const water = 446;
+    expect(drawn.filter(([, y]) => y < water)).toHaveLength(60);
+    expect(drawn.filter(([, y]) => y > water)).toHaveLength(60);
+    lights.dispose();
+  });
+
   it("arrives at the same time on a 60 Hz and a 120 Hz screen", () => {
     const places = [60, 120].map((rate) => {
       const lights = start();

@@ -12,6 +12,18 @@ export const PORTFOLIO = {
     title: "Guravaiah Kukka — MERN Stack Developer",
     description: "Guravaiah Kukka, MERN Stack Developer Intern at NxtWave. Live apps, experience, skills, projects and certificates.",
   },
+  // The handle at the side of the home page: the id of a section and its name.
+  sections: [
+    { id: "stack", label: "App layers" },
+    { id: "about", label: "About me" },
+    { id: "projects", label: "Projects" },
+    { id: "skills", label: "Skills" },
+    { id: "experience", label: "Experience" },
+    { id: "achievements", label: "Course results" },
+    { id: "collections", label: "Library" },
+    { id: "featured", label: "First look" },
+    { id: "contact", label: "Contact" },
+  ],
   hero: {
     role: "MERN Stack Developer Intern at NxtWave",
     name: ["Guravaiah", "Kukka"],
@@ -101,8 +113,10 @@ export const PORTFOLIO = {
   projectsNote: "The source for each one is on GitHub.",
   projectHowAction: "How it works",
   projectHowTitle: "How {title} works",
+  // `art` picks the drawing in components/home/ProjectArt.jsx: chat, certificate, code or library.
   projects: [
     {
+      art: "chat",
       title: "InChat",
       summary: "A real-time chat room for two people, with messages, voice notes, file sharing and calls.",
       flow: [
@@ -121,6 +135,7 @@ export const PORTFOLIO = {
       source: `${GITHUB}/ChatMainFinalApp`,
     },
     {
+      art: "certificate",
       title: "Certificate Management System",
       short: "Certificates",
       status: "Prototype, uses sample data",
@@ -141,6 +156,7 @@ export const PORTFOLIO = {
       source: `${GITHUB}/certifacte`,
     },
     {
+      art: "code",
       title: "Coding Playground",
       short: "Playground",
       summary: "Write, run and test Python 3.10 and JavaScript in the browser, with nothing to install.",
@@ -160,6 +176,7 @@ export const PORTFOLIO = {
       source: `${GITHUB}/python-playground`,
     },
     {
+      art: "library",
       title: "Practice.folio",
       status: "This website",
       summary: "The site you are on, with a searchable library of my practice builds that run in the page.",
@@ -245,6 +262,7 @@ export const PORTFOLIO = {
     title: "Hiring for a full-stack role?",
     text: "Email is the quickest way to reach me. I am also happy to talk about code reviews and working together.",
     place: { name: "Hyderabad", timeZone: "Asia/Kolkata" },
+    writeAction: "Write to me",
     copyAction: "Copy email address",
     copied: "Email address copied",
     copyFailed: "Could not copy. Select the address above instead.",

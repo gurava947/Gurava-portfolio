@@ -18,7 +18,7 @@ function fill(template, values) {
   );
 }
 
-export default function GlassFolderCard({ collection, projects = [], index = 0, copy = {}, onNavigate, motion = {} }) {
+export default function GlassFolderCard({ collection, projects = [], index = 0, copy = {}, onNavigate, motion = {}, open = false }) {
   const destination = `/projects?collection=${collection.id}`;
   const motionSettings = normalizeShelfMotion(motion);
   const previews = projects.filter((project) => project.thumbnail || project.image).slice(0, 3);
@@ -38,6 +38,7 @@ export default function GlassFolderCard({ collection, projects = [], index = 0, 
     <a
       className={`collection-folder-card is-${collection.id}`}
       data-shelf-motion={motionSettings.preset}
+      data-open={open || undefined}
       style={getShelfMotionStyles(motionSettings)}
       href={destination}
       onClick={navigate}

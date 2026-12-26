@@ -6,12 +6,15 @@
 import { createFrameGovernor } from "../utils/frameGovernor";
 import { buildFormation, isReady, mixOrder } from "./formations";
 import { createPainter, PER_SPOT } from "./painter";
+import { createStrands, leaving, slant } from "./strands";
 
 // Pixels per CSS pixel. The picture gets coarser when the screen has to wait for it (frameGovernor.js).
 // The lights are soft, so more than one and a half pixels cost time without looking any sharper.
 const SHARPNESS = [1.5, 1.25, 1];
 // One level further, the cards and the menu also stop blurring what moves behind them (lights.css).
 const PLAIN_GLASS_AFTER_MS = 1500;
+// Every strand on a quick screen, every second one after the first shortage, and none after that.
+const STRANDS_EVERY = [1, 2];
 const STEP = 1 / 90;
 const CALM_INTERVAL = 30;
 const SCAN_INTERVAL = 350;
@@ -25,6 +28,9 @@ function readBox(node) {
   const box = node.getBoundingClientRect();
   return { left: box.left, top: box.top, width: box.width, height: box.height };
 }
+
+// The formation of an element, unless it asks for lights without strands.
+const threaded = (node) => (node.dataset.lightsPlain === undefined ? node.dataset.lights : "");
 
 // What the formation needs to know about the element it stands in.
 function describe(node, box, members, projects) {
@@ -45,7 +51,7 @@ function describe(node, box, members, projects) {
   };
 }
 
-export function createLights({ canvas, projects, readColors, picked, onHover, amount = 1, pace = 1 }) {
+export function createLights({ canvas, projects, readColors, picked, onHover, amount = 1, pace = 1, strands: strandsOn = false }) {
   const count = projects.length;
   const painter = count ? createPainter(canvas) : null;
   if (!painter) return null;
@@ -61,7 +67,9 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
   const depth = Array.from({ length: count }, (_, i) => 0.25 + ((0.5 + i * 0.7548776662466927) % 1) * 0.75);
   const tone = projects.map((project) => TONES[project.collection] ?? 0);
   // What the painter gets: the lights that can be seen, one after another.
-  const spots = new Float32Array(count * PER_SPOT);
+  const spots = new Float32Array(count * PER_SPOT * 2);
+  const strands = strandsOn ? createStrands(count) : null;
+  const ends = { x, y, seed, tone, placed: (i) => slot[i] >= 0 };
 
   let width = 0;
   let height = 0;
@@ -223,6 +231,8 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
     let off = 0;
     let nearest = -1;
     let closest = NEAR;
+    const away = box && threaded(active) === "name" ? leaving(box) : 0;
+    const water = box && formation.water ? box.top + formation.water : 0;
 
     for (let i = 0; i < count; i += 1) {
       const place = slot[i];
@@ -243,6 +253,11 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
           pz = pz * tiltCos + ry * tiltSin;
         }
         if (wind) py += Math.sin(px * 0.008 + time * 0.9) * 7;
+        if (away) {
+          const [sx, sy] = slant(seed[i], box);
+          px += (sx - px) * away;
+          py += (sy - py) * away;
+        }
         const near = LENS / (LENS - pz);
         goalX = box.left + (spin ? cx + (px - cx) * near : px);
         goalY = box.top + (spin ? cy + (py - cy) * near : py);
@@ -307,11 +322,30 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
       spots[to + 3] = shine;
       spots[to + 4] = tone[i];
       seen += 1;
+      if (!water || place < 0 || y[i] > water) continue;
+      // The same light in the water below it, dimmer and never quite still.
+      spots.copyWithin(to + PER_SPOT, to, to + PER_SPOT);
+      spots[to + PER_SPOT] += Math.sin(time * 1.7 + y[i] * 0.09) * 3;
+      spots[to + PER_SPOT + 1] = water + (water - y[i]) * 0.62;
+      spots[to + PER_SPOT + 3] = shine * 0.3;
+      seen += 1;
     }
-    painter.paint(spots, seen);
 
     const settled = off / Math.ceil(count / 8);
-    if (box && settled < 26 && active.dataset.lights === "name") setLit(active);
+    const every = STRANDS_EVERY[governor.level];
+    let threads = null;
+    if (strands && every) {
+      if (strands.step(box ? threaded(active) : "", elapsed / pace)) busyUntil = Math.max(busyUntil, now + 120);
+      threads = strands.build({ spots: ends, box, every, time: time / pace });
+      // They sway and carry light, so they are drawn on every frame while they can be seen.
+      if (threads) busyUntil = Math.max(busyUntil, now + 120);
+    }
+    painter.paint(spots, seen, threads);
+
+    if (box && active.dataset.lights === "name") {
+      if (away > 0.3) setLit(null);
+      else if (settled < 26) setLit(active);
+    }
     if (pointer.mouse) hover(nearest);
     // A shape that keeps moving is drawn on every frame the screen shows. The sky at rest is not.
     if (settled > 6 || spin || wind) busyUntil = Math.max(busyUntil, now + 120);

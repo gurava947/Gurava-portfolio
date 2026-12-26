@@ -10,7 +10,8 @@
     "grain": 20
   },
   "look": {
-    "background": "none"
+    "background": "none",
+    "featured": "rail"
   },
   "three3d": {
     "style": "sculpture",

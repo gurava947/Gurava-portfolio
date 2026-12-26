@@ -55,6 +55,22 @@ describe("the painter of the lights", () => {
     expect([...sent.slice(0, 10)]).toEqual([...SPOTS]);
   });
 
+  it("draws every strand in one more go, and none on a card that cannot repeat a shape", () => {
+    const strands = { data: new Float32Array(33), count: 3, grow: 1, time: 2, glow: [0.3, 0.1] };
+    [true, false].forEach((repeats) => {
+      const { gl, calls } = graphics();
+      const drawn = [];
+      gl.getExtension = () => (repeats ? { vertexAttribDivisorANGLE: () => {}, drawArraysInstancedANGLE: (...args) => drawn.push(args) } : null);
+      contexts({ webgl: gl, "2d": plain() });
+      const painter = createPainter(document.createElement("canvas"));
+      ready(painter);
+      painter.paint(SPOTS, 2, strands);
+      expect(drawn.map((args) => args.at(-1))).toEqual(repeats ? [3] : []);
+      expect(calls.filter(([name]) => name === "drawArrays").at(-1)).toEqual(["drawArrays", "POINTS", 0, 2]);
+      vi.restoreAllMocks();
+    });
+  });
+
   it("adds the lights up on a dark page and lays them over a light one", () => {
     const { gl, calls } = graphics();
     contexts({ webgl: gl, "2d": plain() });

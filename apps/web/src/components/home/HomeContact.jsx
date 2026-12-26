@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { showToast } from "@portfolio/ui/toast";
+import Icon from "@portfolio/ui/Icon";
 import ExternalLink from "@portfolio/ui/ExternalLink";
 import HomeSection from "./HomeSection";
 import LocalClock from "./LocalClock";
@@ -8,12 +9,14 @@ import MessageAnimation from "./MessageAnimation";
 const DONE_MS = 2200;
 
 // A line of light that opens into a doorway as it scrolls into view, with large letters in front of it.
-// The heading right below says the same thing in full, so this is hidden from screen readers.
-function Doorway({ text }) {
+// The heading right below says the same thing in full, so the letters are hidden from screen readers.
+// The button in the doorway is a real one.
+function Doorway({ text, email, action }) {
   return (
-    <div className="doorway" aria-hidden="true">
-      <span className="doorway-frame" data-lights="door"><i /></span>
-      <p>{[...text].map((letter, index) => <span key={index} style={{ "--letter": index }}>{letter === " " ? "\u00a0" : letter}</span>)}</p>
+    <div className="doorway">
+      <span className="doorway-frame" data-lights="door" aria-hidden="true"><i /></span>
+      <p aria-hidden="true">{[...text].map((letter, index) => <span key={index} style={{ "--letter": index }}>{letter === " " ? "\u00a0" : letter}</span>)}</p>
+      {email && <a className="ui-button is-primary ui-grow doorway-action" href={`mailto:${email}`}><Icon name="mail" /> {action}</a>}
     </div>
   );
 }
@@ -38,7 +41,7 @@ export default function HomeContact({ copy, email, links }) {
   };
 
   return (
-    <HomeSection id="contact" title={copy.title} form="orbit" className="folio-contact" lead={<Doorway text={copy.callout} />}>
+    <HomeSection id="contact" title={copy.title} form="orbit" className="folio-contact" lead={<Doorway text={copy.callout} email={email} action={copy.writeAction} />}>
       <div className="folio-glass folio-contact-card folio-zoom">
         <div>
           <p>{copy.text}</p>

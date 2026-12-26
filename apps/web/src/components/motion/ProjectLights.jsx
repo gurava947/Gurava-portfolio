@@ -32,6 +32,7 @@ const whenIdle = (task) => {
 // same projects are listed as ordinary links on /projects, so nothing here is the only way to anything.
 export default function ProjectLights({ projects, palette, experience, page, onOpen }) {
   const running = useAnimation("particle");
+  const strands = experience.strands === "on";
   const canvasRef = useRef(null);
   const engine = useRef(null);
   const [label, setLabel] = useState(null);
@@ -54,6 +55,7 @@ export default function ProjectLights({ projects, palette, experience, page, onO
           picked: readPicked,
           amount,
           pace,
+          strands,
           onHover: (found) => setLabel(found && { ...found, hovering: true }),
         });
         stopWatching = subscribePicked(() => engine.current?.refresh());
@@ -67,7 +69,7 @@ export default function ProjectLights({ projects, palette, experience, page, onO
       engine.current = null;
       setLabel(null);
     };
-  }, [on, projects, amount, pace]);
+  }, [on, projects, amount, pace, strands]);
 
   useEffect(() => {
     engine.current?.recolor();

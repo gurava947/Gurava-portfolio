@@ -130,33 +130,35 @@
   justify-content: flex-end;
 }
 
-.feature-rail-arrow {
-  display: inline-grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-round);
-  border: 1px solid color-mix(in srgb, var(--theme-primary, #6d5ce8) 34%, transparent);
-  background: color-mix(in srgb, var(--theme-card-bg, #fff) 82%, transparent);
-  color: var(--theme-text, #172033);
-  font-size: var(--text-4);
-  line-height: 1;
-  cursor: pointer;
-  transition: transform var(--time-1) ease, opacity var(--time-1) ease;
+/* The last card leads to all the others. */
+.feature-rail-item.is-end > a {
+  display: grid;
+  width: 100%;
+  min-height: 220px;
+  align-content: center;
+  gap: 14px;
+  padding: 24px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-4);
+  background: var(--glass-solid);
+  color: var(--theme-text);
+  font-size: var(--text-5);
+  font-weight: 600;
+  justify-items: center;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition: border-color var(--time-1) ease;
 }
 
-.feature-rail-arrow:hover:not(:disabled) {
-  transform: translateY(-1px);
+.feature-rail-item.is-end > a:hover {
+  border-color: var(--theme-primary);
 }
 
-.feature-rail-arrow:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.feature-rail-arrow:focus-visible {
-  outline: 2px solid var(--theme-primary, #6d5ce8);
-  outline-offset: 3px;
+.feature-rail-item.is-end > a:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -5px;
 }
 
 .feature-rail-dots {
@@ -334,7 +336,6 @@
     scroll-behavior: auto;
   }
 
-  .feature-rail-arrow,
   .feature-rail-dot::before {
     transition: none;
   }

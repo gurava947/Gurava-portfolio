@@ -61,6 +61,13 @@ function pointer(node, type, init) {
 }
 
 describe("FeatureRail", () => {
+  it("ends with the link it was given, after the last project", () => {
+    const { container } = renderRail({ end: <a href="/projects">All projects</a> });
+    const items = container.querySelectorAll(".feature-rail-item");
+    expect(items).toHaveLength(projects.length + 1);
+    expect(items[items.length - 1].querySelector("a")).toHaveAttribute("href", "/projects");
+  });
+
   it("renders the suggestions as separate cards, not one continuous strip", () => {
     const { container } = renderRail();
 

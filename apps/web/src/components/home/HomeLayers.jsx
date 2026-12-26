@@ -5,6 +5,9 @@ import SplitWords from "@portfolio/ui/SplitWords";
 
 const ParticleForm = lazy(() => import("../motion/ParticleForm"));
 
+// The other heroes already show the same five layers.
+export const showsLayers = (hero) => ["lights", "orb", "flow"].includes(hero);
+
 // The layers of an app, one card each, with a particle shape beside them that turns into each layer in
 // turn. While the section is pinned, scrolling moves through the cards: the invisible marks are spread
 // down its height, and whichever one crosses the middle of the screen is the active layer. The 3D scene
@@ -17,8 +20,7 @@ export default function HomeLayers({ copy }) {
   const [active, setActive] = useState(0);
   const marks = useRef(null);
   const layers = copy.stack;
-  // The older heroes already show the same five layers.
-  const shown = hero === "lights" || hero === "orb" || hero === "flow";
+  const shown = showsLayers(hero);
 
   useEffect(() => {
     if (!shown || !marks.current || typeof IntersectionObserver === "undefined") return undefined;
@@ -55,12 +57,12 @@ export default function HomeLayers({ copy }) {
                   <li key={layer.id} className={index === active ? "is-active" : index < active ? "is-past" : undefined}>
                     <span className="layer-tour-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                     <h3>{layer.label}</h3>
+                    <ul className="folio-chips">
+                      {layer.tools.map((tool) => <li key={tool}>{tool}</li>)}
+                    </ul>
                     <div className="layer-tour-detail">
                       <p>{layer.detail}</p>
                       <p>Used in {layer.project}</p>
-                      <ul className="folio-chips">
-                        {layer.tools.map((tool) => <li key={tool}>{tool}</li>)}
-                      </ul>
                     </div>
                   </li>
                 ))}
