@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { follow } from "../../utils/motion";
 
 const INTERACTIVE = "a, button, summary, input, select, textarea, label";
 
@@ -12,14 +13,18 @@ export default function PointerLight({ kind }) {
     const target = { x: 0, y: 0 };
     const position = { x: 0, y: 0 };
     let frame = 0;
+    let last = 0;
     let visible = false;
 
-    const follow = () => {
-      position.x += (target.x - position.x) * 0.2;
-      position.y += (target.y - position.y) * 0.2;
+    const step = (now) => {
+      const share = follow(13.4, last ? Math.min(0.05, (now - last) / 1000) : 1 / 60);
+      last = now;
+      position.x += (target.x - position.x) * share;
+      position.y += (target.y - position.y) * share;
       node.current.style.transform = `translate3d(${position.x.toFixed(1)}px, ${position.y.toFixed(1)}px, 0)`;
       const settled = Math.abs(target.x - position.x) + Math.abs(target.y - position.y) < 0.4;
-      frame = settled ? 0 : window.requestAnimationFrame(follow);
+      frame = settled ? 0 : window.requestAnimationFrame(step);
+      if (settled) last = 0;
     };
     const onMove = (event) => {
       if (event.pointerType !== "mouse") return;
@@ -31,7 +36,7 @@ export default function PointerLight({ kind }) {
         node.current.dataset.visible = "true";
       }
       node.current.dataset.over = String(Boolean(event.target.closest?.(INTERACTIVE)));
-      if (!frame) frame = window.requestAnimationFrame(follow);
+      if (!frame) frame = window.requestAnimationFrame(step);
     };
     const onLeave = () => {
       visible = false;

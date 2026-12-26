@@ -30,6 +30,12 @@
   .folio-glass {
     backdrop-filter: blur(var(--exp-glass-blur, 14px)) saturate(130%);
   }
+
+  /* So does any device that turns out to be short of time (lights/engine.js). */
+  :root[data-glass="flat"] .folio-glass {
+    background: color-mix(in srgb, var(--theme-card-bg) 90%, transparent);
+    backdrop-filter: none;
+  }
 }
 
 /* A soft light that follows the pointer across a card. */

@@ -72,13 +72,13 @@ async function scroll({ page, session }, screen) {
     const tick = (now) => {
       if (last) window.frameTimes.push(now - last);
       last = now;
-      window.frameLoop = requestAnimationFrame(tick);
+      window.frameLoop = window.requestAnimationFrame(tick);
     };
-    window.frameLoop = requestAnimationFrame(tick);
+    window.frameLoop = window.requestAnimationFrame(tick);
   });
   await gesture((speed * MEASURED_MS) / 1000);
   return page.evaluate(() => {
-    cancelAnimationFrame(window.frameLoop);
+    window.cancelAnimationFrame(window.frameLoop);
     return window.frameTimes;
   });
 }

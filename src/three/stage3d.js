@@ -16,7 +16,8 @@
 import * as THREE from "three";
 import { gsap } from "gsap";
 import {
-  THREE_3D_GOVERNOR,
+  THREE_3D_LEVELS,
+  THREE_3D_LIGHT_LEVEL,
   THREE_3D_SURFACES,
   getThree3dScene,
   getThree3dSurfaceFactor,
@@ -24,6 +25,7 @@ import {
   resolveInstanceCount,
   resolvePixelRatio,
 } from "../config/three3d";
+import { createFrameGovernor } from "../utils/frameGovernor";
 import { buildRibbon } from "./ribbon";
 import { buildSculpture } from "./sculpture";
 
@@ -37,13 +39,6 @@ const POINTER_PUSH = 1.3;
    Expressed as `1 - exp(-k * delta)` so the curve is the same at 30Hz, 60Hz or 120Hz. */
 const MODULATION_LERP = 3;
 const MODULATION_EPSILON = 0.002;
-/* Frame intervals outside this band are not evidence of anything: below 4ms the browser is not
-   actually presenting (headless, or a coalesced rAF tick), above 250ms the gap is a tab coming back
-   or a layout thrash, and degrading density because a tab was hidden would punish the next visitor who
-   opens it. */
-const FASTEST_FRAME_MS = 4;
-const SLOW_FRAME_MS = 250;
-const GOVERNOR_WARMUP_FRAMES = 30;
 const SHELF_CELLS = 48;
 const SHELF_ATLAS_COLUMNS = 12;
 const SHELF_CELL_WIDTH = 256;
@@ -327,23 +322,19 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
      should have, instead of the last writer winning. */
   const modulation = { surface: "page", density: 1, depth: 1, densityTarget: 1, depthTarget: 1 };
   // A phone with little memory starts small and earns more, instead of stuttering until it is cut.
-  const light = isLightDevice();
-  const governor = {
-    scale: light ? 0.5 : 1,
-    pixelRatioScale: light ? 0.75 : 1,
-    // Draw on every frame, every second or every third. The page itself keeps its own frame rate.
-    every: light ? 2 : 1,
-    // The amount that last proved too much, so the field is not raised to it again and again.
-    tooMuch: Infinity,
-    frames: 0,
-    windowFrames: 0,
-    windowSumMs: 0,
-    fastestMs: Infinity,
-    meanMs: 0,
-    targetMs: 0,
-    lastFrameMs: 0,
-    lastChangeAt: Number.NEGATIVE_INFINITY,
-  };
+  const governor = createFrameGovernor({
+    levels: THREE_3D_LEVELS.length,
+    start: isLightDevice() ? THREE_3D_LIGHT_LEVEL : 0,
+    onChange: () => {
+      sizeStage();
+      applyModulation();
+      // Resizing empties the canvas, so this frame is one that draws.
+      frames = 0;
+    },
+  });
+  const allowed = () => THREE_3D_LEVELS[governor.level];
+  let frames = 0;
+  let lastTick = 0;
 
   let renderer;
   try {
@@ -368,7 +359,7 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
        is being upscaled far enough that text drawn over it starts to soften, which is a readability
        cost the density lever was supposed to avoid. */
     const ceiling = resolvePixelRatio(window.devicePixelRatio, current.pixelRatioCap);
-    pixelRatio = Math.max(governor.every > 1 ? 0.5 : 0.75, ceiling * governor.pixelRatioScale);
+    pixelRatio = Math.max(allowed().every > 1 ? 0.5 : 0.75, ceiling * allowed().pixels);
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height, false);
     renderer.setClearAlpha(0);
@@ -677,7 +668,7 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
     if (!build?.mesh || build.densityLocked) return;
     // Both levers multiply into the one number: what the visitor asked this surface for, and what
     // the frame budget currently permits.
-    const drawn = Math.max(1, Math.min(build.count, Math.round(build.count * modulation.density * governor.scale)));
+    const drawn = Math.max(1, Math.min(build.count, Math.round(build.count * modulation.density * allowed().density)));
     if (build.mesh.count !== drawn) build.mesh.count = drawn;
   };
 
@@ -718,102 +709,34 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
     return changed;
   };
 
-  /* The frame budget, in ms per frame, as the display actually presents it.
-
-   `fastestMs` is the shortest credible frame interval seen so far. On a vsync-locked page that
-   interval is the refresh period — the browser cannot present sooner than it — so it doubles as the
-   measurement of the refresh rate, which is the only part of "adapt to the refresh rate" a script can
-   observe: the panel's rate is not something a page sets, but whether the page keeps up with it is.
-   The target is a multiple of it, floored at 16.7ms so an unusually quick frame cannot make the
-   governor demand sub-60Hz work, and capped at 33ms so a 30Hz-capped device is never asked to hold
-   something it cannot reach. */
-  const sampleFrameBudget = (frameMs, nowMs) => {
-    governor.frames += 1;
-    if (!current.adaptive || !build || build.densityLocked) {
-      releaseGovernor();
-      return;
-    }
-    if (governor.frames <= GOVERNOR_WARMUP_FRAMES) return;
-    if (frameMs < FASTEST_FRAME_MS || frameMs > SLOW_FRAME_MS) return;
-    governor.lastFrameMs = frameMs;
-    if (frameMs < governor.fastestMs) governor.fastestMs = frameMs;
-    governor.targetMs = Math.min(
-      THREE_3D_GOVERNOR.maxTargetFrameMs,
-      Math.max(THREE_3D_GOVERNOR.minTargetFrameMs, governor.fastestMs * THREE_3D_GOVERNOR.targetMultiplier),
-    );
-    governor.windowFrames += 1;
-    governor.windowSumMs += frameMs;
-    const far = governor.windowSumMs / governor.windowFrames > governor.targetMs * THREE_3D_GOVERNOR.farOver;
-    if (governor.windowFrames < (far ? THREE_3D_GOVERNOR.samplesWhenFar : THREE_3D_GOVERNOR.samplesPerWindow)) return;
-    governor.meanMs = governor.windowSumMs / governor.windowFrames;
-    governor.windowFrames = 0;
-    governor.windowSumMs = 0;
-    if (nowMs - governor.lastChangeAt < THREE_3D_GOVERNOR.settleMs) return;
-    const { floor, ceiling, step } = THREE_3D_GOVERNOR;
-    // Giving work up needs 10% over budget. Taking it back needs a full window at the display's own
-    // rate, and never returns to an amount that has already failed, so the field cannot oscillate.
-    if (governor.meanMs > governor.targetMs * 1.1) {
-      if (far && governor.every < THREE_3D_GOVERNOR.slowestEvery) {
-        // Small corrections would take ten seconds of stutter to get there.
-        governor.tooMuch = Math.min(governor.tooMuch, governor.scale);
-        governor.scale = floor;
-        governor.pixelRatioScale = 0.75;
-        governor.every += 1;
-        sizeStage();
-      } else if (governor.scale > floor) {
-        governor.tooMuch = Math.min(governor.tooMuch, governor.scale);
-        governor.scale = Math.max(floor, governor.scale * (1 - step));
-      } else if (governor.pixelRatioScale > 0.75) {
-        governor.pixelRatioScale = Math.max(0.75, governor.pixelRatioScale - step);
-        sizeStage();
-      } else if (governor.every < THREE_3D_GOVERNOR.slowestEvery) {
-        governor.every += 1;
-        sizeStage();
-      } else {
-        return;
-      }
-    } else if (governor.meanMs < governor.fastestMs * 1.08) {
-      const more = Math.min(ceiling, governor.scale * (1 + step));
-      if (governor.every > 1 || governor.scale >= ceiling || more >= governor.tooMuch) return;
-      governor.scale = more;
-    } else {
-      return;
-    }
-    governor.lastChangeAt = nowMs;
-    applyModulation();
-  };
-
-  const releaseGovernor = () => {
-    if (governor.scale === 1 && governor.pixelRatioScale === 1 && governor.every === 1) return;
-    governor.scale = 1;
-    governor.pixelRatioScale = 1;
-    governor.every = 1;
-    sizeStage();
-    applyModulation();
+  const watchPace = (now) => {
+    frames += 1;
+    // The browser's own frame times, which fall on the screen's beat. A shelf draws one picture for all
+    // its cards, so it has nothing to give up.
+    if (lastTick && current.adaptive && build && !build.densityLocked) governor.sample(now - lastTick);
+    lastTick = now;
   };
 
   const start = () => {
     if (frame || !visible || !onScreen) return;
     clock.getDelta();
+    lastTick = 0;
     frame = requestAnimationFrame(tick);
   };
 
   function tick(time) {
     frame = requestAnimationFrame(tick);
     // One delta per frame, capped: a tab left in the background for ten minutes reports that whole
-    // gap on return, and without the cap the scene would jump straight past its own motion. The raw
-    // value is still what the governor measures — the cap is a limit on the animation, not evidence
-    // about the device.
-    const rawDelta = clock.getDelta();
-    const delta = Math.min(rawDelta, FRAME_DELTA_CAP);
+    // gap on return, and without the cap the scene would jump straight past its own motion.
+    const delta = Math.min(clock.getDelta(), FRAME_DELTA_CAP);
     elapsed += delta * (motionOff ? 0 : current.speed / 100);
     const ease = 1 - Math.exp(-POINTER_LERP * delta);
     pointer.x += (pointer.tx - pointer.x) * ease;
     pointer.y += (pointer.ty - pointer.y) * ease;
     if (easeModulation(1 - Math.exp(-MODULATION_LERP * delta))) applyModulation();
-    sampleFrameBudget(rawDelta * 1000, time);
+    watchPace(time);
     // With no picture to draw, the page has the whole frame to itself.
-    if (governor.frames % governor.every === 0) render();
+    if (frames % allowed().every === 0) render();
   }
 
   const stop = () => {
@@ -941,7 +864,7 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
       // Neither of these costs a rebuild: a new presence dials for the surface already on screen
       // re-targets the same smoothing, and switching the governor off hands the work back.
       if (surfacesChanged) setSurface(modulation.surface);
-      if (!normalized.adaptive) releaseGovernor();
+      if (!normalized.adaptive) governor.release();
       if (needsRebuild) rebuild();
       else if (!frame) render();
     },
@@ -957,12 +880,12 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
         surface: modulation.surface,
         // The two multipliers are reported separately because they answer different questions: the
         // governor's share is the machine's decision, the rest is what the visitor asked for.
-        governorScale: Number(governor.scale.toFixed(3)),
-        pixelRatioScale: Number(governor.pixelRatioScale.toFixed(3)),
-        frameMs: Number(governor.lastFrameMs.toFixed(2)),
+        governorScale: allowed().density,
+        pixelRatioScale: allowed().pixels,
+        frameMs: Number(governor.lastMs.toFixed(2)),
         meanFrameMs: Number(governor.meanMs.toFixed(2)),
         targetFrameMs: Number(governor.targetMs.toFixed(2)),
-        refreshMs: Number.isFinite(governor.fastestMs) ? Number(governor.fastestMs.toFixed(2)) : 0,
+        refreshMs: governor.meanMs ? Number(governor.refreshMs.toFixed(2)) : 0,
         adaptive: Boolean(current.adaptive && build && !build.densityLocked),
       };
     },

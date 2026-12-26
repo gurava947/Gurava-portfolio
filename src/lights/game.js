@@ -3,7 +3,9 @@
 
 import { buildFormation, mixOrder } from "./formations";
 import { strokeText } from "./letters";
+import { follow } from "../utils/motion";
 
+// The longest the ball flies between two looks at what it hits.
 const STEP = 1 / 120;
 const BALLS = 3;
 const BALL = 7;
@@ -40,7 +42,6 @@ export function createGame({ canvas, projects, names, colors, onChange }) {
   let bricks = null;
   let frame = 0;
   let last = 0;
-  let spare = 0;
   let balls = BALLS;
   let hits = 0;
   let serveAt = 0;
@@ -91,10 +92,10 @@ export function createGame({ canvas, projects, names, colors, onChange }) {
     report({ title: project.title });
   };
 
-  const move = (now) => {
+  const move = (now, seconds) => {
     const slide = (keys.has("ArrowRight") ? 1 : 0) - (keys.has("ArrowLeft") ? 1 : 0);
-    if (slide) paddle.goal = Math.min(width, Math.max(0, paddle.goal + slide * width * 1.1 * STEP));
-    paddle.x += (paddle.goal - paddle.x) * 0.22;
+    if (slide) paddle.goal = Math.min(width, Math.max(0, paddle.goal + slide * width * 1.1 * seconds));
+    paddle.x += (paddle.goal - paddle.x) * follow(29.8, seconds);
     paddle.x = Math.min(width - paddle.width / 2, Math.max(paddle.width / 2, paddle.x));
     const floor = height - 26;
 
@@ -107,8 +108,8 @@ export function createGame({ canvas, projects, names, colors, onChange }) {
       ball.vx = Math.cos(angle) * speed();
       ball.vy = Math.sin(angle) * speed();
     }
-    ball.x += ball.vx * STEP;
-    ball.y += ball.vy * STEP;
+    ball.x += ball.vx * seconds;
+    ball.y += ball.vy * seconds;
     if (ball.x < BALL) { ball.x = BALL; ball.vx = Math.abs(ball.vx); }
     if (ball.x > width - BALL) { ball.x = width - BALL; ball.vx = -Math.abs(ball.vx); }
     if (ball.y < BALL) { ball.y = BALL; ball.vy = Math.abs(ball.vy); }
@@ -172,18 +173,15 @@ export function createGame({ canvas, projects, names, colors, onChange }) {
   const loop = (now) => {
     const elapsed = last ? Math.min(0.05, (now - last) / 1000) : STEP;
     last = now;
-    spare += elapsed;
-    while (spare >= STEP && state === "playing") {
-      move(now);
-      spare -= STEP;
-    }
+    // Whole steps of a fixed length would not add up to a frame at 90 or 144 Hz, and the ball would jerk.
+    const steps = Math.max(1, Math.ceil(elapsed / STEP - 0.01));
+    for (let i = 0; i < steps && state === "playing"; i += 1) move(now, elapsed / steps);
     draw(now);
     if (state === "playing") frame = window.requestAnimationFrame(loop);
   };
 
   const play = () => {
     last = 0;
-    spare = 0;
     window.cancelAnimationFrame(frame);
     frame = window.requestAnimationFrame(loop);
   };
@@ -196,7 +194,7 @@ export function createGame({ canvas, projects, names, colors, onChange }) {
     report();
   };
 
-  const follow = (event) => {
+  const onPointer = (event) => {
     paddle.goal = event.clientX - canvas.getBoundingClientRect().left;
   };
   const onKey = (event) => {
@@ -215,8 +213,8 @@ export function createGame({ canvas, projects, names, colors, onChange }) {
   if (!bricks) return null;
   const watcher = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => { resize(); draw(performance.now()); });
   watcher?.observe(canvas);
-  canvas.addEventListener("pointermove", follow, { passive: true });
-  canvas.addEventListener("pointerdown", follow, { passive: true });
+  canvas.addEventListener("pointermove", onPointer, { passive: true });
+  canvas.addEventListener("pointerdown", onPointer, { passive: true });
   canvas.addEventListener("keydown", onKey);
   canvas.addEventListener("keyup", onKey);
   document.addEventListener("visibilitychange", onHide);
@@ -229,8 +227,8 @@ export function createGame({ canvas, projects, names, colors, onChange }) {
     dispose() {
       window.cancelAnimationFrame(frame);
       watcher?.disconnect();
-      canvas.removeEventListener("pointermove", follow);
-      canvas.removeEventListener("pointerdown", follow);
+      canvas.removeEventListener("pointermove", onPointer);
+      canvas.removeEventListener("pointerdown", onPointer);
       canvas.removeEventListener("keydown", onKey);
       canvas.removeEventListener("keyup", onKey);
       document.removeEventListener("visibilitychange", onHide);

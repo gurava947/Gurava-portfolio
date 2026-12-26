@@ -176,34 +176,26 @@ export const DEFAULT_THREE_3D_SURFACE_PRESENCE = Object.freeze(
 export const THREE_3D_COLOR_KEYS = Object.freeze(["primary", "secondary", "accent"]);
 export const DEFAULT_THREE_3D_COLORS = Object.freeze({ primary: "", secondary: "", accent: "" });
 
-/* The frame-rate governor.
+/* What the scene gives up, step by step, when the screen has to wait for it.
 
-   These are engine constants, not preferences: the panel turns the governor on or off, and the engine
-   decides with them. The target is derived from the display rather than assumed — `stage3d` measures
-   the shortest frame interval it has seen, which on a vsync-locked page is the refresh period, and
-   asks for a frame budget of `targetMultiplier` times that. So on a 60Hz screen the scene gives work up
-   once frames average about 23ms, which keeps scrolling smooth. A browser cannot change the panel's
-   rate, only whether it keeps up.
+   These are engine constants, not preferences: the panel turns the governor on or off, and
+   `utils/frameGovernor` decides which level is shown. It follows the screen's own rate, so a 120 Hz
+   screen gets a new picture 120 times a second where the device can make one.
 
-   `floor` is how far density may be cut before the stage stays there; `step` is multiplicative so one
-   correction on a 1800-instance field removes the same proportion of work as on a 200-instance one.
-   `settleMs` is the hysteresis: without it, one slow frame while the catalogue paints would start a
-   slide, because recovering density makes the next frame slow again. `slowestEvery` is the last
-   resort: with the field at its floor and still too slow, the scene draws on every second and then
-   every third frame, and the page keeps the frames in between. */
-export const THREE_3D_GOVERNOR = Object.freeze({
-  targetMultiplier: 1.25,
-  minTargetFrameMs: 16.7,
-  maxTargetFrameMs: 33,
-  step: 0.12,
-  floor: 0.35,
-  ceiling: 1,
-  samplesPerWindow: 30,
-  farOver: 1.4,
-  samplesWhenFar: 10,
-  settleMs: 500,
-  slowestEvery: 3,
-});
+   `density` is the share of the field that is drawn, `pixels` the share of the pixel ratio. `every` is
+   the last resort: the scene draws on every second and then every third frame, and the page keeps the
+   frames in between. */
+export const THREE_3D_LEVELS = Object.freeze([
+  { density: 1, pixels: 1, every: 1 },
+  { density: 0.8, pixels: 1, every: 1 },
+  { density: 0.65, pixels: 0.9, every: 1 },
+  { density: 0.5, pixels: 0.75, every: 1 },
+  { density: 0.35, pixels: 0.75, every: 1 },
+  { density: 0.35, pixels: 0.75, every: 2 },
+  { density: 0.35, pixels: 0.75, every: 3 },
+]);
+// Where a device with few cores or little memory starts.
+export const THREE_3D_LIGHT_LEVEL = 5;
 
 export const DEFAULT_THREE_3D = Object.freeze({
   style: DEFAULT_THREE_3D_STYLE_ID,

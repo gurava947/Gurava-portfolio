@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useAnimation, useInView } from "../../hooks/useAnimation";
+import { follow } from "../../utils/motion";
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
-const IDLE_SPIN = 0.0024;
+// Turns are in radians a second, so the globe is as fast on a 120 Hz screen as on a 60 Hz one.
+const IDLE_SPIN = 0.144;
+const LONGEST_FRAME = 0.05;
+const TURN_PER_PIXEL = 0.006;
 const START = { yaw: 0.5, pitch: -0.25 };
 
 // Evenly spaced points on a sphere.
@@ -19,7 +23,7 @@ export default function SkillGlobe({ groups, activeGroup, onPick }) {
   const root = useRef(null);
   const animated = useAnimation("three-d");
   const inView = useInView(root);
-  const motion = useRef({ ...START, spin: IDLE_SPIN, tilt: 0, drag: null });
+  const motion = useRef({ ...START, spin: IDLE_SPIN, tilt: 0, drag: null, dragged: [0, 0] });
 
   const words = useMemo(() => {
     const all = groups.flatMap((group, tone) => group.skills.map((skill) => ({ skill, group: group.label, tone })));
@@ -31,8 +35,10 @@ export default function SkillGlobe({ groups, activeGroup, onPick }) {
     const node = root.current;
     const items = Array.from(node.children);
     let frame = 0;
+    let last = 0;
     let radius = 0;
     let reach = [];
+    const shown = items.map(() => -1);
 
     // Read once per size, not once per frame. A long skill gets a narrower path, so it stays inside.
     const measure = () => {
@@ -50,20 +56,32 @@ export default function SkillGlobe({ groups, activeGroup, onPick }) {
         const y1 = y * cosP - z1 * sinP;
         const z2 = y * sinP + z1 * cosP;
         const near = (z2 + 1) / 2;
-        item.style.transform = `translate(-50%, -50%) translate3d(${(x1 * reach[index]).toFixed(1)}px, ${(y1 * radius).toFixed(1)}px, 0) scale(${(0.66 + near * 0.5).toFixed(3)})`;
-        item.style.setProperty("--near", (0.25 + near * 0.75).toFixed(3));
-        item.style.zIndex = String(Math.round(near * 100));
+        item.style.transform = `translate(-50%, -50%) translate3d(${(x1 * reach[index]).toFixed(2)}px, ${(y1 * radius).toFixed(2)}px, 0) scale(${(0.66 + near * 0.5).toFixed(3)})`;
+        // Brightness and order change slowly. Writing them only when they do spares most frames a repaint.
+        const depth = Math.round(near * 50);
+        if (depth === shown[index]) return;
+        shown[index] = depth;
+        item.style.setProperty("--near", (0.25 + (depth / 50) * 0.75).toFixed(3));
+        item.style.zIndex = String(depth);
       });
     };
-    const tick = () => {
+    const tick = (now) => {
       const state = motion.current;
-      if (!state.drag) {
-        state.yaw += state.spin;
-        state.pitch += state.tilt;
+      const elapsed = last ? Math.min(LONGEST_FRAME, (now - last) / 1000) : 1 / 60;
+      last = now;
+      if (state.drag) {
+        // The finger has already turned the globe. This keeps its speed, for the moment it lets go.
+        const [x, y] = state.dragged;
+        state.dragged = [0, 0];
+        state.spin += (x / elapsed - state.spin) * follow(30, elapsed);
+        state.tilt += (y / elapsed - state.tilt) * follow(30, elapsed);
+      } else {
+        state.yaw += state.spin * elapsed;
+        state.pitch += state.tilt * elapsed;
         // A flick slows back down to the idle turn.
-        state.spin += (IDLE_SPIN - state.spin) * 0.03;
-        state.tilt *= 0.95;
-        state.pitch += (START.pitch - state.pitch) * 0.004;
+        state.spin += (IDLE_SPIN - state.spin) * follow(1.83, elapsed);
+        state.tilt -= state.tilt * follow(3.08, elapsed);
+        state.pitch += (START.pitch - state.pitch) * follow(0.24, elapsed);
       }
       draw();
       frame = window.requestAnimationFrame(tick);
@@ -84,15 +102,16 @@ export default function SkillGlobe({ groups, activeGroup, onPick }) {
   }, [words, animated, inView]);
 
   const onPointerDown = (event) => {
-    motion.current.drag = { x: event.clientX, y: event.clientY };
+    Object.assign(motion.current, { drag: { x: event.clientX, y: event.clientY }, dragged: [0, 0] });
   };
   const onPointerMove = (event) => {
     const state = motion.current;
     if (!state.drag || !animated) return;
-    state.spin = (event.clientX - state.drag.x) * 0.006;
-    state.tilt = (event.clientY - state.drag.y) * -0.006;
-    state.yaw += state.spin;
-    state.pitch += state.tilt;
+    const x = (event.clientX - state.drag.x) * TURN_PER_PIXEL;
+    const y = (event.clientY - state.drag.y) * -TURN_PER_PIXEL;
+    state.yaw += x;
+    state.pitch += y;
+    state.dragged = [state.dragged[0] + x, state.dragged[1] + y];
     state.drag = { x: event.clientX, y: event.clientY };
   };
   const stopDrag = () => { motion.current.drag = null; };

@@ -70,6 +70,84 @@ describe("the lights engine", () => {
     expect(apart.reduce((sum, value) => sum + value, 0) / apart.length).toBeLessThan(25);
   });
 
+  it.each([90, 120, 144])("gets a coarser picture when a %i Hz screen has to wait for it", (rate) => {
+    vi.stubGlobal("devicePixelRatio", 2);
+    const canvas = document.createElement("canvas");
+    const lights = createLights({ canvas, projects, readColors: () => ({ dark: true, tones: ["#fff", "#fff", "#fff"] }), picked: () => null });
+    const sharp = canvas.width;
+    run(1000, 2, rate);
+    expect(canvas.width).toBe(sharp);
+    // Every third frame misses a beat for as long as the picture is this sharp.
+    let now = 3000;
+    for (let i = 0; i < rate * 4; i += 1) {
+      now += (1000 / rate) * (canvas.width === sharp && i % 3 === 0 ? 2 : 1);
+      if (i % 20 === 0) window.dispatchEvent(new Event("scroll"));
+      turn(now);
+    }
+    expect(canvas.width).toBeLessThan(sharp);
+    lights.dispose();
+  });
+
+  it("draws a turning shape on every frame, and a resting sky less often", () => {
+    const frames = (from, seconds) => {
+      let count = 0;
+      const rate = 120;
+      for (let i = 0; i < seconds * rate; i += 1) {
+        const before = drawn;
+        turn(from + (i * 1000) / rate);
+        if (drawn !== before) count += 1;
+      }
+      return count / seconds;
+    };
+    const node = document.querySelector("h1");
+    node.dataset.lights = "ring";
+    const lights = start();
+    run(1000, 9, 60);
+    expect(frames(10000, 1)).toBeGreaterThan(115);
+    node.remove();
+    lights.refresh();
+    run(11000, 12, 60);
+    expect(frames(23000, 1)).toBeLessThan(70);
+    lights.dispose();
+  });
+
+  it("does not spend time on lights nobody can see", () => {
+    const lights = start();
+    run(1000, 4, 60);
+    expect(drawn).toHaveLength(60);
+    // The name has scrolled away above the screen, and its lights with it.
+    document.querySelector("h1").getBoundingClientRect = boxOf(100, -4000, 400, 120);
+    vi.stubGlobal("scrollY", 4200);
+    turn(5010);
+    expect(drawn.length).toBeLessThan(60);
+    drawn.forEach(([, y]) => expect(y).toBeGreaterThan(-60));
+    lights.dispose();
+  });
+
+  it("asks for plainer glass only after a lasting shortage, never for a short try", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    vi.stubGlobal("devicePixelRatio", 2);
+    const root = document.documentElement;
+    const lights = start();
+    let now = run(1000, 2, 120);
+    // The screen slows down by itself. The engine tries less detail for a moment and finds out.
+    now = run(now, 0.4, 60);
+    vi.advanceTimersByTime(400);
+    now = run(now, 3, 60);
+    vi.advanceTimersByTime(3000);
+    expect(root.hasAttribute("data-glass")).toBe(false);
+    // Nothing it can give up is enough.
+    for (let i = 0; i < 400; i += 1) {
+      now += i % 2 ? 1000 / 60 : 50;
+      turn(now);
+      vi.advanceTimersByTime(33);
+    }
+    expect(root.getAttribute("data-glass")).toBe("flat");
+    lights.dispose();
+    expect(root.hasAttribute("data-glass")).toBe(false);
+    vi.useRealTimers();
+  });
+
   it("gives the project of the light that was tapped, and nothing for empty space", () => {
     const lights = start();
     run(1000, 4, 60);

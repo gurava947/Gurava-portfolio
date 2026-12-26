@@ -6,7 +6,8 @@ import { readStageForms, subscribeStageForms } from "../../utils/stageForms";
 const MORPH_MS = 1500;
 const REACH = 0.24;
 const MAX_RATIO = 2;
-// Far to near. Drawing in four brightness steps keeps the canvas from changing state for every point.
+// Far to near. Drawing in four brightness steps, in two colours each, keeps the canvas from changing
+// state for every point.
 const DEPTH_ALPHA = [0.2, 0.42, 0.7, 1];
 
 const readColors = () => {
@@ -51,6 +52,11 @@ export default function ParticleForm({ form, count = 1100 }) {
     let sinceColors = Infinity;
     let colors = [];
     const pointer = { x: 9, y: 9 };
+    // Reused by every frame, so the browser never has to stop and clear old ones away.
+    const lefts = new Float32Array(count);
+    const tops = new Float32Array(count);
+    const sizes = new Float32Array(count);
+    const groups = new Uint8Array(count);
 
     const draw = (now) => {
       const state = model.current;
@@ -81,7 +87,6 @@ export default function ParticleForm({ form, count = 1100 }) {
       const tiltCos = Math.cos(tilt);
       const tiltSin = Math.sin(tilt);
       const unit = Math.min(width, height) / (FORM_RADIUS * 2);
-      const layers = DEPTH_ALPHA.map(() => []);
       for (let i = 0; i < count; i += 1) {
         const t = pointProgress(state.mix, i);
         const at = i * 3;
@@ -104,18 +109,19 @@ export default function ParticleForm({ form, count = 1100 }) {
           top += dy * push;
         }
         const depth = Math.min(3, Math.max(0, Math.floor(((z + FORM_RADIUS) / (FORM_RADIUS * 2)) * 4)));
-        layers[depth].push(left * width, top * height, (0.8 + state.tone[i]) * near * ratio, state.tone[i]);
+        lefts[i] = left * width;
+        tops[i] = top * height;
+        sizes[i] = (0.8 + state.tone[i]) * near * ratio;
+        groups[i] = depth * 2 + (state.tone[i] > 0.55 ? 1 : 0);
       }
       context.clearRect(0, 0, width, height);
-      layers.forEach((points, depth) => {
-        context.globalAlpha = DEPTH_ALPHA[depth];
-        colors.forEach((color, which) => {
-          context.fillStyle = color;
-          for (let i = 0; i < points.length; i += 4) {
-            if ((points[i + 3] > 0.55) === Boolean(which)) context.fillRect(points[i], points[i + 1], points[i + 2], points[i + 2]);
-          }
-        });
-      });
+      for (let group = 0; group < DEPTH_ALPHA.length * 2; group += 1) {
+        context.globalAlpha = DEPTH_ALPHA[group >> 1];
+        context.fillStyle = colors[group % 2];
+        for (let i = 0; i < count; i += 1) {
+          if (groups[i] === group) context.fillRect(lefts[i], tops[i], sizes[i], sizes[i]);
+        }
+      }
     };
 
     if (!animated) {
