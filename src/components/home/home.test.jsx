@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import certificates from "../../../catalog/source/certificates.json";
@@ -178,5 +179,18 @@ describe("HomeContact", () => {
     expect(writeText).toHaveBeenCalledWith("me@example.com");
     fireEvent.click(screen.getByRole("button"));
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(PORTFOLIO.contact.copyFailed));
+  });
+});
+
+describe("the plainer glass of a device that runs short of time", () => {
+  it("leaves the game box see-through, because the lights behind it write the name", () => {
+    const css = readFileSync("src/styles/home.css", "utf8");
+    const [selector] = css.match(/:root\[data-glass="flat"\] \.folio-glass[^{]*/);
+    document.documentElement.dataset.glass = "flat";
+    document.body.innerHTML = '<div class="game-field folio-glass"></div><div class="folio-glass"></div>';
+    const [game, card] = document.body.children;
+    expect([game.matches(selector), card.matches(selector)]).toEqual([false, true]);
+    delete document.documentElement.dataset.glass;
+    document.body.innerHTML = "";
   });
 });

@@ -31,8 +31,9 @@
     backdrop-filter: blur(var(--exp-glass-blur, 14px)) saturate(130%);
   }
 
-  /* So does any device that turns out to be short of time (lights/engine.js). */
-  :root[data-glass="flat"] .folio-glass {
+  /* So does any device that turns out to be short of time (lights/engine.js). The game box stays as it is:
+     the lights behind it write the name. */
+  :root[data-glass="flat"] .folio-glass:not(.game-field) {
     background: color-mix(in srgb, var(--theme-card-bg) 90%, transparent);
     backdrop-filter: none;
   }
