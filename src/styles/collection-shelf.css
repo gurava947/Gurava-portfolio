@@ -74,9 +74,9 @@
   align-items: center;
   gap: 8px;
   color: var(--theme-muted-text);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -91,7 +91,7 @@
 .collection-shelf-hint {
   margin-left: auto;
   color: var(--theme-muted-text);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
 }
 
 .collection-shelf-buttons {
@@ -598,9 +598,9 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   gap: 10px;
   color: color-mix(in srgb, var(--collection-accent) 62%, var(--theme-muted-text));
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.57rem;
+  font-size: 0.75rem;
   font-weight: 750;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -631,7 +631,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   align-items: baseline;
   gap: 6px;
   color: var(--theme-muted-text);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -660,9 +660,9 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
 .collection-shelf-cue {
   margin-top: 4px;
   color: var(--collection-accent);
-  font-size: 0.58rem;
+  font-size: 0.75rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 

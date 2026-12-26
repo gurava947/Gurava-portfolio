@@ -104,7 +104,7 @@ function Shelf3DStudio({ settings, onApply, onPreviewChange, collections = [], p
   return (
     <section className="card-studio-block shelf-3d-studio" aria-labelledby="card-studio-shelf-3d">
       <div className="card-studio-block-head">
-        <h3 id="card-studio-shelf-3d">3D Settings</h3>
+        <h3 id="card-studio-shelf-3d">3D shelf</h3>
         <span>Previewed before Apply</span>
       </div>
       <p className="shelf-3d-note">

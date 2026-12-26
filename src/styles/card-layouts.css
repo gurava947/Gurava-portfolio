@@ -175,9 +175,9 @@
   grid-area: index;
   color: color-mix(in srgb, var(--lab-card-accent) 72%, var(--theme-muted-text));
   font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.58rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.08em;
   line-height: 1;
   content: counter(editorial-card, decimal-leading-zero);
 }
@@ -204,9 +204,9 @@
   border-radius: 0;
   background: transparent;
   font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: calc(0.55rem * var(--portfolio-card-font-scale, 1));
+  font-size: calc(0.75rem * var(--portfolio-card-font-scale, 1));
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
 }
 
 .lab-project-card[data-card-layout="editorial"] .lab-card-category {
@@ -252,7 +252,7 @@
   border: 0;
   background: transparent;
   font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: calc(0.55rem * var(--portfolio-card-font-scale, 1));
+  font-size: calc(0.75rem * var(--portfolio-card-font-scale, 1));
   font-weight: 500;
   letter-spacing: 0.03em;
 }
@@ -269,7 +269,7 @@
 
 .lab-project-card[data-card-layout="editorial"] .lab-card-footnote {
   padding-top: 8px;
-  font-size: calc(0.56rem * var(--portfolio-card-font-scale, 1));
+  font-size: calc(0.75rem * var(--portfolio-card-font-scale, 1));
   letter-spacing: 0.02em;
 }
 
@@ -354,32 +354,6 @@
 }
 
 /* Compact editorial card inside the settings studio                    */
-
-.card-studio-preview-stage .lab-project-card[data-card-layout="editorial"] {
-  display: flex;
-  width: min(100%, calc(var(--portfolio-card-max-width, 520px) * 0.72));
-  flex-direction: column;
-  gap: 8px;
-  padding: 4px 4px 8px;
-  border-bottom-width: 0;
-  counter-increment: none;
-}
-
-.card-studio-preview-stage .lab-project-card[data-card-layout="editorial"]::after {
-  display: none;
-}
-
-.card-studio-preview-stage .lab-project-card[data-card-layout="editorial"] .lab-card-media {
-  width: 100%;
-  height: calc(var(--portfolio-card-image-height-desktop, 190px) * 0.52);
-  border-radius: 6px;
-}
-
-.card-studio-preview-stage .lab-project-card[data-card-layout="editorial"] .lab-card-heading h3 {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: calc(1.08rem * var(--portfolio-card-font-scale, 1));
-  font-weight: 400;
-}
 
 /* ------------------------------------------------------------------ */
 /* Poster: full-bleed image with a cinematic type overlay              */
@@ -467,7 +441,7 @@
 .lab-project-card[data-card-layout="poster"] .lab-card-footnote {
   border-top-color: rgb(255 255 255 / 18%);
   color: rgb(247 250 246 / 64%);
-  font-size: calc(0.56rem * var(--portfolio-card-font-scale, 1));
+  font-size: calc(0.75rem * var(--portfolio-card-font-scale, 1));
 }
 
 .lab-project-card[data-card-layout="poster"] .lab-card-open-cue {
@@ -526,19 +500,6 @@
 }
 
 /* Poster inside the settings studio stays compact                      */
-
-.card-studio-preview-stage .lab-project-card[data-card-layout="poster"] {
-  width: min(100%, calc(var(--portfolio-card-max-width, 520px) * 0.72));
-  min-height: 292px;
-}
-
-.card-studio-preview-stage .lab-project-card[data-card-layout="poster"] .lab-card-body {
-  padding: 60px 15px 13px;
-}
-
-.card-studio-preview-stage .lab-project-card[data-card-layout="poster"] .lab-card-heading h3 {
-  font-size: calc(1.22rem * var(--portfolio-card-font-scale, 1));
-}
 
 /* ------------------------------------------------------------------ */
 /* Shared polish and motion safety                                     */

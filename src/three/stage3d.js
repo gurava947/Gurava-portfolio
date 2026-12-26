@@ -24,6 +24,8 @@ import {
   resolveInstanceCount,
   resolvePixelRatio,
 } from "../config/three3d";
+import { buildRibbon } from "./ribbon";
+import { buildSculpture } from "./sculpture";
 
 const FRAME_DELTA_CAP = 1 / 20;
 const POINTER_LERP = 8;
@@ -296,7 +298,12 @@ function shelfAtlas(projects, ramp, mode) {
   return { texture, columns, rows, cells };
 }
 
-export function createThree3DStage({ canvas, projects = [], palette = {}, settings, reducedMotion = false } = {}) {
+// Chrome and Android report memory; no other browser does, and those start at full strength.
+function isLightDevice() {
+  return navigator.deviceMemory <= 4;
+}
+
+export function createThree3DStage({ canvas, projects = [], palette = {}, settings, reducedMotion = false, form = "core", place = "page" } = {}) {
   if (!canvas || !isThree3DSupported()) return null;
 
   let current = normalizeThree3d(settings);
@@ -309,15 +316,25 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
   let visible = true;
   let onScreen = true;
   let pixelRatio = 1;
+  let currentForm = form;
+  let currentPlace = place;
+  let currentAnchor = null;
+  let scroll = window.scrollY || 0;
 
   /* Two multipliers that compose at draw time: the surface the reader is looking at, and whatever
      the frame-rate governor will currently allow. Keeping them separate means a visitor who asked
      for a thin field on the projects grid and a visitor on a throttled laptop both get the field they
      should have, instead of the last writer winning. */
   const modulation = { surface: "page", density: 1, depth: 1, densityTarget: 1, depthTarget: 1 };
+  // A phone with little memory starts small and earns more, instead of stuttering until it is cut.
+  const light = isLightDevice();
   const governor = {
-    scale: 1,
-    pixelRatioScale: 1,
+    scale: light ? 0.5 : 1,
+    pixelRatioScale: light ? 0.75 : 1,
+    // Draw on every frame, every second or every third. The page itself keeps its own frame rate.
+    every: light ? 2 : 1,
+    // The amount that last proved too much, so the field is not raised to it again and again.
+    tooMuch: Infinity,
     frames: 0,
     windowFrames: 0,
     windowSumMs: 0,
@@ -351,7 +368,7 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
        is being upscaled far enough that text drawn over it starts to soften, which is a readability
        cost the density lever was supposed to avoid. */
     const ceiling = resolvePixelRatio(window.devicePixelRatio, current.pixelRatioCap);
-    pixelRatio = Math.max(0.75, ceiling * governor.pixelRatioScale);
+    pixelRatio = Math.max(governor.every > 1 ? 0.5 : 0.75, ceiling * governor.pixelRatioScale);
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height, false);
     renderer.setClearAlpha(0);
@@ -371,8 +388,15 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
     build = null;
   };
 
+  let blank = false;
   const render = () => {
     build?.update(elapsed);
+    if (build?.hidden) {
+      if (!blank) renderer.clear();
+      blank = true;
+      return;
+    }
+    blank = false;
     renderer.render(scene, camera);
   };
 
@@ -476,6 +500,44 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
       // the device ratio instead of on the card count.
       build = { root, tracked, kind: "shelf", mesh, texture: atlas.texture, count, densityLocked: true, update: place };
       scene.add(root);
+      return;
+    }
+
+    if (style.kind === "sculpture" || style.kind === "ribbon") {
+      const live = style.kind === "ribbon"
+        ? buildRibbon({ ramp, additive, place: currentPlace })
+        : buildSculpture({
+          instances: resolveInstanceCount(current),
+          ramp,
+          additive,
+          form: currentForm,
+          place: currentPlace,
+        });
+      live.setForm(currentForm, currentPlace, true, currentAnchor);
+      const { update } = live;
+      camera.position.set(0, 0, 15);
+      // The canvas covers the viewport, so this converts a place on the page into the scene's units.
+      const viewHeight = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
+      build = {
+        ...live,
+        mesh: live.mesh,
+        update: (t) => update(t, {
+          aspect: camera.aspect,
+          viewHeight,
+          pixelRatio,
+          size: current.size,
+          spread: spread * modulation.depth,
+          pointer,
+          pointerOn: current.pointer && pointer.active && !motionOff,
+          scroll: motionOff ? 0 : scroll,
+          still: motionOff,
+        }),
+      };
+      scene.add(root);
+      root.add(live.root);
+      build.root = root;
+      applyModulation();
+      build.update(elapsed);
       return;
     }
 
@@ -634,6 +696,16 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
     }
   };
 
+  // `anchor` is the element the shape should stand in, when the section has one.
+  const setForm = (nextForm, nextPlace = "page", anchor = null) => {
+    currentForm = nextForm;
+    currentPlace = nextPlace;
+    currentAnchor = anchor;
+    if (!build?.setForm) return;
+    build.setForm(nextForm, nextPlace, motionOff || !frame, anchor);
+    if (!frame) render();
+  };
+
   const easeModulation = (ease) => {
     let changed = false;
     ["density", "depth"].forEach((key) => {
@@ -671,33 +743,39 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
     );
     governor.windowFrames += 1;
     governor.windowSumMs += frameMs;
-    if (governor.windowFrames < THREE_3D_GOVERNOR.samplesPerWindow) return;
+    const far = governor.windowSumMs / governor.windowFrames > governor.targetMs * THREE_3D_GOVERNOR.farOver;
+    if (governor.windowFrames < (far ? THREE_3D_GOVERNOR.samplesWhenFar : THREE_3D_GOVERNOR.samplesPerWindow)) return;
     governor.meanMs = governor.windowSumMs / governor.windowFrames;
     governor.windowFrames = 0;
     governor.windowSumMs = 0;
     if (nowMs - governor.lastChangeAt < THREE_3D_GOVERNOR.settleMs) return;
-    const { step, floor, ceiling } = THREE_3D_GOVERNOR;
-    // Asymmetric thresholds, on purpose: it takes 10% over budget to give work up and 28% of
-    // headroom to take it back. Restoring at the same margin that triggered the cut would oscillate
-    // at exactly the boundary, and oscillation at the boundary is the one behaviour a visitor can see.
+    const { floor, ceiling, step } = THREE_3D_GOVERNOR;
+    // Giving work up needs 10% over budget. Taking it back needs a full window at the display's own
+    // rate, and never returns to an amount that has already failed, so the field cannot oscillate.
     if (governor.meanMs > governor.targetMs * 1.1) {
-      if (governor.scale > floor) {
+      if (far && governor.every < THREE_3D_GOVERNOR.slowestEvery) {
+        // Small corrections would take ten seconds of stutter to get there.
+        governor.tooMuch = Math.min(governor.tooMuch, governor.scale);
+        governor.scale = floor;
+        governor.pixelRatioScale = 0.75;
+        governor.every += 1;
+        sizeStage();
+      } else if (governor.scale > floor) {
+        governor.tooMuch = Math.min(governor.tooMuch, governor.scale);
         governor.scale = Math.max(floor, governor.scale * (1 - step));
       } else if (governor.pixelRatioScale > 0.75) {
         governor.pixelRatioScale = Math.max(0.75, governor.pixelRatioScale - step);
         sizeStage();
-      } else {
-        return;
-      }
-    } else if (governor.meanMs < governor.targetMs * 0.72) {
-      if (governor.pixelRatioScale < 1) {
-        governor.pixelRatioScale = Math.min(1, governor.pixelRatioScale + step);
+      } else if (governor.every < THREE_3D_GOVERNOR.slowestEvery) {
+        governor.every += 1;
         sizeStage();
-      } else if (governor.scale < ceiling) {
-        governor.scale = Math.min(ceiling, governor.scale * (1 + step));
       } else {
         return;
       }
+    } else if (governor.meanMs < governor.fastestMs * 1.08) {
+      const more = Math.min(ceiling, governor.scale * (1 + step));
+      if (governor.every > 1 || governor.scale >= ceiling || more >= governor.tooMuch) return;
+      governor.scale = more;
     } else {
       return;
     }
@@ -706,9 +784,10 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
   };
 
   const releaseGovernor = () => {
-    if (governor.scale === 1 && governor.pixelRatioScale === 1) return;
+    if (governor.scale === 1 && governor.pixelRatioScale === 1 && governor.every === 1) return;
     governor.scale = 1;
     governor.pixelRatioScale = 1;
+    governor.every = 1;
     sizeStage();
     applyModulation();
   };
@@ -733,7 +812,8 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
     pointer.y += (pointer.ty - pointer.y) * ease;
     if (easeModulation(1 - Math.exp(-MODULATION_LERP * delta))) applyModulation();
     sampleFrameBudget(rawDelta * 1000, time);
-    render();
+    // With no picture to draw, the page has the whole frame to itself.
+    if (governor.frames % governor.every === 0) render();
   }
 
   const stop = () => {
@@ -751,6 +831,13 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
     pointer.active = false;
     pointer.tx = 0;
     pointer.ty = 0;
+  };
+  // A finger has no hover: once it lifts, or the touch turns into a scroll, nothing is pointing any more.
+  const onPointerEnd = (event) => {
+    if (event.pointerType === "touch") onPointerLeave();
+  };
+  const onScroll = () => {
+    scroll = window.scrollY;
   };
   const onVisibility = () => {
     visible = document.visibilityState !== "hidden";
@@ -773,12 +860,23 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
       else stop();
     }, { threshold: 0 });
 
+  // The tween ends on the brightness the visitor chose and then lets go of the property, because an
+  // inline opacity would override --three3d-brightness for as long as the stage lives.
+  const fadeCanvasIn = (from, duration) => {
+    gsap.fromTo(canvas, from, {
+      opacity: current.brightness / 100,
+      duration,
+      ease: "power2.out",
+      clearProps: "opacity",
+    });
+  };
+
   sizeStage();
   buildScene();
 
   if (current.reveal) {
     reveal.value = 0;
-    gsap.fromTo(canvas, { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.out" });
+    fadeCanvasIn({ opacity: 0 }, 0.7);
     gsap.fromTo(reveal, { value: 0 }, { value: 1, duration: 1.1, ease: "power3.out", onUpdate: render });
   }
   start();
@@ -786,6 +884,9 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
   screenObserver?.observe(canvas);
   window.addEventListener("pointermove", onPointerMove, { passive: true });
   window.addEventListener("pointerdown", onPointerMove, { passive: true });
+  window.addEventListener("pointerup", onPointerEnd, { passive: true });
+  window.addEventListener("pointercancel", onPointerEnd, { passive: true });
+  window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("blur", onPointerLeave);
   document.addEventListener("visibilitychange", onVisibility);
 
@@ -804,7 +905,7 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
       onComplete: () => {
         buildScene();
         sizeStage();
-        gsap.to(canvas, { opacity: 1, duration: 0.5, ease: "power2.out" });
+        fadeCanvasIn({ opacity: 0.12 }, 0.5);
         gsap.to(reveal, { value: 1, duration: 1.1, ease: "power3.out", onUpdate: render });
       },
     });
@@ -845,6 +946,7 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
       else if (!frame) render();
     },
     setSurface,
+    setForm,
     getStats() {
       return {
         drawCalls: renderer.info.render.calls,
@@ -872,6 +974,9 @@ export function createThree3DStage({ canvas, projects = [], palette = {}, settin
       screenObserver?.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerdown", onPointerMove);
+      window.removeEventListener("pointerup", onPointerEnd);
+      window.removeEventListener("pointercancel", onPointerEnd);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("blur", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisibility);
       destroyBuild();

@@ -27,7 +27,6 @@ function previewsFor(inCollection) {
 }
 
 function ShelfCard({ collection, index, total, previews, active, preview, idPrefix, onSelect, onCenter }) {
-  const label = `${collection.label}, ${collection.count} projects`;
   const descriptionId = `${idPrefix}-desc-${collection.id}`;
   const content = (
     <>
@@ -87,7 +86,6 @@ function ShelfCard({ collection, index, total, previews, active, preview, idPref
         type="button"
         className={`collection-shelf-card is-${collection.id}${active ? " is-active" : ""}`}
         aria-pressed={active}
-        aria-label={label}
         aria-describedby={descriptionId}
         onClick={() => onSelect?.(active ? "" : collection.id)}
         onFocus={() => onCenter?.(index)}

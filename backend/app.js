@@ -37,6 +37,8 @@ const CONTENT_SECURITY_POLICY = [
   "form-action 'self'",
 ].join("; ");
 
+// The addresses that can have a prerendered file. Anything else, dots included, gets the app shell.
+const PAGE_NAME = /^[a-z][a-z0-9-]*(?:\/[a-z0-9-]+)?$/;
 const COMPRESSIBLE_TYPE = /^(?:text\/|application\/(?:json|javascript|manifest\+json|x-javascript|xml)|image\/svg\+xml)/;
 const COMPRESS_MIN_BYTES = 1024;
 
@@ -156,14 +158,19 @@ export function createApp({
         if (IMMUTABLE_ASSET.test(path)) response.setHeader("Cache-Control", "public, max-age=31536000, immutable");
         // The HTML shell is the pointer to every hashed asset, so it must revalidate too — a
         // one-hour-old index.html is how a deploy leaves visitors running the previous build.
-        else if (REVALIDATED_DATA.test(path) || /index\.html$/.test(path)) {
+        else if (REVALIDATED_DATA.test(path) || /\.html$/.test(path)) {
           response.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
         }
       },
     }));
+    // The build writes one finished HTML file per main page and an empty shell for every other address
+    // (scripts/prerender.mjs). vercel.json lists the same pages for the live site.
+    const page = (name) => [name, "app.html", "index.html"].find((file) => existsSync(resolve(staticDirectory, file)));
     app.get("*path", (request, response, next) => {
       if (request.path.startsWith("/api/")) return next();
-      response.sendFile(resolve(staticDirectory, "index.html"));
+      const name = request.path === "/" ? "index" : request.path.slice(1);
+      response.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
+      response.sendFile(page(PAGE_NAME.test(name) ? `${name}.html` : "app.html"), { root: staticDirectory, cacheControl: false });
     });
   }
 

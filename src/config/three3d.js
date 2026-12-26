@@ -19,13 +19,28 @@ export const THREE_3D_KINDS = Object.freeze({
   particles: "particles",
   grid: "grid",
   shelf: "shelf",
+  sculpture: "sculpture",
+  ribbon: "ribbon",
 });
 
-/* Ten styles. Two of them are named in the brief and are deliberately different in kind:
+/* Twelve styles. `sculpture` is the one the site opens with (see src/data/design.json): points that
+   change shape with each home section. Two of the others are named in the brief and are deliberately different in kind:
    `swarm` is the interactive, dynamic particle system; `shelf` is the fixed 3D layout that holds the
    projects. The rest are variations the same two builders produce with different geometry, motion
    and arrangement, so the panel offers real choice without ten bespoke render paths. */
 export const THREE_3D_STYLES = [
+  {
+    id: "sculpture",
+    label: "Living sculpture",
+    note: "Thousands of points that change shape as you move through the home page.",
+    scene: { kind: "sculpture", arrangement: "form", shape: "point", speed: 1, size: 1, spread: 1, links: false },
+  },
+  {
+    id: "ribbon",
+    label: "Light ribbon",
+    note: "One stream of fine light strands that bends across the page as you scroll.",
+    scene: { kind: "ribbon", arrangement: "stream", shape: "strip", speed: 1, size: 1, spread: 1, links: false },
+  },
   // `size` is the world radius an instance has at the middle of the size dial. The sphere styles sit
   // near half a unit because they are particles: any larger and a default-density field overlaps
   // itself into sheets, which reads as a wallpaper rather than as depth.
@@ -166,23 +181,28 @@ export const DEFAULT_THREE_3D_COLORS = Object.freeze({ primary: "", secondary: "
    These are engine constants, not preferences: the panel turns the governor on or off, and the engine
    decides with them. The target is derived from the display rather than assumed — `stage3d` measures
    the shortest frame interval it has seen, which on a vsync-locked page is the refresh period, and
-   asks for a frame budget of `targetMultiplier` times that. So a 60Hz screen starts degrading around
-   33ms of work per frame and a 120Hz screen around 16ms, which is the part of "adapt to the refresh
-   rate" a browser can actually observe: it cannot change the panel's rate, only whether it keeps up.
+   asks for a frame budget of `targetMultiplier` times that. So on a 60Hz screen the scene gives work up
+   once frames average about 23ms, which keeps scrolling smooth. A browser cannot change the panel's
+   rate, only whether it keeps up.
 
    `floor` is how far density may be cut before the stage stays there; `step` is multiplicative so one
    correction on a 1800-instance field removes the same proportion of work as on a 200-instance one.
    `settleMs` is the hysteresis: without it, one slow frame while the catalogue paints would start a
-   slide, because recovering density makes the next frame slow again. */
+   slide, because recovering density makes the next frame slow again. `slowestEvery` is the last
+   resort: with the field at its floor and still too slow, the scene draws on every second and then
+   every third frame, and the page keeps the frames in between. */
 export const THREE_3D_GOVERNOR = Object.freeze({
-  targetMultiplier: 2,
+  targetMultiplier: 1.25,
   minTargetFrameMs: 16.7,
   maxTargetFrameMs: 33,
   step: 0.12,
   floor: 0.35,
   ceiling: 1,
-  samplesPerWindow: 45,
-  settleMs: 800,
+  samplesPerWindow: 30,
+  farOver: 1.4,
+  samplesWhenFar: 10,
+  settleMs: 500,
+  slowestEvery: 3,
 });
 
 export const DEFAULT_THREE_3D = Object.freeze({
@@ -404,7 +424,7 @@ export function getThree3dAttributes(value = {}) {
     "data-three3d": settings.style,
     "data-three3d-kind": scene.kind,
     "data-three3d-scrim": String(settings.scrim),
-    "data-three3d-pointer": String(scene.kind === "particles" && settings.pointer),
+    "data-three3d-pointer": String(["particles", "sculpture", "ribbon"].includes(scene.kind) && settings.pointer),
   };
 }
 
@@ -435,7 +455,7 @@ export function describeThree3d(value = {}, devicePixelRatio = 1) {
     `${settings.speed}% speed`,
   ];
   if (scene.kind === "shelf") summary.push("fixed layout");
-  if (scene.kind === "particles" && settings.pointer) summary.push("pointer-reactive");
+  if (["particles", "sculpture", "ribbon"].includes(scene.kind) && settings.pointer) summary.push("pointer-reactive");
   if (settings.adaptive && scene.kind !== "shelf") summary.push("frame-adaptive");
   const pickedColors = THREE_3D_COLOR_KEYS.filter((key) => settings.colors[key]).length;
   if (pickedColors) summary.push(`${pickedColors} custom colour${pickedColors === 1 ? "" : "s"}`);

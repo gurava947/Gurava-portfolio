@@ -7,7 +7,7 @@
 .studio-select-label {
   padding-left: 2px;
   color: var(--theme-muted-text);
-  font-size: 0.61rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.075em;
   line-height: 1.2;
@@ -80,7 +80,7 @@
   flex: 1;
   overflow: hidden;
   color: var(--theme-card-text);
-  font-size: 0.73rem;
+  font-size: 0.75rem;
   font-weight: 650;
   letter-spacing: -0.005em;
   line-height: 1.25;
@@ -155,7 +155,7 @@
   padding: 8px 10px;
   border-radius: 9px;
   color: var(--theme-text);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.25;
   outline: none;

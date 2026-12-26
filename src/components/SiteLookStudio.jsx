@@ -23,13 +23,12 @@ const DEMO_WORDS = ["Built,", "refined,"];
 const DEMO_ACCENT = "kept in practice.";
 const STRIP_TILES = [0, 1, 2, 3, 4, 5, 6, 7];
 
-function LookOptionCard({ active, label, note, onClick, children, ariaLabel }) {
+function LookOptionCard({ active, label, note, onClick, children }) {
   return (
     <button
       type="button"
       className={`look-studio-option${active ? " is-active" : ""}`}
       aria-pressed={active}
-      aria-label={ariaLabel}
       onClick={onClick}
     >
       <span className="look-studio-option-preview" aria-hidden="true">{children}</span>
@@ -148,7 +147,7 @@ function SiteLookStudio({ settings, onApply, onPreviewChange }) {
       data-look-gradient={draft.gradient}
     >
       <div className="card-studio-block-head">
-        <h3 id="card-studio-look">Site look</h3>
+        <h3 id="card-studio-look">Background and titles</h3>
         <span>Previewed before Apply</span>
       </div>
       <p className="look-studio-note">
@@ -183,7 +182,6 @@ function SiteLookStudio({ settings, onApply, onPreviewChange }) {
                 active={draft.heroText === style.id}
                 label={style.label}
                 note={style.note}
-                ariaLabel={`${style.label} headline motion`}
                 onClick={() => updateDraft({ heroText: style.id }, `${style.label} previewed. Choose Apply look to keep it.`)}
               >
                 <span className={`look-demo-text is-${style.id}`}><i>B</i><i>u</i><i>i</i><i>l</i><i>t</i></span>
@@ -201,7 +199,6 @@ function SiteLookStudio({ settings, onApply, onPreviewChange }) {
                 active={draft.background === pattern.id}
                 label={pattern.label}
                 note={pattern.note}
-                ariaLabel={`${pattern.label} background`}
                 onClick={() => updateDraft({ background: pattern.id }, `${pattern.label} previewed. Choose Apply look to keep it.`)}
               >
                 <span className={`look-demo-pattern is-${pattern.id}`} />
@@ -221,7 +218,6 @@ function SiteLookStudio({ settings, onApply, onPreviewChange }) {
                 active={draft.gradient === gradient.id}
                 label={gradient.label}
                 note={gradient.note}
-                ariaLabel={`${gradient.label} gradient`}
                 onClick={() => updateDraft({ gradient: gradient.id }, `${gradient.label} gradient previewed. Choose Apply look to keep it.`)}
               >
                 <span className={`look-demo-gradient is-${gradient.id}`} />
@@ -241,7 +237,6 @@ function SiteLookStudio({ settings, onApply, onPreviewChange }) {
                 active={draft.heading === style.id}
                 label={style.label}
                 note={style.note}
-                ariaLabel={`${style.label} heading style`}
                 onClick={() => updateDraft({ heading: style.id }, `${style.label} heading previewed. Choose Apply look to keep it.`)}
               >
                 <span className="look-demo-heading">

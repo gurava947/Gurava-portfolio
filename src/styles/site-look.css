@@ -116,20 +116,16 @@
   color: inherit;
 }
 
-.hero-word-line-break {
-  display: block;
-  width: 0;
-  height: 0;
-}
-
 :root[data-hero-text="rise"] .hero-word {
   animation: hero-word-rise var(--look-hero-duration, 620ms) cubic-bezier(0.2, 0.75, 0.3, 1) both;
   animation-delay: calc(var(--word-index, 0) * var(--look-hero-stagger, 55ms));
 }
 
+/* The default headline motion moves words that can already be read. Fading them in would only make the
+   page feel slower to arrive. */
 @keyframes hero-word-rise {
-  from { opacity: 0; transform: translate3d(0, 0.42em, 0); }
-  to { opacity: 1; transform: none; }
+  from { transform: translate3d(0, 0.42em, 0); }
+  to { transform: none; }
 }
 
 :root[data-hero-text="mask"] .hero-word {
@@ -399,32 +395,7 @@
 
 /* ---------- Surfaces the look washes ---------- */
 
-/* The card studio owns the project cards' own colours, so the wash is applied to the surfaces
- * nothing else controls: page sections, the certificate shelf, the catalog controls and the
- * footer. Photo-bearing boxes are deliberately absent from this list — a scanned certificate or a
- * build screenshot has to stay exactly as supplied. */
-.lab-certificates-count,
-.lab-certificate-body,
-.lab-certificate-metrics > *,
-.lab-catalog-controls,
-.lab-catalog-summary,
-.home-shelf-panel,
-.site-footer {
-  background:
-    linear-gradient(160deg, color-mix(in srgb, var(--look-wash-a) var(--look-surface-strength), transparent), transparent 62%),
-    color-mix(in srgb, var(--look-wash-b) calc(var(--look-surface-strength) / 2), var(--theme-card-bg));
-}
-
-.lab-certificate-metrics > * {
-  border-color: color-mix(in srgb, var(--look-wash-a) 22%, var(--theme-card-border, transparent));
-}
-
-.site-footer {
-  border-top-color: color-mix(in srgb, var(--look-wash-a) 26%, transparent);
-}
-
 .lab-eyebrow,
-.hero-eyebrow,
 .certificate-eyebrow {
   color: color-mix(in srgb, var(--look-wash-a) 78%, var(--theme-muted-text));
 }
@@ -486,33 +457,6 @@
 :root[data-look="cinematic"] .home-hero-title .hero-title-accent {
   color: #fff;
   background-image: linear-gradient(92deg, rgb(255 255 255 / 22%), rgb(255 255 255 / 8%));
-}
-
-:root[data-look="cinematic"] .home-hero-description,
-:root[data-look="cinematic"] .home-hero-stats dt {
-  color: var(--theme-muted-text);
-}
-
-:root[data-look="cinematic"] .home-hero-stats dd {
-  color: #fff;
-}
-
-:root[data-look="cinematic"] .home-shelf-panel {
-  border-color: rgb(148 163 216 / 24%);
-  box-shadow: 0 40px 90px -50px rgb(0 0 0 / 90%), inset 0 1px 0 rgb(255 255 255 / 14%);
-  backdrop-filter: blur(18px);
-}
-
-:root[data-look="cinematic"] .home-shelf-panel,
-:root[data-look="cinematic"] .home-shelf-row strong,
-:root[data-look="cinematic"] .home-shelf-count {
-  color: #fff;
-}
-
-:root[data-look="cinematic"] .hero-eyebrow {
-  border-color: rgb(255 255 255 / 22%);
-  background: rgb(255 255 255 / 8%);
-  color: #fff;
 }
 
 /* ---------- Reduced motion ---------- */

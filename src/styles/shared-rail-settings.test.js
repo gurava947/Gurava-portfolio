@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
  * None of that runs in a DOM test — jsdom lays nothing out — so the wiring has to be asserted where
  * it is written. A mistyped property name is a setting that silently stops working. */
 
-const lab = strip("src/styles/project-lab.css");
+const lab = strip("src/styles/projects-page.css");
 const shelf = strip("src/styles/collection-shelf.css");
 const rail = strip("src/styles/feature-rail.css");
 
@@ -94,7 +94,7 @@ describe("catalog band takes the shared card-layout numbers", () => {
     // The band hangs itself into the gutter so a card can sit flush with the viewport. That hang is the
     // one thing about it that can widen the page, so it is capped by the gutter it eats — and the
     // gutter has to be the same number the workspace actually pads with, or the cap is fiction.
-    const wide = blockReading(lab, ".lab-workspace-wide", "--lab-gutter");
+    const wide = blockReading(strip("src/styles/project-lab.css"), ".lab-workspace-wide", "--lab-gutter");
     expect(wide).toMatch(/--lab-gutter:\s*clamp\(12px,\s*2vw,\s*30px\)/);
     expect(wide).toMatch(/padding:\s*0\s+var\(--lab-gutter\)/);
     const bleed = blockReading(lab, BAND, "--rail-bleed");

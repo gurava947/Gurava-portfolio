@@ -14,6 +14,19 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
+describe("useTheme default mode", () => {
+  it("starts dark, moves an older saved theme to dark once, and then keeps the visitor's choice", () => {
+    expect(renderHook(() => useTheme()).result.current.settings.mode).toBe("dark");
+
+    window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ schema: 2, mode: "light" }));
+    const { result } = renderHook(() => useTheme());
+    expect(result.current.settings.mode).toBe("dark");
+
+    act(() => result.current.updateSettings({ mode: "light" }));
+    expect(renderHook(() => useTheme()).result.current.settings.mode).toBe("light");
+  });
+});
+
 describe("useTheme settings synchronization", () => {
   it("debounces rapid preference changes into one API update", async () => {
     vi.useFakeTimers();

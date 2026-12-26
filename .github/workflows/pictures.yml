@@ -1,0 +1,39 @@
+name: Pictures of the pages
+
+# Lets a reviewer who cannot open the preview look at the pages. The pictures are in the job's log.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pictures-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # The runner has Chrome installed already.
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build it as Vercel does
+        run: npm ci && npm run build:vercel
+
+      - name: Take the pictures
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --prefix .checks playwright-core@1
+          mv .checks/node_modules/* node_modules/
+          node scripts/serve-dist.mjs dist 4180 &
+          curl --silent --retry 20 --retry-connrefused --retry-delay 1 --output /dev/null http://127.0.0.1:4180/
+          node scripts/take-pictures.mjs http://127.0.0.1:4180

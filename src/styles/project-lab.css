@@ -217,7 +217,7 @@
 .lab-project-grid.is-card-rail .lab-card-description {
   display: var(--rail-body-display);
   overflow-wrap: anywhere;
-  font-size: calc(var(--rail-body-size) * var(--portfolio-card-font-scale, 1));
+  font-size: max(0.75rem, calc(var(--rail-body-size) * var(--portfolio-card-font-scale, 1)));
   -webkit-line-clamp: var(--rail-body-lines);
   line-clamp: var(--rail-body-lines);
 }
@@ -232,7 +232,7 @@
   max-width: 100%;
   overflow: hidden;
   padding: 1px 7px;
-  font-size: calc(0.52rem * var(--portfolio-card-font-scale, 1));
+  font-size: calc(0.75rem * var(--portfolio-card-font-scale, 1));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -250,7 +250,7 @@
   top: 7px;
   gap: 4px;
   padding: 3px 6px;
-  font-size: 0.46rem;
+  font-size: 0.75rem;
   letter-spacing: 0.04em;
 }
 
@@ -272,7 +272,7 @@
    have to give on a phone tile, and the language is the one the collection badge already says. */
 .lab-project-grid.is-card-rail .lab-card-terminal-bar {
   gap: 4px;
-  font-size: 0.52rem;
+  font-size: 0.75rem;
 }
 
 .lab-project-grid.is-card-rail .lab-card-terminal-bar > span {
@@ -361,128 +361,6 @@
 
 /* Rail scroll controls */
 
-.lab-card-rail-shell {
-  display: block;
-}
-
-.lab-card-rail-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0 2px 4px;
-}
-
-.lab-card-rail-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--theme-muted-text);
-  font-size: 0.6rem;
-  font-weight: 800;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-}
-
-.lab-card-rail-hint::before {
-  width: 22px;
-  height: 1px;
-  flex: 0 0 22px;
-  background: linear-gradient(90deg, var(--theme-primary), transparent);
-  content: "";
-}
-
-.lab-card-rail-buttons {
-  display: flex;
-  gap: 6px;
-}
-
-.lab-card-rail-button {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  padding: 0;
-  border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-  border-radius: 50%;
-  background: var(--theme-card-bg);
-  color: var(--theme-text);
-  cursor: pointer;
-  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease, opacity 180ms ease;
-}
-
-.lab-card-rail-button svg {
-  width: 16px;
-  height: 16px;
-}
-
-.lab-card-rail-button:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--theme-primary) 44%, transparent);
-  background: color-mix(in srgb, var(--theme-primary) 8%, var(--theme-card-bg));
-  transform: translateY(-1px);
-}
-
-.lab-card-rail-button:disabled {
-  opacity: 0.34;
-  cursor: not-allowed;
-}
-
-.lab-card-rail-viewport {
-  position: relative;
-}
-
-.lab-card-rail-fade {
-  position: absolute;
-  z-index: 3;
-  top: 12px;
-  bottom: 22px;
-  width: 48px;
-  opacity: 1;
-  pointer-events: none;
-  transition: opacity 220ms ease;
-}
-
-.lab-card-rail-fade.is-start {
-  left: 0;
-  background: linear-gradient(90deg, var(--theme-background), color-mix(in srgb, var(--theme-background) 46%, transparent) 54%, transparent);
-}
-
-.lab-card-rail-fade.is-end {
-  right: 0;
-  background: linear-gradient(270deg, var(--theme-background), color-mix(in srgb, var(--theme-background) 46%, transparent) 54%, transparent);
-}
-
-.lab-card-rail-fade.is-hidden {
-  opacity: 0;
-}
-
-.lab-card-rail-progress {
-  position: relative;
-  height: 3px;
-  margin: 10px 2px 0;
-  overflow: hidden;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--theme-text) 9%, transparent);
-}
-
-.lab-card-rail-progress i {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  display: block;
-  border-radius: inherit;
-  background: linear-gradient(90deg,
-    color-mix(in srgb, var(--theme-primary) 88%, white),
-    color-mix(in srgb, var(--theme-secondary) 72%, var(--theme-primary)));
-  transition: left 200ms ease, width 200ms ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lab-card-rail-progress i {
-    transition-duration: 0.01ms;
-  }
-}
-
 .lab-card-terminal {
   display: flex;
   height: 100%;
@@ -497,7 +375,7 @@
   align-items: center;
   gap: 5px;
   color: #8ea0b3;
-  font-size: 0.58rem;
+  font-size: 0.75rem;
   letter-spacing: 0.02em;
 }
 
@@ -527,7 +405,7 @@
   margin-left: auto;
   flex: 0 0 auto;
   color: #9a8cc4;
-  font-size: 0.54rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.045em;
   text-transform: uppercase;
@@ -538,7 +416,7 @@
   margin: 12px 0 0;
   overflow: hidden;
   color: #d7f5e4;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.65;
   white-space: pre-wrap;
@@ -558,9 +436,9 @@
 
 .lab-card-output span {
   color: #7f93a7;
-  font-size: 0.54rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -594,7 +472,7 @@
   min-height: 22px;
   padding: 2px 9px;
   border-radius: 999px;
-  font-size: calc(0.6rem * var(--portfolio-card-font-scale, 1));
+  font-size: calc(0.75rem * var(--portfolio-card-font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.045em;
   text-transform: uppercase;
@@ -642,14 +520,6 @@
   -webkit-line-clamp: 3;
 }
 
-.lab-card-note {
-  margin: -4px 0 0;
-  color: color-mix(in srgb, currentColor 58%, transparent);
-  font-size: calc(0.68rem * var(--portfolio-card-font-scale, 1));
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
 .lab-card-tech {
   display: flex;
   flex-wrap: wrap;
@@ -665,17 +535,8 @@
   border-radius: 999px;
   background: color-mix(in srgb, currentColor 4%, transparent);
   color: color-mix(in srgb, currentColor 72%, transparent);
-  font-size: calc(0.62rem * var(--portfolio-card-font-scale, 1));
+  font-size: calc(0.75rem * var(--portfolio-card-font-scale, 1));
   font-weight: 600;
-}
-
-.lab-card-actions {
-  z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: auto;
-  padding-top: 4px;
 }
 
 .lab-card-link::after {
@@ -684,48 +545,6 @@
   inset: 0;
   z-index: 1;
   border-radius: inherit;
-}
-
-.lab-card-action {
-  display: inline-flex;
-  min-height: 39px;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 0 14px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-size: calc(0.77rem * var(--portfolio-card-font-scale, 1));
-  font-weight: 700;
-  text-decoration: none;
-  transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease;
-}
-
-.lab-card-action:hover { transform: translateY(-1px); }
-
-.lab-card-action-primary {
-  background: var(--theme-primary);
-  color: var(--theme-on-primary);
-}
-
-.lab-card-action-primary:hover { color: var(--theme-on-primary); filter: brightness(1.06); }
-
-.lab-card-action-secondary {
-  border-color: color-mix(in srgb, currentColor 22%, transparent);
-  background: color-mix(in srgb, currentColor 3%, transparent);
-  color: inherit;
-}
-
-.lab-card-action-secondary:hover { border-color: color-mix(in srgb, currentColor 42%, transparent); }
-
-.lab-play-icon {
-  display: inline-block;
-  width: 0;
-  height: 0;
-  border-top: 4px solid transparent;
-  border-bottom: 4px solid transparent;
-  border-left: 6px solid currentColor;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -793,9 +612,6 @@
   /* Phones spend the width on tiles, so the gutter has to be the first thing to give. */
   .lab-project-grid.is-card-rail { --rail-gap: clamp(6px, var(--portfolio-card-gap, 20px), 10px); padding-inline: 2px; margin-inline: -2px; }
   .lab-project-grid.is-card-rail .lab-card-meta { display: none; }
-  .lab-card-rail-controls { display: none; }
-  .lab-card-rail-fade { width: 26px; }
-  .lab-card-rail-progress { margin-top: 6px; }
 }
 
 @media (min-width: 768px) and (max-width: 1199.98px) {
@@ -883,11 +699,11 @@
 }
 
 .lab-eyebrow {
-  margin: 0 0 8px;
+  margin: 0 0 16px;
   color: var(--theme-primary);
-  font-size: 0.69rem;
+  font-size: 0.75rem;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -909,27 +725,7 @@
   line-height: 1.7;
 }
 
-.lab-hero-tech {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin: 0 0 24px;
-  padding: 0;
-  list-style: none;
-}
-
-.lab-hero-tech li {
-  padding: 5px 11px;
-  border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--theme-surface-base) 5%, transparent);
-  color: var(--theme-text);
-  font-size: 0.71rem;
-  font-weight: 600;
-}
-
-.lab-hero-actions,
-.lab-preview-actions {
+.lab-hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 9px;
@@ -967,107 +763,6 @@
 
 .lab-button-secondary:hover { border-color: color-mix(in srgb, var(--theme-text) 32%, transparent); }
 
-.lab-facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 0;
-  counter-reset: lab-fact;
-}
-
-/* Four facts, four gradients. Each card mixes its own pair of the look's wash stops, so the set
- * changes when the Gradient colours control changes instead of being four hard-coded swatches. */
-.lab-facts > div {
-  --fact-a: var(--look-wash-a, var(--theme-primary));
-  --fact-b: var(--look-wash-b, var(--theme-primary));
-  position: relative;
-  counter-increment: lab-fact;
-  padding: 15px 16px 16px;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-  border-inline-start: 3px solid color-mix(in srgb, var(--fact-a) 62%, transparent);
-  border-radius: 17px;
-  background: color-mix(in srgb, var(--theme-card-bg) 68%, transparent);
-  box-shadow: 0 6px 18px rgb(24 35 29 / 5%);
-  transition: transform 280ms cubic-bezier(0.2, 0.75, 0.3, 1), box-shadow 280ms ease, border-color 280ms ease;
-}
-
-.lab-facts > div:nth-child(2) {
-  --fact-a: var(--look-wash-b, var(--theme-primary));
-  --fact-b: var(--look-wash-c, var(--theme-primary));
-}
-
-.lab-facts > div:nth-child(3) {
-  --fact-a: var(--look-wash-c, var(--theme-primary));
-  --fact-b: var(--look-wash-a, var(--theme-primary));
-}
-
-.lab-facts > div:nth-child(4) {
-  --fact-a: var(--look-wash-a, var(--theme-primary));
-  --fact-b: var(--look-wash-c, var(--theme-primary));
-}
-
-.lab-facts > div::before {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(118% 104% at 100% 0%, color-mix(in srgb, var(--fact-a) 24%, transparent), transparent 60%),
-    linear-gradient(135deg,
-      color-mix(in srgb, var(--fact-a) 15%, transparent),
-      color-mix(in srgb, var(--fact-b) 9%, transparent) 52%,
-      transparent);
-  content: "";
-  opacity: 0.94;
-  pointer-events: none;
-  transition: opacity 280ms ease;
-}
-
-.lab-facts > div::after {
-  position: absolute;
-  top: 12px;
-  right: 14px;
-  z-index: 1;
-  color: color-mix(in srgb, var(--fact-a) 66%, var(--theme-muted-text));
-  content: counter(lab-fact, decimal-leading-zero);
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.55rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-}
-
-.lab-facts > div:hover {
-  border-color: color-mix(in srgb, var(--fact-a) 40%, transparent);
-  border-inline-start-color: color-mix(in srgb, var(--fact-a) 88%, transparent);
-  box-shadow: 0 18px 32px -22px rgb(9 18 14 / 55%), 0 6px 18px rgb(24 35 29 / 5%);
-  transform: translateY(-3px);
-}
-
-.lab-facts > div:hover::before { opacity: 1; }
-
-.lab-facts dt {
-  position: relative;
-  z-index: 1;
-  color: color-mix(in srgb, var(--fact-a) 62%, var(--theme-muted-text));
-  font-size: 0.61rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.lab-facts dd {
-  position: relative;
-  z-index: 1;
-  margin: 7px 0 0;
-  overflow-wrap: anywhere;
-  color: var(--theme-text);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: 1.02rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.lab-workspace-section { padding: 28px 0 26px; }
-
 .lab-workspace-wide {
   /* Published under a name so a strip that bleeds to the page edge can measure the gutter it is
    * allowed to eat, instead of reaching past the viewport on a narrow phone. */
@@ -1078,35 +773,7 @@
   padding: 0 var(--lab-gutter);
 }
 
-.lab-workspace-panel .project-workspace-frame { height: clamp(980px, 118vh, 1440px); }
-
 .lab-section { padding: 40px 0; }
-
-.lab-section-heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 28px;
-  margin-bottom: 20px;
-}
-
-.lab-section-heading h2 {
-  margin: 0;
-  color: var(--theme-text);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: clamp(1.7rem, 3vw, 2.3rem);
-  font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 1.05;
-}
-
-.lab-section-note {
-  max-width: 35rem;
-  margin: 0;
-  color: var(--theme-muted-text);
-  font-size: 0.88rem;
-  line-height: 1.65;
-}
 
 .lab-workspace-grid {
   display: grid;
@@ -1115,175 +782,22 @@
   align-items: start;
 }
 
-.lab-workspace-panel {
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-  border-radius: 22px;
-  background: #fff;
-  box-shadow: 0 26px 65px rgb(18 27 20 / 14%);
-}
-
-.lab-workspace-heading-side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 12px;
-  max-width: 35rem;
-}
-
-.lab-workspace-heading-side .lab-section-note { max-width: none; }
-
-.project-workspace-shell {
-  position: relative;
-}
-
-.project-workspace-frame {
-  display: block;
-  width: 100%;
-  height: 780px;
-  border: 0;
-  background: #fff;
-}
-
-.load-overlay.project-workspace-loading {
-  align-items: flex-start;
-  padding-top: clamp(88px, 16vh, 168px);
-  border-radius: 0;
-}
-
-.project-workspace-loading .load-spinner {
-  padding: 16px 24px;
-  border: 1px solid rgb(167 243 196 / 20%);
-  border-radius: 18px;
-  background: rgb(9 16 25 / 88%);
-  box-shadow: 0 18px 40px rgb(4 8 14 / 45%);
-}
-
-.lab-live-preview {
-  position: sticky;
-  top: 20px;
-  width: 100%;
-  max-width: 390px;
-  margin-inline: auto;
-  overflow: hidden;
-  border: 1px solid #2b3540;
-  border-radius: 30px;
-  background:
-    radial-gradient(circle at 84% 0%, rgb(116 67 218 / 27%), transparent 36%),
-    linear-gradient(160deg, #101826 0%, #0b1118 60%, #0c141d 100%);
-  box-shadow: 0 26px 60px rgb(11 17 24 / 30%);
-  color: #e7edf4;
-}
-
-.lab-live-statusbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 18px 4px;
-  color: #d6dfea;
-  font-size: 0.62rem;
-  font-weight: 800;
-}
-
-.lab-live-signal { display: inline-flex; align-items: flex-end; gap: 3px; }
-.lab-live-signal i { display: block; width: 3px; border-radius: 2px; background: #d6dfea; }
-.lab-live-signal i:nth-child(1) { height: 4px; }
-.lab-live-signal i:nth-child(2) { height: 7px; }
-.lab-live-signal i:nth-child(3) { height: 10px; }
-
-.lab-live-header {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 9px 14px 12px;
-  border-bottom: 1px solid rgb(193 213 235 / 14%);
-}
-
-.lab-live-mark {
-  display: grid;
-  width: 33px;
-  height: 33px;
-  flex: 0 0 33px;
-  place-items: center;
-  border: 1px solid rgb(167 139 250 / 45%);
-  border-radius: 10px;
-  background: linear-gradient(145deg, #8b5cf6, #6d4ad1);
-  color: #fff;
-  font-size: 0.85rem;
-  font-weight: 900;
-}
-
-.lab-live-header > div {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.lab-live-header strong {
-  overflow: hidden;
-  color: #e7edf4;
-  font-size: 0.78rem;
-  font-weight: 800;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.lab-live-header > div > span {
-  overflow: hidden;
-  color: #93a6bb;
-  font-size: 0.56rem;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.lab-phase {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  padding: 4px 8px;
-  border: 1px solid rgb(148 163 184 / 28%);
-  border-radius: 999px;
-  background: rgb(148 163 184 / 8%);
-  color: #b9c6d5;
-  font-size: 0.53rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.lab-phase-passed { border-color: rgb(74 222 128 / 40%); background: rgb(22 101 52 / 28%); color: #a7f3c4; }
-.lab-phase-failed { border-color: rgb(251 191 36 / 40%); background: rgb(120 53 15 / 25%); color: #fde68a; }
-.lab-phase-running { border-color: rgb(96 165 250 / 42%); background: rgb(30 64 175 / 25%); color: #bfdbfe; }
-.lab-phase-error { border-color: rgb(248 113 113 / 42%); background: rgb(127 29 29 / 26%); color: #fecaca; }
-
-.lab-live-body {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px 14px 16px;
-}
-
 .lab-live-label {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   color: #93a6bb;
-  font-size: 0.54rem;
+  font-size: 0.75rem;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .lab-live-label em {
   overflow: hidden;
   color: #7f93a7;
-  font-size: 0.52rem;
+  font-size: 0.75rem;
   font-style: normal;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -1292,291 +806,11 @@
   white-space: nowrap;
 }
 
-.lab-live-terminal {
-  min-height: 104px;
-  max-height: 190px;
-  margin: 0;
-  overflow: auto;
-  padding: 12px;
-  border: 1px solid rgb(148 163 184 / 17%);
-  border-radius: 11px;
-  background: linear-gradient(180deg, rgb(30 41 59 / 46%), rgb(9 14 21 / 82%));
-  color: #c6f6d5;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.7rem;
-  font-weight: 600;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.lab-live-terminal.has-error { color: #fecaca; }
-
-.lab-live-test {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  border: 1px solid rgb(148 163 184 / 18%);
-  border-radius: 11px;
-  background: rgb(30 41 59 / 42%);
-}
-
-.lab-live-preview.is-passed .lab-live-test { border-color: rgb(74 222 128 / 28%); background: linear-gradient(145deg, rgb(22 101 52 / 20%), rgb(15 23 42 / 40%)); }
-.lab-live-preview.is-failed .lab-live-test { border-color: rgb(251 191 36 / 32%); }
-
-.lab-live-test-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.lab-live-test-heading strong {
-  overflow: hidden;
-  color: #d9e2ec;
-  font-size: 0.62rem;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.lab-live-test-heading span {
-  flex: 0 0 auto;
-  color: #a7f3c4;
-  font-size: 0.56rem;
-  font-weight: 800;
-}
-
-.lab-live-preview.is-failed .lab-live-test-heading span { color: #fde68a; }
-
-.lab-live-test dl,
-.lab-preview-status dl {
-  display: grid;
-  gap: 7px;
-  margin: 0;
-}
-
-.lab-live-test dl > div {
-  display: grid;
-  grid-template-columns: 62px minmax(0, 1fr);
-  gap: 8px;
-  align-items: start;
-}
-
-.lab-live-test dt,
-.lab-preview-status dt {
-  color: #8fa2b6;
-  font-size: 0.53rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.lab-live-test dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-  color: #d4dee9;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.62rem;
-  font-weight: 600;
-  line-height: 1.5;
-  white-space: pre-wrap;
-}
-
-.lab-live-runtime {
-  margin: 0;
-  color: #8fa2b6;
-  font-size: 0.58rem;
-  line-height: 1.5;
-}
-
-.lab-live-run {
-  min-height: 34px;
-  border: 1px solid rgb(167 139 250 / 48%);
-  border-radius: 999px;
-  background: rgb(139 92 246 / 16%);
-  color: #d9ccff;
-  font: inherit;
-  font-size: 0.65rem;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  cursor: pointer;
-  transition: background-color 160ms ease;
-}
-
-.lab-live-run:hover:not(:disabled) { background: rgb(139 92 246 / 30%); }
-.lab-live-run:disabled { opacity: 0.55; cursor: progress; }
-
-.lab-live-note {
-  margin: 0;
-  padding: 8px 9px;
-  border-left: 2px solid rgb(167 139 250 / 55%);
-  border-radius: 0 6px 6px 0;
-  background: rgb(139 92 246 / 7%);
-  color: #b9c6d5;
-  font-size: 0.57rem;
-  line-height: 1.55;
-}
-
-.lab-tests-note { max-width: 58rem; margin: -8px 0 22px; }
-
-.lab-test-badges {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 7px;
-}
-
-.lab-badge {
-  display: inline-flex;
-  min-height: 25px;
-  align-items: center;
-  padding: 3px 10px;
-  border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--theme-card-bg) 64%, transparent);
-  color: var(--theme-muted-text);
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-
-.lab-badge-derived {
-  border-color: color-mix(in srgb, #b7791f 38%, transparent);
-  background: color-mix(in srgb, #f6c453 13%, transparent);
-  color: #8a5a13;
-}
-
-.lab-live-preview .lab-badge-derived { color: #fde68a; }
-
 .lab-test-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
   gap: 16px;
 }
-
-.lab-test-card {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 13px;
-  padding: 18px;
-  border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--theme-card-bg) 86%, transparent);
-  color: var(--theme-text);
-  box-shadow: 0 8px 24px rgb(24 35 29 / 5%);
-}
-
-.lab-test-card.is-passed { border-color: color-mix(in srgb, #2f9e63 46%, transparent); }
-.lab-test-card.is-failed { border-color: color-mix(in srgb, #d18b20 48%, transparent); }
-
-.lab-test-card-heading {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.lab-test-number {
-  color: var(--theme-muted-text);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.lab-test-card-heading h3 {
-  min-width: 0;
-  flex: 1;
-  margin: 0;
-  overflow: hidden;
-  color: var(--theme-text);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: 0.98rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.lab-test-state {
-  flex: 0 0 auto;
-  padding: 3px 8px;
-  border: 1px solid color-mix(in srgb, var(--theme-border-color) 30%, transparent);
-  border-radius: 999px;
-  color: var(--theme-muted-text);
-  font-size: 0.57rem;
-  font-weight: 800;
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
-}
-
-.lab-test-state.state-passed { border-color: color-mix(in srgb, #2f9e63 40%, transparent); background: color-mix(in srgb, #2f9e63 12%, transparent); color: #1f7a4d; }
-.lab-test-state.state-failed { border-color: color-mix(in srgb, #d18b20 42%, transparent); background: color-mix(in srgb, #d18b20 12%, transparent); color: #8a5a13; }
-
-.lab-test-card dl {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-}
-
-.lab-test-card dl > div {
-  display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-}
-
-.lab-test-card dt {
-  color: var(--theme-muted-text);
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.lab-test-card dd {
-  margin: 0;
-  min-width: 0;
-  color: var(--theme-text);
-  font-size: 0.78rem;
-  line-height: 1.55;
-}
-
-.lab-test-card dd pre {
-  margin: 0;
-  overflow: auto;
-  color: color-mix(in srgb, var(--theme-text) 88%, var(--theme-secondary));
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.74rem;
-  font-weight: 600;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.lab-test-card dd pre.has-error { color: #b91c1c; }
-
-.lab-test-empty { color: var(--theme-muted-text); font-style: italic; }
-
-.lab-test-runtime {
-  margin: 0;
-  color: var(--theme-muted-text);
-  font-size: 0.63rem;
-}
-
-.lab-empty-tests {
-  padding: 22px;
-  border: 1px dashed color-mix(in srgb, var(--theme-border-color) 32%, transparent);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--theme-card-bg) 60%, transparent);
-  color: var(--theme-muted-text);
-}
-
-.lab-empty-tests strong { color: var(--theme-text); }
-.lab-empty-tests p { margin: 6px 0 0; font-size: 0.84rem; line-height: 1.6; }
 
 .lab-description-grid {
   display: grid;
@@ -1585,367 +819,12 @@
   align-items: start;
 }
 
-.lab-description-copy {
-  min-width: 0;
-  color: var(--theme-muted-text);
-  font-size: 0.92rem;
-  line-height: 1.7;
-}
-
-.lab-lead {
-  margin: 0 0 24px;
-  color: var(--theme-text);
-  font-size: 1.05rem;
-  line-height: 1.7;
-}
-
-.lab-brief-section {
-  margin-top: 24px;
-  padding-top: 22px;
-  border-top: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-}
-
-.lab-brief-section h3 {
-  margin: 0 0 8px;
-  color: var(--theme-text);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-}
-
-.lab-brief-section p { margin: 0 0 12px; }
-
-.lab-brief-section ul {
-  margin: 10px 0 0;
-  padding-left: 1.2rem;
-}
-
-.lab-code-block {
-  margin: 12px 0 0;
-  overflow: auto;
-  padding: 14px 16px;
-  border: 1px solid #25402f;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #101a14, #0b130f);
-  color: #c9f4d9;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.8rem;
-  line-height: 1.65;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.lab-brief-note {
-  margin: 24px 0 0;
-  padding: 12px 14px;
-  border-left: 3px solid var(--theme-secondary);
-  border-radius: 0 8px 8px 0;
-  background: color-mix(in srgb, var(--theme-secondary) 7%, transparent);
-  color: var(--theme-muted-text);
-  font-size: 0.82rem;
-}
-
-.lab-output-card {
-  position: sticky;
-  top: 24px;
-  padding: 22px;
-  border: 1px solid #29333d;
-  border-radius: 20px;
-  background:
-    radial-gradient(circle at 88% 0%, rgb(20 184 166 / 16%), transparent 45%),
-    linear-gradient(160deg, #111a27, #0b121a);
-  box-shadow: 0 18px 45px rgb(11 17 24 / 18%);
-  color: #dbe7ef;
-}
-
-.lab-output-card .lab-eyebrow { color: #a7f3c4; }
-
-.lab-output-card > pre {
-  margin: 0 0 12px;
-  overflow: auto;
-  color: #a7f3c4;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 1.6rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  line-height: 1.3;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.lab-output-card > p:last-child {
-  margin: 0;
-  color: #8fa2b6;
-  font-size: 0.72rem;
-  line-height: 1.6;
-}
-
-.lab-instructions {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: lab-step;
-}
-
-.lab-instructions li {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 16px 18px;
-  border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-  border-radius: 15px;
-  background: color-mix(in srgb, var(--theme-card-bg) 62%, transparent);
-  color: var(--theme-muted-text);
-  font-size: 0.86rem;
-  line-height: 1.6;
-  counter-increment: lab-step;
-}
-
-.lab-instructions li::before {
-  flex: 0 0 auto;
-  color: var(--theme-primary);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  content: counter(lab-step, decimal-leading-zero);
-}
-
 /* Full application page */
-
-.lab-app-main { color: var(--theme-text); }
-
-.lab-app-stage { padding: 22px 0 30px; }
-
-.lab-app-container { width: 100%; max-width: 1680px; margin: 0 auto; padding: 0 24px; }
-
-.lab-app-bar {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-}
-
-.lab-app-back { flex: 0 0 auto; margin-bottom: 0; }
-
-.lab-app-heading { flex: 1 1 220px; min-width: 0; }
-
-.lab-app-heading .lab-eyebrow { margin-bottom: 2px; }
-
-.lab-app-heading h1 {
-  margin: 0;
-  color: var(--theme-text);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.1;
-}
-
-.lab-app-preview { flex: 0 0 auto; }
-
-.lab-app-workspace {
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-  border-radius: 22px;
-  background: #fff;
-  box-shadow: 0 26px 65px rgb(18 27 20 / 14%);
-}
-
-.lab-app-workspace .project-workspace-frame {
-  height: clamp(680px, calc(100vh - 160px), 1200px);
-}
-
-@media (max-width: 680px) {
-  .lab-app-stage { padding: 14px 0 20px; }
-  .lab-app-container { padding: 0 12px; }
-  .lab-app-bar { gap: 12px; margin-bottom: 12px; }
-  .lab-app-heading { order: 3; flex-basis: 100%; }
-  .lab-app-back { order: 1; }
-  .lab-app-preview { order: 2; margin-left: auto; }
-  .lab-app-workspace { border-radius: 14px; }
-  .lab-workspace-heading-side { align-items: flex-start; max-width: none; }
-  .lab-workspace-heading-side .lab-button { justify-content: center; width: 100%; }
-}
 
 /* Mobile preview page */
 
-.lab-preview-page-main { color: var(--theme-text); }
-
-.lab-preview-stage { padding: 42px 0 64px; }
-
-.lab-preview-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
-  gap: 58px;
-  align-items: start;
-  justify-content: center;
-}
-
-.lab-phone-column {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-
-.lab-phone-bezel {
-  width: 100%;
-  max-width: 414px;
-  padding: 10px;
-  border-radius: 48px;
-  background: linear-gradient(145deg, #2b3340, #0b1118);
-  box-shadow: 0 30px 70px rgb(11 17 24 / 30%), inset 0 0 0 1px rgb(255 255 255 / 9%);
-}
-
-.project-preview-frame {
-  display: block;
-  width: 100%;
-  height: clamp(620px, 76vh, 760px);
-  border: 0;
-  border-radius: 38px;
-  background: #0b1118;
-}
-
-.lab-phone-caption {
-  max-width: 24rem;
-  margin: 0;
-  color: var(--theme-muted-text);
-  font-size: 0.7rem;
-  line-height: 1.55;
-  text-align: center;
-}
-
-.lab-preview-side { min-width: 0; padding-top: 6px; }
-
-.lab-preview-side h1 {
-  margin: 0 0 16px;
-  color: var(--theme-text);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: clamp(2.8rem, 6vw, 4.8rem);
-  font-weight: 700;
-  letter-spacing: -0.06em;
-  line-height: 0.96;
-}
-
-.lab-preview-summary {
-  max-width: 36rem;
-  margin: 0 0 22px;
-  color: var(--theme-muted-text);
-  font-size: 0.98rem;
-  line-height: 1.7;
-}
-
-.lab-preview-status {
-  display: flex;
-  flex-direction: column;
-  gap: 13px;
-  padding: 18px;
-  border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--theme-card-bg) 84%, transparent);
-  color: var(--theme-text);
-  box-shadow: 0 10px 28px rgb(24 35 29 / 6%);
-}
-
-.lab-preview-status.is-passed { border-color: color-mix(in srgb, #2f9e63 40%, transparent); }
-.lab-preview-status.is-failed { border-color: color-mix(in srgb, #d18b20 44%, transparent); }
-.lab-preview-status.is-error { border-color: color-mix(in srgb, #dc2626 38%, transparent); }
-
-.lab-preview-status-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.lab-preview-status-heading em {
-  color: var(--theme-muted-text);
-  font-size: 0.64rem;
-  font-style: normal;
-  font-weight: 600;
-}
-
-.lab-preview-status .lab-phase { color: #64748b; }
-.lab-preview-status .lab-phase-passed { color: #1f7a4d; background: color-mix(in srgb, #2f9e63 12%, transparent); border-color: color-mix(in srgb, #2f9e63 34%, transparent); }
-.lab-preview-status .lab-phase-failed { color: #8a5a13; background: color-mix(in srgb, #d18b20 12%, transparent); border-color: color-mix(in srgb, #d18b20 34%, transparent); }
-.lab-preview-status .lab-phase-error { color: #b91c1c; background: color-mix(in srgb, #dc2626 10%, transparent); border-color: color-mix(in srgb, #dc2626 32%, transparent); }
-
-.lab-preview-status-copy {
-  margin: 0;
-  color: var(--theme-muted-text);
-  font-size: 0.78rem;
-  line-height: 1.55;
-}
-
-.lab-preview-status dl { gap: 10px; }
-
-.lab-preview-status dl > div {
-  display: grid;
-  grid-template-columns: 82px minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
-}
-
-.lab-preview-status dt { color: var(--theme-muted-text); }
-
-.lab-preview-status dd {
-  margin: 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  color: var(--theme-text);
-  font-size: 0.78rem;
-  line-height: 1.55;
-}
-
-.lab-preview-status dd pre {
-  margin: 0;
-  overflow: auto;
-  color: color-mix(in srgb, var(--theme-text) 88%, var(--theme-secondary));
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.74rem;
-  font-weight: 600;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.lab-preview-status dd pre.has-error { color: #b91c1c; }
-
-.lab-preview-fidelity {
-  margin: 0;
-  padding: 8px 10px;
-  border-left: 2px solid var(--theme-secondary);
-  border-radius: 0 6px 6px 0;
-  background: color-mix(in srgb, var(--theme-secondary) 7%, transparent);
-  color: var(--theme-muted-text);
-  font-size: 0.66rem;
-  line-height: 1.55;
-}
-
-.lab-preview-actions { margin-top: 16px; }
-
-.lab-preview-source {
-  margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-}
-
-.lab-preview-source > p {
-  margin: 10px 0 0;
-  color: var(--theme-muted-text);
-  font-size: 0.76rem;
-  line-height: 1.65;
-}
-
 .lab-button:focus-visible,
-.lab-card-action:focus-visible,
-.lab-back-link:focus-visible,
-.lab-live-run:focus-visible {
+.lab-back-link:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--theme-primary) 65%, #ffffff);
   outline-offset: 3px;
 }
@@ -1953,27 +832,13 @@
 @media (max-width: 1199.98px) {
   .lab-hero-grid { gap: 30px; }
   .lab-workspace-grid { grid-template-columns: minmax(0, 1fr) 320px; }
-  .lab-preview-layout { gap: 36px; }
 }
 
 @media (max-width: 1079.98px) {
   .lab-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .lab-hero h1 { font-size: clamp(3.2rem, 10vw, 5.4rem); }
-  .lab-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .lab-workspace-grid { grid-template-columns: minmax(0, 1fr); }
-  .lab-live-preview { position: static; max-width: 420px; }
   .lab-description-grid { grid-template-columns: minmax(0, 1fr); }
-  .lab-output-card { position: static; }
-  .lab-preview-layout { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-  .lab-preview-side { width: 100%; max-width: 640px; padding-top: 10px; }
-}
-
-@media (max-width: 900px) {
-  .lab-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lab-section-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
-  .lab-section-note { max-width: 100%; }
-  .lab-tests-note { margin-top: -2px; }
-  .lab-test-card dl > div { grid-template-columns: 100px minmax(0, 1fr); }
 }
 
 @media (max-width: 680px) {
@@ -1983,35 +848,7 @@
   .lab-hero h1 { margin-bottom: 14px; }
   .lab-hero-summary { font-size: 0.95rem; line-height: 1.62; }
   .lab-hero-actions .lab-button { flex: 1 1 150px; }
-  .lab-workspace-section { padding: 18px 0 20px; }
   .lab-section { padding: 28px 0; }
-  .lab-workspace-panel { border-radius: 16px; }
-  .project-workspace-frame { height: 720px; }
-  .lab-live-preview { border-radius: 26px; }
-  .lab-live-terminal { min-height: 96px; max-height: 160px; }
-  .lab-test-card { padding: 15px; }
-  .lab-test-card dl > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .lab-test-card dt { font-size: 0.58rem; }
-  .lab-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .lab-facts > div { padding: 13px; border-radius: 14px; }
-  .lab-facts dd { font-size: 0.95rem; }
-  .lab-output-card { padding: 18px; border-radius: 17px; }
-  .lab-output-card > pre { font-size: 1.35rem; }
-  .lab-instructions li { padding: 14px; font-size: 0.81rem; }
-  .lab-preview-stage { padding: 28px 0 40px; }
-  .lab-phone-bezel { padding: 7px; border-radius: 36px; }
-  .project-preview-frame { height: 640px; border-radius: 29px; }
-  .lab-preview-side h1 { font-size: clamp(2.5rem, 12vw, 3.6rem); }
-  .lab-preview-summary { font-size: 0.9rem; }
-  .lab-preview-actions .lab-button { flex: 1 1 160px; }
-}
-
-@media (max-width: 420px) {
-  .lab-card-actions .lab-card-action { flex: 1 1 0; padding-inline: 10px; }
-  .lab-live-test dl > div { grid-template-columns: 58px minmax(0, 1fr); }
-  .lab-preview-status dl > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .lab-test-card-heading { flex-wrap: wrap; }
-  .lab-test-state { margin-left: 25px; }
 }
 
 :root[data-reduced-motion="true"] .lab-project-card,
@@ -2041,7 +878,6 @@
 
   .lab-project-card,
   .lab-card-image,
-  .lab-card-action,
   .lab-button { transition-duration: 0.01ms !important; }
 
   .lab-card-media::before { opacity: 0; animation: none; }
@@ -2056,316 +892,10 @@
   transform: none !important;
 }
 
-/* Projects catalogue grid.
-
-   The catalogue is a page, not a strip: --rail-cols cards side by side and --rail-rows of them
-   deep — 2×3 on a phone, 3×4 on a tablet, 4×6 on a desktop and 5×6 on a wide one, all declared in
-   theme.css. The band carries a definite height so the grid can divide *both* axes: the row
-   template splits the height and `grid-auto-columns` splits the content width, which is what keeps
-   exactly cols × rows tiles on screen with no sliver of the next column. Everything past them
-   stays in the scroller and is reached with the back/forward pair pinned to the edges of the band —
-   it floats over the cards, so paging can never cost a column.
-
-   A tile in this grid is much shorter than a rail tile, so the card body adapts to the shape it is
-   actually given: portrait below 1200px, where the tile is nearly square, and preview-beside-words
-   from a desktop up, where six rows leave about a hundred pixels of height to work with. */
-
-.lab-card-rail-shell .lab-project-grid.is-card-rail {
-  /* The card studio's numbers reach this strip through the `--fr-*` properties on the root, and only
-   * with the ones the visitor actually moved: an untouched catalog still divides its band by the
-   * per-device count and the clamped gap it shipped with. */
-  --rail-gap: var(--fr-gap, clamp(8px, var(--portfolio-card-gap, 20px), 14px));
-  --rail-band: clamp(430px, 76vh, 900px);
-  --rail-title-size: 0.94rem;
-  --rail-body-size: 0.7rem;
-  --rail-body-display: -webkit-box;
-  --rail-body-lines: 1;
-  --rail-meta-display: flex;
-  --rail-badge-display: none;
-  display: grid;
-  /* The catalogue grid brings its own auto-fill column template, which would fight the count. */
-  grid-template-columns: none;
-  grid-template-rows: repeat(var(--rail-rows), minmax(0, 1fr));
-  grid-auto-flow: column;
-  grid-auto-columns: var(--fr-card-basis, calc((100% - (var(--rail-cols) - 1) * var(--rail-gap)) / var(--rail-cols)));
-  gap: var(--rail-gap);
-  height: var(--rail-band);
-  overflow-x: auto;
-  overflow-y: hidden;
-  /* The band hangs its box into the page gutter so a card can sit flush with the viewport, and pulls
-   * itself back with the same padding. A visitor's padding has to stay inside that gutter: at 320px
-   * the gutter is 12px, so a requested 48px inset must not drag the page into sideways scroll. */
-  --rail-bleed: min(calc(var(--fr-padding, 2px) + 2px), var(--lab-gutter, 12px));
-  padding: var(--fr-padding, 2px) calc(var(--fr-padding, 2px) + 2px);
-  margin: calc(var(--fr-padding, 2px) * -1) calc(var(--rail-bleed) * -1) -6px;
-  scroll-behavior: smooth;
-  scroll-padding-inline: calc(var(--fr-padding, 2px) + 2px);
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
-  scrollbar-color: color-mix(in srgb, var(--theme-text) 24%, transparent) transparent;
-  scrollbar-width: thin;
-}
-
-.lab-card-rail-shell .lab-project-grid.is-card-rail .lab-project-card {
-  width: auto;
-  max-width: none;
-  min-width: 0;
-  min-height: 0;
-  margin-inline: 0;
-  scroll-snap-align: start;
-}
-
-/* One studio, every strip. The rules below read the choices the theme hook puts on the root, so the
- * scrolling catalogue band takes the same settings the home rail already does. Each one keeps the
- * strip's own shipped value as its fallback, and each only fires on something the visitor picked —
- * a studio nobody opened leaves this page exactly as it was built. */
-
-/* A picked card height is a floor per row, the same bargain the home rail strikes: the band gives up
- * its fixed 76vh and grows by the rows it holds, because a card whose words are cut in half is a
- * broken setting rather than a shorter design. */
-html[data-fr-tall="on"] .lab-card-rail-shell .lab-project-grid.is-card-rail {
-  height: auto;
-  overflow-y: visible;
-  grid-template-rows: repeat(var(--rail-rows), minmax(var(--fr-card-height, 0px), auto));
-}
-
-/* Drag is the one control a stylesheet cannot hand over on its own: the pointer gesture lives in the
- * component, and the cursor is what tells the visitor it exists. It only promises a drag while there
- * is a band to drag, which the wrapping rule below takes back. */
-html[data-fr-drag="on"] .lab-card-rail-shell .lab-project-grid.is-card-rail {
-  cursor: grab;
-}
-
-.lab-card-rail-shell .lab-project-grid.is-card-rail.is-dragging {
-  cursor: grabbing;
-  scroll-behavior: auto;
-  scroll-snap-type: none;
-  user-select: none;
-}
-
-/* Wrapping is not scrolling. Grid, list and a wrapped carousel all lay the whole set out at once, so
- * the band stops being a viewport and there is nothing left to page through. */
-html[data-fr-wrap="on"] .lab-card-rail-shell .lab-project-grid.is-card-rail {
-  cursor: auto;
-  height: auto;
-  overflow: visible;
-  margin-bottom: 0;
-  scroll-snap-type: none;
-  grid-auto-flow: row;
-  grid-template-rows: none;
-  grid-auto-rows: minmax(var(--fr-card-height, 0px), auto);
-  grid-template-columns: var(--fr-grid, repeat(var(--rail-cols), minmax(0, 1fr)));
-}
-
-html[data-fr-layout="list"] .lab-card-rail-shell .lab-project-grid.is-card-rail {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-/* The chrome switches are the studio's, even though this strip draws its own: the arrows, the page
- * counter and the progress bar all answer to them. `display: none` is enough to take a control out of
- * the tab order, so a visitor who switched the arrows off never tabs through an invisible button.
- *
- * The direction switch in the look studio does not reach here. This band is a two-dimensional grid
- * with a paging control measured against its columns; turning it sideways would move the whole shape
- * of the catalogue page rather than one strip on it, so it keeps the axis the page was built on. */
-html[data-fr-arrows="off"] .lab-card-rail-shell .lab-card-rail-edges {
-  display: none;
-}
-
-html[data-fr-indicators="off"] .lab-card-rail-shell .lab-card-rail-progress,
-html[data-fr-indicators="off"] .lab-card-rail-shell .lab-card-rail-page {
-  display: none;
-}
-
-/* Portrait tile: the preview keeps the top half and the words take what is left. */
-.lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-media {
-  height: auto;
-  /* The print is the part that can give room. With the default shrink the two halves fight over a
-   * short card and the words lose: a description box ends up shorter than its own line box, which
-   * cuts the last line in half. The media takes the loss instead, because a smaller screenshot is
-   * still a screenshot. */
-  flex: 1 1 50%;
-  min-height: 0;
-  margin: 5px 5px 0;
-  border-radius: 10px 10px 6px 6px;
-}
-
-.lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-body {
-  min-height: 0;
-  flex: 0 0 auto;
-  gap: 3px;
-  padding: 7px 10px 8px;
-}
-
-/* No line of the body may be squeezed either — see the media above. */
-.lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-body > * {
-  flex: 0 0 auto;
-}
-
-.lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-heading {
-  overflow: hidden;
-}
-
-.lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-heading h3 {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-}
-
-.lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-terminal {
-  padding: 7px 8px;
-  gap: 4px;
-}
-
-/* The back/forward pair sits on top of the band rather than beside it, so the grid never has to
- * give up a column to make room for the control. */
-.lab-card-rail-edges {
-  position: absolute;
-  z-index: 5;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-inline: 6px;
-  pointer-events: none;
-}
-
-.lab-card-rail-edge {
-  position: relative;
-  inset: auto;
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
-  pointer-events: auto;
-  background: color-mix(in srgb, var(--theme-card-bg) 88%, transparent);
-  backdrop-filter: blur(6px);
-  box-shadow: 0 8px 20px rgb(2 8 16 / 26%);
-}
-
-.lab-card-rail-edge svg {
-  width: 18px;
-  height: 18px;
-}
-
-.lab-card-rail-edge:hover:not(:disabled) {
-  transform: scale(1.07);
-}
-
-.lab-card-rail-shell.is-single-page .lab-card-rail-edges {
-  display: none;
-}
-
-.lab-card-rail-page {
-  flex: 0 0 auto;
-  color: var(--theme-muted-text);
-  font-size: 0.62rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-/* The band is the full height of the grid, so the edge fades have to span it rather than the short
- * strip they were written for. */
-.lab-card-rail-shell .lab-card-rail-fade {
-  top: 2px;
-  bottom: 2px;
-  width: 42px;
-}
-
-.lab-card-rail-shell .lab-card-rail-controls {
-  display: flex;
-}
-
 /* Desktop: six rows in a 76vh band leaves a wide, short tile, so the card turns itself sideways —
  * preview on the left, words filling the width beside it — instead of squeezing a title and a
  * summary into the 40px that a stacked card would have left over. */
-@media (min-width: 1200px) {
-  .lab-card-rail-shell .lab-project-grid.is-card-rail {
-    --rail-title-size: 0.92rem;
-    --rail-body-size: 0.68rem;
-    --rail-body-lines: 2;
-    --rail-meta-display: none;
-  }
-
-  .lab-card-rail-shell .lab-project-grid.is-card-rail .lab-project-card {
-    flex-direction: row;
-    align-items: stretch;
-  }
-
-  .lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-media {
-    height: auto;
-    flex: 0 0 clamp(104px, 32%, 172px);
-    margin: 5px 0 5px 5px;
-    border-radius: 10px 0 0 10px;
-  }
-
-  .lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-body {
-    min-width: 0;
-    flex: 1 1 auto;
-    justify-content: center;
-    padding: 6px 12px 7px;
-  }
-
-  .lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-heading h3 {
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-  }
-}
 
 /* A phone gives the control less room to hide behind, so the tiles keep their meta row off and the
  * buttons shrink to the smallest size that is still a comfortable tap. */
-@media (max-width: 767.98px) {
-  .lab-card-rail-shell .lab-project-grid.is-card-rail {
-    --rail-title-size: 0.82rem;
-    --rail-body-size: 0.62rem;
-    --rail-meta-display: none;
-    --rail-cols: 2;
-    --rail-rows: 3;
-    --rail-band: 650px;
-  }
-
-  .lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-media {
-    /* Same trade as the stacked tile: the print keeps its share but is allowed to give some of it
-     * back, so a short card never takes it out of the words' lines. */
-    flex: 1 1 54%;
-    min-height: 0;
-  }
-
-  .lab-card-rail-edge {
-    width: 32px;
-    height: 32px;
-    flex: 0 0 32px;
-    /* On a phone the control has to live on top of the tiles, so it stays translucent and keeps
-     * out of the way of the text as far as a thumb-size target allows. */
-    opacity: 0.9;
-  }
-
-  .lab-card-rail-edge svg {
-    width: 15px;
-    height: 15px;
-  }
-
-  /* The tiles are narrow here, so the control is parked on the band's own edge instead of on top of
-   * a card: the fade darkens that strip anyway, and no text lives in it. */
-  .lab-card-rail-edges {
-    align-items: flex-end;
-    padding-inline: 2px;
-    padding-block-end: 14px;
-  }
-
-  .lab-card-rail-shell .lab-card-rail-fade {
-    width: 30px;
-  }
-}
-
-@media (max-width: 359.98px) {
-  .lab-card-rail-shell .lab-project-grid.is-card-rail {
-    --rail-cols: 1;
-    --rail-rows: 6;
-    --rail-band: 1260px;
-  }
-}
 

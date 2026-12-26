@@ -118,7 +118,7 @@
   right: 22px;
   color: var(--folder-accent);
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.63rem;
+  font-size: 0.75rem;
   font-weight: 750;
   letter-spacing: 0.08em;
   pointer-events: none;
@@ -296,7 +296,7 @@
   z-index: 1;
   color: color-mix(in srgb, var(--folder-accent) 72%, var(--theme-muted-text));
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: clamp(0.52rem, 0.9vw, 0.6rem);
+  font-size: 0.75rem;
   font-weight: 750;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -366,7 +366,7 @@
 .collection-folder-story dt {
   color: color-mix(in srgb, var(--folder-accent) 78%, var(--theme-muted-text));
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.55rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -412,7 +412,7 @@
   margin-top: auto;
   padding-top: 4px;
   color: var(--folder-accent);
-  font-size: 0.64rem;
+  font-size: 0.8rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;

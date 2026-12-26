@@ -242,7 +242,7 @@ function CardEffectsStudio({
   return (
     <section className="card-studio-block fx-studio" aria-labelledby="card-studio-effects">
       <div className="card-studio-block-head">
-        <h3 id="card-studio-effects">3D card effects</h3>
+        <h3 id="card-studio-effects">3D cards</h3>
         <span>Previewed before Apply</span>
       </div>
       <p className="fx-studio-note">

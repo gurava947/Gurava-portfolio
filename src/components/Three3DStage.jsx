@@ -1,5 +1,7 @@
+import "../styles/three-3d-stage.css";
 import { useEffect, useRef, useState } from "react";
 import { isThree3dActive, normalizeThree3d } from "../config/three3d";
+import { setStageForms } from "../utils/stageForms";
 
 /* The band, measured from the viewport middle, that decides which surface the stage is serving. Two
    45% insets leave a narrow strip across the centre of the screen: the surface crossing it is the one
@@ -7,6 +9,40 @@ import { isThree3dActive, normalizeThree3d } from "../config/three3d";
    it, which is what makes the modulation settle instead of flicker while scrolling. */
 const SURFACE_ROOT_MARGIN = "-45% 0px -45% 0px";
 const SURFACE_RESCAN_MS = 400;
+
+/* The first sign that somebody is using the page. The site-level stage waits for one, so the engine's
+   150KB never competes with the first paint. */
+const FIRST_USE_EVENTS = ["pointermove", "pointerdown", "touchstart", "wheel", "scroll", "keydown"];
+const QUIET_MS = 900;
+
+function useFirstUse(waiting) {
+  const [used, setUsed] = useState(!waiting);
+  useEffect(() => {
+    if (used) return undefined;
+    // Data saver on, or a device with very little memory: the page is complete without the stage.
+    if (navigator.connection?.saveData || navigator.deviceMemory < 2) return undefined;
+    /* Starting the engine is the longest piece of work on the page. It waits for a pause, so the tap or
+       the scroll that woke it is answered first. The project lights draw the shapes until then. */
+    let pause = 0;
+    let idle = 0;
+    const start = () => setUsed(true);
+    const whenQuiet = () => {
+      window.clearTimeout(pause);
+      window.cancelIdleCallback?.(idle);
+      pause = window.setTimeout(() => {
+        if (window.requestIdleCallback) idle = window.requestIdleCallback(start, { timeout: 2000 });
+        else start();
+      }, QUIET_MS);
+    };
+    FIRST_USE_EVENTS.forEach((name) => window.addEventListener(name, whenQuiet, { passive: true }));
+    return () => {
+      window.clearTimeout(pause);
+      window.cancelIdleCallback?.(idle);
+      FIRST_USE_EVENTS.forEach((name) => window.removeEventListener(name, whenQuiet));
+    };
+  }, [used]);
+  return used;
+}
 
 /* The React host for the 3D stage.
 
@@ -23,6 +59,9 @@ export default function Three3DStage({
   className = "",
   observeSurfaces = false,
   surface = null,
+  waitForUse = false,
+  form = "auto",
+  restBetween = false,
 }) {
   const canvasRef = useRef(null);
   const stageRef = useRef(null);
@@ -31,9 +70,10 @@ export default function Three3DStage({
      observation and the stats poll — can wait for it instead of racing the dynamic import. */
   const [readyAt, setReadyAt] = useState(0);
   const normalized = normalizeThree3d(settings);
-  const active = normalized.style !== "off";
+  const used = useFirstUse(waitForUse);
+  const active = normalized.style !== "off" && used;
   const latest = useRef(null);
-  latest.current = { settings: normalized, projects, palette, reducedMotion, onStats };
+  latest.current = { settings: normalized, projects, palette, reducedMotion, onStats, form, restBetween };
 
   /* The engine compares its own settings, so it is driven by the values rather than by prop
      identity: the App passes a freshly built palette object on every render, and reacting to that
@@ -51,6 +91,8 @@ export default function Three3DStage({
     let stage = null;
 
     import("../three/stage3d")
+      // Reading the engine in and building the scene are two long steps, so input can get in between.
+      .then((engine) => new Promise((resolve) => { window.setTimeout(resolve, 0, engine); }))
       .then((engine) => {
         if (cancelled) return;
         stage = engine.createThree3DStage({
@@ -59,6 +101,7 @@ export default function Three3DStage({
           palette: latest.current.palette,
           settings: latest.current.settings,
           reducedMotion: latest.current.reducedMotion,
+          ...(latest.current.form === "auto" ? {} : { form: latest.current.form }),
         });
         if (!stage) {
           setUnsupported(true);
@@ -105,16 +148,29 @@ export default function Three3DStage({
     if (typeof IntersectionObserver === "undefined") return undefined;
     let observer = null;
     let timer = 0;
+    const inView = new Set();
 
     const apply = (entries) => {
       let chosen = null;
       let deepest = 0;
       entries.forEach((entry) => {
+        if (entry.isIntersecting) inView.add(entry.target);
+        else inView.delete(entry.target);
+      });
+      entries.forEach((entry) => {
         if (!entry.isIntersecting || entry.intersectionRatio < deepest) return;
         deepest = entry.intersectionRatio;
-        chosen = entry.target.dataset.three3dSurface;
+        chosen = entry.target;
       });
-      if (chosen) stageRef.current?.setSurface(chosen);
+      // Scrolling back up reports only the section that left. The one still there takes over.
+      if (!chosen) chosen = [...inView].filter((node) => node.isConnected).at(-1);
+      if (!chosen) return;
+      const surfaceId = chosen.dataset.three3dSurface;
+      const chosenForm = latest.current.form === "auto" ? chosen.dataset.three3dForm : latest.current.form;
+      stageRef.current?.setSurface(surfaceId);
+      const slot = chosen.closest("section")?.querySelector("[data-three3d-anchor]") || null;
+      const place = surfaceId === "hero" ? "hero" : latest.current.restBetween ? "rest" : "page";
+      if (chosenForm) stageRef.current?.setForm?.(chosenForm, place, slot);
     };
 
     const attach = () => {
@@ -122,6 +178,7 @@ export default function Three3DStage({
       const nodes = Array.from(document.querySelectorAll("[data-three3d-surface]"));
       if (!nodes.length) return;
       observer?.disconnect();
+      inView.clear();
       observer = new IntersectionObserver(apply, { rootMargin: SURFACE_ROOT_MARGIN, threshold: [0, 0.5, 1] });
       nodes.forEach((node) => observer.observe(node));
     };
@@ -142,7 +199,15 @@ export default function Three3DStage({
       mutations?.disconnect();
       observer?.disconnect();
     };
-  }, [active, unsupported, observeSurfaces, readyAt]);
+  }, [active, unsupported, observeSurfaces, readyAt, form]);
+
+  // The page draws its own small version of a shape until this one is on screen (ParticleForm.jsx).
+  const drawsForms = active && !unsupported && observeSurfaces && readyAt > 0 && normalized.style === "sculpture";
+  useEffect(() => {
+    if (!drawsForms) return undefined;
+    setStageForms(true);
+    return () => setStageForms(false);
+  }, [drawsForms]);
 
   /* A stage that is not watching the page still has to be told which surface it is modelling — the
      studio preview asks for the landing profile, so the presence dials show the visitor what they are

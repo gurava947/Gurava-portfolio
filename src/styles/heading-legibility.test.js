@@ -158,7 +158,7 @@ describe("lines keep their own height", () => {
   });
 
   it("lets the rail thumbnail pay for the room the rail words need", () => {
-    const rail = scopedRules(readFileSync("src/styles/project-lab.css", "utf8"));
+    const rail = scopedRules(readFileSync("src/styles/projects-page.css", "utf8"));
     const stacked = rail.filter(
       (rule) => rule.selector.endsWith(".lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-media")
         || (rule.selector.endsWith(".lab-card-media") && rule.selector.includes("is-card-rail")),
@@ -176,10 +176,10 @@ describe("lines keep their own height", () => {
       expect(Number.parseFloat(flex.split(/\s+/)[1]), `${rule.selector} in [${rule.scope}] pins the print over the words`).toBeGreaterThan(0);
     }
 
-    const bodyRules = find("project-lab.css :: .lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-body");
+    const bodyRules = find("projects-page.css :: .lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-body");
     expect(bodyRules.some(([, rule]) => rule.declarations.get("flex") === "0 0 auto"), "the words take what they need").toBe(true);
 
-    const lineRules = find("project-lab.css :: .lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-body > *");
+    const lineRules = find("projects-page.css :: .lab-card-rail-shell .lab-project-grid.is-card-rail .lab-card-body > *");
     expect(lineRules.length).toBe(1);
     expect(lineRules[0][1].declarations.get("flex")).toBe("0 0 auto");
   });
@@ -221,7 +221,7 @@ describe("lines keep their own height", () => {
 // that narrow left the title 15px of gutter. Measured in Chrome it wrapped one word per line, 22
 // lines tall, and pushed the description past the bottom of the card.
 describe("preview tiles fit the cards they show", () => {
-  const preview = scopedRules(readFileSync("src/styles/layout-patterns.css", "utf8"));
+  const preview = scopedRules(readFileSync("src/styles/settings-studio.css", "utf8"));
 
   it("stacks the editorial preview instead of reserving a fixed print column", () => {
     const editorial = preview.filter((rule) => rule.selector === '.layout-preview-cards .lab-project-card[data-card-layout="editorial"]');
@@ -262,8 +262,9 @@ describe("page text keeps the page colour", () => {
   });
 
   it("still lets a card title take the customised ink", () => {
-    const title = effects.find((rule) => rule.selector === ".project-card .project-card-title");
-    expect(title, "the guard above must not have taken the card its own colour").toBeTruthy();
-    expect(title.declarations.get("color")).toContain(cardInk);
+    const card = scopedRules(readFileSync("src/styles/project-lab.css", "utf8"))
+      .find((rule) => rule.selector === ".lab-project-card" && rule.declarations.has("color"));
+    expect(card, "the guard above must not have taken the card its own colour").toBeTruthy();
+    expect(card.declarations.get("color")).toContain(cardInk);
   });
 });

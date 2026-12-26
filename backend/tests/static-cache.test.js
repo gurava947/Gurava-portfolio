@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { after, before, test } from "node:test";
@@ -86,4 +86,33 @@ test("serves and revalidates dot-prefixed discovery manifests", async () => {
   assert.match(response.headers.get("content-type"), /application\/json/);
   assert.equal(response.headers.get("cache-control"), "public, max-age=0, must-revalidate");
   assert.deepEqual(await response.json(), { specVersion: "1.0" });
+});
+
+test("sends each main page its own finished HTML and everything else the app shell", async () => {
+  await mkdir(join(staticRoot, "certificates"), { recursive: true });
+  await writeFile(join(staticRoot, "app.html"), "shell");
+  await writeFile(join(staticRoot, "projects.html"), "projects page");
+  await writeFile(join(staticRoot, "certificates", "static-website.html"), "certificate page");
+
+  const read = async (path) => {
+    const response = await fetch(`${baseUrl}${path}`);
+    assert.equal(response.status, 200, `${path} should be served`);
+    assert.equal(response.headers.get("cache-control"), "public, max-age=0, must-revalidate");
+    return response.text();
+  };
+  assert.match(await read("/"), /Practice\.folio/);
+  assert.equal(await read("/projects"), "projects page");
+  assert.equal(await read("/certificates/static-website"), "certificate page");
+  assert.equal(await read("/projects/python-playground"), "shell");
+  assert.equal(await read("/settings"), "shell");
+  assert.equal(await read("/..%2f..%2fpackage"), "shell");
+});
+
+test("lists every prerendered page for Vercel", async () => {
+  const project = join(import.meta.dirname, "..", "..");
+  const { rewrites } = JSON.parse(await readFile(join(project, "vercel.json"), "utf8"));
+  const { certificates } = JSON.parse(await readFile(join(project, "public", "data", "catalog.json"), "utf8"));
+  const expected = ["/projects", "/certificates", "/resume", ...certificates.map(({ route }) => route)]
+    .map((route) => ({ source: route, destination: `${route}.html` }));
+  assert.deepEqual(rewrites, [...expected, { source: "/(.*)", destination: "/app.html" }]);
 });

@@ -73,9 +73,9 @@ describe("CollectionShelf", () => {
   it("shows the supplied names, counts and descriptions in stacked glass windows", () => {
     const { container } = renderShelf();
 
-    expect(screen.getByRole("button", { name: "Python, 71 projects" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Responsive Web, 35 projects" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Static Web, 39 projects" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Python *71 projects/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Responsive Web *35 projects/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Static Web *39 projects/ })).toBeInTheDocument();
     expect(screen.getByText("Structured practice across the Python track.")).toBeInTheDocument();
     expect(screen.queryByText(/Showing this collection/)).not.toBeInTheDocument();
     expect(container.querySelectorAll(".collection-shelf-window")).toHaveLength(1);
@@ -98,7 +98,7 @@ describe("CollectionShelf", () => {
   it("selects a collection and clears the filter when it is pressed again", () => {
     const { onSelect, rerender } = renderShelf();
 
-    fireEvent.click(screen.getByRole("button", { name: "Responsive Web, 35 projects" }));
+    fireEvent.click(screen.getByRole("button", { name: /Responsive Web *35 projects/ }));
     expect(onSelect).toHaveBeenCalledWith("responsive");
 
     rerender(
@@ -110,11 +110,11 @@ describe("CollectionShelf", () => {
         label="Collections"
       />,
     );
-    const activeCard = screen.getByRole("button", { name: "Responsive Web, 35 projects" });
+    const activeCard = screen.getByRole("button", { name: /Responsive Web *35 projects/ });
     expect(activeCard).toHaveAttribute("aria-pressed", "true");
     expect(activeCard.querySelector(".collection-shelf-cue")).toHaveTextContent("Showing this collection");
 
-    fireEvent.click(screen.getByRole("button", { name: "Responsive Web, 35 projects" }));
+    fireEvent.click(screen.getByRole("button", { name: /Responsive Web *35 projects/ }));
     expect(onSelect).toHaveBeenLastCalledWith("");
   });
 
@@ -240,7 +240,7 @@ describe("CollectionShelf", () => {
     pointer(track, "pointerup", { pointerType: "mouse", clientX: 600, clientY: 300 });
     expect(track).not.toHaveClass("is-dragging");
     // The click the browser fires after a release must not filter the catalogue.
-    fireEvent.click(screen.getByRole("button", { name: "Python, 71 projects" }));
+    fireEvent.click(screen.getByRole("button", { name: /Python *71 projects/ }));
     expect(onSelect).not.toHaveBeenCalled();
   });
 

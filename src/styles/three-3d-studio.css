@@ -1,46 +1,16 @@
-/* The 3D stage and its Studio section.
+/* The 3D stage's Studio section. The stage itself is styled in three-3d-stage.css.
 
    Nothing here paints while the style is `off`: useTheme puts no data-three3d attribute on <html>, no
    canvas is rendered, and getThree3dVariables emits no custom properties. Every rule below is either
    scoped to an element that only exists for an active style or gated behind a [data-three3d] selector,
    so the shipped flat design is untouched by importing this file. */
 
-/* ---------- Site layer ---------- */
-
-.three-3d-stage {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* The dial dims the scene, not the veil over it. Fading the whole stage would make the page more
- * readable as brightness went *down*, which is the opposite of what the control is for. */
-.three-3d-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: var(--three3d-brightness, 0.6);
-}
-
-/* The stage paints under the page, but the look layer is only a wash. Without this the brightest
- * scene would sit directly behind body copy. It is a scrim on the stage, not a filter on the page,
- * so text keeps its own rendering and the canvas still composites on the GPU. */
-.three-3d-scrim {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--theme-background) 88%, transparent) 0%, transparent 34%, transparent 66%, color-mix(in srgb, var(--theme-background) 88%, transparent) 100%),
-    radial-gradient(120% 90% at 50% 42%, color-mix(in srgb, var(--theme-background) 72%, transparent), transparent 70%);
-}
-
 /* ---------- Studio section ---------- */
 
 .three-3d-note {
   margin: -2px 0 0;
   color: var(--theme-muted-text);
-  font-size: 0.67rem;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -99,7 +69,7 @@
 .three-3d-style-copy strong {
   color: var(--theme-card-text);
   font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -108,7 +78,7 @@
   display: -webkit-box;
   overflow: hidden;
   color: var(--theme-muted-text);
-  font-size: 0.54rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.3;
   -webkit-box-orient: vertical;
@@ -126,7 +96,7 @@
   border-radius: 50%;
   background: var(--theme-primary);
   color: var(--theme-card-bg);
-  font-size: 0.55rem;
+  font-size: 0.75rem;
   font-weight: 900;
   line-height: 1;
   box-shadow: 0 2px 8px rgb(10 20 15 / 28%);
@@ -326,7 +296,7 @@
 .three-3d-subhead {
   margin: 0;
   color: var(--theme-muted-text);
-  font-size: 0.57rem;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -347,7 +317,7 @@
 
 .three-3d-surface-note {
   color: var(--theme-muted-text);
-  font-size: 0.53rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -370,13 +340,13 @@
 
 .three-3d-color-head label {
   color: var(--theme-card-text);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 750;
 }
 
 .three-3d-color-head output {
   color: var(--theme-muted-text);
-  font-size: 0.56rem;
+  font-size: 0.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.03em;
@@ -436,7 +406,7 @@
   background: color-mix(in srgb, var(--theme-card-bg) 92%, var(--theme-text) 2%);
   color: var(--theme-card-text);
   font: inherit;
-  font-size: 0.58rem;
+  font-size: 0.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -454,7 +424,7 @@
   background: transparent;
   color: var(--theme-muted-text);
   font: inherit;
-  font-size: 0.54rem;
+  font-size: 0.75rem;
   font-weight: 750;
   white-space: nowrap;
   cursor: pointer;
@@ -478,7 +448,7 @@
 .three-3d-color-guard {
   margin: 0;
   color: color-mix(in srgb, var(--theme-accent) 62%, var(--theme-muted-text));
-  font-size: 0.53rem;
+  font-size: 0.75rem;
   font-weight: 650;
   line-height: 1.45;
 }
@@ -488,7 +458,7 @@
   padding-top: 8px;
   border-top: 1px solid color-mix(in srgb, var(--theme-text) 8%, transparent);
   color: var(--theme-muted-text);
-  font-size: 0.55rem;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -516,15 +486,15 @@
 
 .three-3d-preview-head > span {
   color: var(--theme-muted-text);
-  font-size: 0.57rem;
+  font-size: 0.75rem;
   font-weight: 800;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .three-3d-preview-head > strong {
   color: color-mix(in srgb, var(--theme-primary) 40%, var(--theme-card-text));
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -557,7 +527,7 @@
   border: 1px dashed color-mix(in srgb, var(--theme-text) 16%, transparent);
   border-radius: 12px;
   color: var(--theme-muted-text);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 650;
   text-align: center;
 }
@@ -565,7 +535,7 @@
 .three-3d-preview-note {
   margin: 0;
   color: var(--theme-muted-text);
-  font-size: 0.58rem;
+  font-size: 0.75rem;
   line-height: 1.45;
 }
 
@@ -575,7 +545,7 @@
 .three-3d-governor {
   margin: 0;
   color: color-mix(in srgb, var(--theme-primary) 42%, var(--theme-muted-text));
-  font-size: 0.55rem;
+  font-size: 0.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.45;
