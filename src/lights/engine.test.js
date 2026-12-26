@@ -70,6 +70,19 @@ describe("the lights engine", () => {
     expect(apart.reduce((sum, value) => sum + value, 0) / apart.length).toBeLessThan(25);
   });
 
+  it("builds a shape as soon as its points have been fetched", async () => {
+    document.body.innerHTML = '<div data-lights="form" data-lights-text="cube"></div>';
+    document.querySelector("div").getBoundingClientRect = boxOf(100, 200, 300, 300);
+    const inside = () => drawn.filter(([x, y]) => x > 90 && x < 410 && y > 190 && y < 510).length;
+    const lights = start();
+    let now = run(1000, 1, 60);
+    await vi.waitFor(() => {
+      now = run(now, 3, 60);
+      expect(inside()).toBe(projects.length);
+    });
+    lights.dispose();
+  });
+
   it.each([90, 120, 144])("gets a coarser picture when a %i Hz screen has to wait for it", (rate) => {
     vi.stubGlobal("devicePixelRatio", 2);
     const canvas = document.createElement("canvas");

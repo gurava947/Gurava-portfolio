@@ -3,7 +3,6 @@
 // `z` is towards the reader. The engine turns, projects and draws. A formation may use fewer lights than it
 // is given; the rest stay in the sky.
 
-import { FORM_RADIUS, fillForm, isFacing } from "../three/forms";
 import { spreadAlong, strokeText } from "./letters";
 
 const TAU = Math.PI * 2;
@@ -143,16 +142,27 @@ function thread({ width, height, count }) {
   return { at, size: 1.45 };
 }
 
-// One of the shapes from the 3D scene, for the layers of an app.
+// The shapes from the 3D scene. Only the home page has a place for them, so they are fetched the first
+// time one is about to be used.
+let shapes = null;
+
+export function isReady(kind) {
+  if (kind !== "form" || shapes) return true;
+  import("../three/forms").then((found) => { shapes = found; }, () => {});
+  return false;
+}
+
+// One of those shapes, for the layers of an app.
 function form({ text, width, height, count }) {
-  const at = fillForm(text, count);
-  const unit = Math.min(width, height) / (FORM_RADIUS * 2);
+  if (!shapes) return null;
+  const at = shapes.fillForm(text, count);
+  const unit = Math.min(width, height) / (shapes.FORM_RADIUS * 2);
   for (let i = 0; i < at.length; i += 3) {
     at[i] = width / 2 + at[i] * unit;
     at[i + 1] = height / 2 - at[i + 1] * unit;
     at[i + 2] *= unit;
   }
-  return { at, size: 1.5, spin: 0.3, sway: isFacing(text), tilt: 0.14, cx: width / 2, cy: height / 2 };
+  return { at, size: 1.5, spin: 0.3, sway: shapes.isFacing(text), tilt: 0.14, cx: width / 2, cy: height / 2 };
 }
 
 const FORMATIONS = { name: words, count: number, groups, door, ring, line, thread, form };

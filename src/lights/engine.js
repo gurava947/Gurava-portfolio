@@ -4,7 +4,7 @@
 // movement has the same speed on a 60 Hz and a 120 Hz screen.
 
 import { createFrameGovernor } from "../utils/frameGovernor";
-import { buildFormation, mixOrder } from "./formations";
+import { buildFormation, isReady, mixOrder } from "./formations";
 import { createPainter, PER_SPOT } from "./painter";
 
 // Pixels per CSS pixel. The picture gets coarser when the screen has to wait for it (frameGovernor.js).
@@ -157,7 +157,7 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
       });
     }
     const text = next?.node.dataset.lightsText || "";
-    const nextKey = next ? `${next.node.dataset.lights}|${Math.round(next.box.width)}|${Math.round(next.box.height)}|${text}|${members.length}` : "";
+    const nextKey = next ? `${next.node.dataset.lights}|${Math.round(next.box.width)}|${Math.round(next.box.height)}|${text}|${members.length}|${isReady(next.node.dataset.lights)}` : "";
     const node = next?.node || null;
     if (node === active && nextKey === key) return;
     const moved = node !== active || !formation;

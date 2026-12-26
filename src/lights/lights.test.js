@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { buildFormation, FEWEST_FOR_DIGITS, FORMATION_IDS, mixOrder } from "./formations";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { buildFormation, FEWEST_FOR_DIGITS, FORMATION_IDS, isReady, mixOrder } from "./formations";
 import { spreadAlong, strokeText } from "./letters";
 
 const box = {
@@ -15,6 +15,8 @@ const box = {
 const pointsOf = ({ at }) => Array.from({ length: at.length / 3 }, (_, i) => [at[i * 3], at[i * 3 + 1], at[i * 3 + 2]]);
 
 describe("the project lights", () => {
+  beforeAll(() => vi.waitFor(() => expect(isReady("form")).toBe(true)));
+
   it("never places a light twice, and leaves none out where every project is meant", () => {
     FORMATION_IDS.forEach((kind) => {
       const points = pointsOf(buildFormation(kind, { ...box, text: kind === "form" ? "cube" : box.text }));

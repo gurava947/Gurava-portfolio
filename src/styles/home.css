@@ -832,8 +832,8 @@
   color: var(--folio-accent-text);
 }
 
-/* The practice library sits on the same ground as the sections above it. */
-.theme-dark.portfolio-home :is(.home-collections-section, .home-featured-section) {
+/* The practice library sits on the same ground as the sections above it, or it would cover the lights. */
+.portfolio-home:is(.theme-dark, .theme-light) :is(.home-collections-section, .home-featured-section) {
   background: transparent;
 }
 
