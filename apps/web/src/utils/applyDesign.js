@@ -3,6 +3,7 @@ import { FEATURE_RAIL_ROOT_VARIABLES, getFeatureRailRootAttributes, getFeatureRa
 import { LAYOUT_AREAS } from "../config/layoutPatterns";
 import { getSiteLookVariables } from "../config/siteLook";
 import { THREE_3D_ATTRIBUTE_NAMES, THREE_3D_VARIABLE_NAMES, getThree3dAttributes, getThree3dVariables } from "../config/three3d";
+import { afterNextPaint, whenIdle } from "@portfolio/ui/motion";
 import { applyCardStyleVariables } from "./cardStyle";
 
 const setAttributes = (root, attributes) => Object.entries(attributes).forEach(([name, value]) => root.setAttribute(name, value));
@@ -15,9 +16,23 @@ const setVariables = (root, variables) => Object.entries(variables).forEach(([na
 
 const blank = (names) => Object.fromEntries(names.map((name) => [name, null]));
 
+// Every colour on the page changes with the theme. Left to fade, hundreds of elements would be painted again
+// on each frame of it, so while data-recolor is there they change at once (experience.css). Taking it off
+// makes the browser look at every element again, which can wait until nobody needs it.
+let recolored = 0;
+function recolorAtOnce(root) {
+  recolored += 1;
+  const turn = recolored;
+  root.dataset.recolor = "";
+  afterNextPaint(() => whenIdle(() => {
+    if (turn === recolored) delete root.dataset.recolor;
+  }));
+}
+
 // Puts a resolved design on <html>, where every stylesheet reads it.
 export function applyDesign(root, settings, palette) {
   const { mode, reducedMotion, loader, layout, effects, motion, three3d, featureRail, look, experience } = settings;
+  if (root.dataset.theme && root.dataset.theme !== mode) recolorAtOnce(root);
   root.style.colorScheme = mode;
   Object.assign(root.dataset, {
     theme: mode,

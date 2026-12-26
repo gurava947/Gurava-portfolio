@@ -1,5 +1,6 @@
 import "../../styles/lights.css";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { whenIdle } from "@portfolio/ui/motion";
 import { MOTION_LEVELS } from "../../config/experience";
 import { useAnimation } from "../../hooks/useAnimation";
 import { readPicked, subscribePicked } from "../../lights/picked";
@@ -17,15 +18,6 @@ function readColors() {
     tones: [color("--theme-primary", "#9a92ff"), color("--theme-secondary", "#c8ccff"), color("--theme-accent", "#6f9bff")],
   };
 }
-
-const whenIdle = (task) => {
-  if (window.requestIdleCallback) {
-    const id = window.requestIdleCallback(task, { timeout: 1200 });
-    return () => window.cancelIdleCallback(id);
-  }
-  const id = window.setTimeout(task, 200);
-  return () => window.clearTimeout(id);
-};
 
 // One light for every project, behind every page. Elements with a data-lights attribute give them a
 // formation: the name in the hero, the shelves, the door in Contact, the number of search results. The

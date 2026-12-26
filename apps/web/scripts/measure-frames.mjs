@@ -151,6 +151,50 @@ async function work() {
   scripts.forEach((line) => say(`- ${line}`));
 }
 
+// The theme switch repaints the whole page, so it is the heaviest tap on the site.
+async function recolor() {
+  say("\n## One tap on the theme switch, in ms (the work of the 700 ms after it)");
+  say(`| page | theme changed after | longest task | main thread | ${STEPS.join(" | ")} |`);
+  say(`|---|---|---|---|${STEPS.map(() => "---|").join("")}`);
+  const browser = await chromium.launch({ channel: "chrome" });
+  for (const item of ALL.filter(({ path }) => path === "/")) {
+    const opened = await open(browser, item);
+    const { page } = opened;
+    // The first tap also loads whatever waits for use, so the second one is measured.
+    const press = () => page.evaluate(() => document.querySelector(".theme-toggle").click());
+    await press();
+    await page.waitForTimeout(3000);
+    await browser.startTracing(page, { categories: ["devtools.timeline", "disabled-by-default-devtools.timeline", "toplevel"] });
+    const after = await page.evaluate(() => new Promise((done) => {
+      const from = performance.now();
+      new MutationObserver((_, observer) => {
+        observer.disconnect();
+        done(performance.now() - from);
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      document.querySelector(".theme-toggle").click();
+    }));
+    await page.waitForTimeout(700);
+    const { traceEvents } = JSON.parse((await browser.stopTracing()).toString());
+    const main = new Set(traceEvents
+      .filter((event) => event.name === "thread_name" && event.args?.name === "CrRendererMain")
+      .map((event) => `${event.pid}:${event.tid}`));
+    const spent = new Map();
+    let longest = 0;
+    traceEvents.forEach((event) => {
+      if (event.ph !== "X") return;
+      const task = event.name === "RunTask" && main.has(`${event.pid}:${event.tid}`);
+      if (task) longest = Math.max(longest, event.dur / 1000);
+      const name = task ? "main" : event.name;
+      spent.set(name, (spent.get(name) || 0) + event.dur / 1000);
+    });
+    const total = (name) => (spent.get(name) || 0).toFixed(0);
+    say(`| ${nameOf(item)} | ${after.toFixed(0)} | ${longest.toFixed(0)} | ${total("main")} | ${STEPS.map(total).join(" | ")} |`);
+    await opened.context.close();
+  }
+  await browser.close();
+}
+
 await reach();
 await work();
+await recolor();
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n`);

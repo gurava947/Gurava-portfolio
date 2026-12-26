@@ -161,6 +161,23 @@ describe("the lights engine", () => {
     lights.dispose();
   });
 
+  it("does not measure every place on the page again for each frame of a scroll", () => {
+    document.body.insertAdjacentHTML("beforeend", '<div data-lights="ring"></div>');
+    const far = document.querySelector("div");
+    far.getBoundingClientRect = vi.fn(boxOf(100, 3000, 300, 300));
+    const lights = start();
+    let now = run(1000, 2, 120);
+    far.getBoundingClientRect.mockClear();
+    for (let i = 0; i < 120; i += 1) {
+      vi.stubGlobal("scrollY", i * 8);
+      turn(now);
+      now += 1000 / 120;
+    }
+    expect(far.getBoundingClientRect.mock.calls.length).toBeGreaterThan(7);
+    expect(far.getBoundingClientRect.mock.calls.length).toBeLessThan(20);
+    lights.dispose();
+  });
+
   it("asks for plainer glass only after a lasting shortage, never for a short try", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     vi.stubGlobal("devicePixelRatio", 2);

@@ -50,9 +50,12 @@ describe("SiteHeader", () => {
   it("switches the theme and says what the next press does", async () => {
     const onMode = vi.fn();
     render(header({ onMode }));
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Switch to light mode" })); });
-    expect(onMode).toHaveBeenCalledWith("light");
+    fireEvent.click(screen.getByRole("button", { name: "Switch to light mode" }));
+    // The switch itself comes first. The page is repainted after that frame.
+    expect(onMode).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Switch to dark mode" })).toBeInTheDocument();
+    await settle();
+    expect(onMode.mock.calls).toEqual([["light"]]);
   });
 
   it("shows the profile with counted numbers, saves an edit and closes on Escape", async () => {

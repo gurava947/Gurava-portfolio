@@ -11,6 +11,16 @@ export function afterNextPaint(run) {
   requestAnimationFrame(() => setTimeout(run));
 }
 
+/* For work nobody waits for. Gives back a way to call it off. */
+export function whenIdle(run) {
+  if (window.requestIdleCallback) {
+    const id = window.requestIdleCallback(run, { timeout: 1200 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(run, 200);
+  return () => window.clearTimeout(id);
+}
+
 // How much of the way to go in this frame, for something that follows a goal and covers `rate` times the
 // remaining distance a second. The path is the same however many frames a second the screen shows.
 export const follow = (rate, seconds) => 1 - Math.exp(-rate * seconds);

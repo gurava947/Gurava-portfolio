@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cableDrop, createStrands, hasStrands, leaving, PER_STRAND } from "./strands";
+import { cableDrop, createStrands, hasStrands, leaving, PER_STRAND, strandsEvery } from "./strands";
 
 const box = { left: 100, top: 150, width: 800, height: 300 };
 const count = 6;
@@ -18,6 +18,11 @@ const grown = (kind) => {
 };
 
 describe("the glass strands", () => {
+  it("are fewer on a phone, fewer again when frames come late, and gone after that", () => {
+    expect([0, 1, 2, 3].map((level) => strandsEvery(level, 1440))).toEqual([1, 2, 0, 0]);
+    expect([0, 1, 2, 3].map((level) => strandsEvery(level, 390))).toEqual([2, 3, 0, 0]);
+  });
+
   it("run in from the left below the name and end exactly at their lights", () => {
     const built = grown("name").build({ spots, box, time: 0 });
     expect(built.count).toBe(5);

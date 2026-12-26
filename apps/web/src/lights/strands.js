@@ -10,6 +10,11 @@ export const PER_STRAND = 11;
 const GROW_S = 0.9;
 const FADE_S = 0.24;
 
+// Every strand, or every second or third one: by how short of time the screen is. On a phone the name is so
+// narrow that half of them already fill it. 0 is none.
+const PHONE = 768;
+export const strandsEvery = (level, width) => (width < PHONE ? [2, 3] : [1, 2])[level] || 0;
+
 const mix = (a, b, share) => a + (b - a) * share;
 const clamp = (value) => Math.min(1, Math.max(0, value));
 const smooth = (value) => value * value * (3 - 2 * value);

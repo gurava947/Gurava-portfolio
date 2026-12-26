@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   MODE_COLORS,
   SITE_SETTINGS,
@@ -171,6 +171,10 @@ export function useTheme() {
   const apiSyncStarted = useRef(false);
   const userChangedSettings = useRef(false);
 
+  // Together with the page's own changes, so the browser works out the new styles once and not twice, and
+  // before any other effect, because some of them read the new colours.
+  useLayoutEffect(() => applyDesign(document.documentElement, settings, palette), [settings, palette]);
+
   useEffect(() => {
     let hasStoredSettings;
     try {
@@ -178,7 +182,6 @@ export function useTheme() {
     } catch {
       hasStoredSettings = false;
     }
-    applyDesign(document.documentElement, settings, palette);
     saveSettings(stored, settings.background);
 
     if (import.meta.env.MODE === "vercel") return;
@@ -203,7 +206,7 @@ export function useTheme() {
     }
     const syncTimer = window.setTimeout(patchCurrent, 250);
     return () => window.clearTimeout(syncTimer);
-  }, [settings, palette, stored]);
+  }, [settings, stored]);
 
   // `changes` holds the new values by group, or is a function that works them out from the settings as they
   // are by then. The second form is for a value that depends on the old one.

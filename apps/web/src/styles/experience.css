@@ -36,6 +36,13 @@
   letter-spacing: -0.06em;
 }
 
+/* While the theme changes (utils/applyDesign.js). The switch itself still slides. */
+:root[data-recolor] :not(.theme-toggle, .theme-toggle *),
+:root[data-recolor] :not(.theme-toggle)::before,
+:root[data-recolor] :not(.theme-toggle)::after {
+  transition: none !important;
+}
+
 /* ---------- Layers behind and above every page ---------- */
 
 .backdrop-colour,
@@ -246,6 +253,15 @@
 
   :root[data-anim~="grain"] .backdrop-grain {
     animation: exp-grain 1s steps(1) infinite;
+  }
+
+  /* Each of these covers the whole screen, so a device that runs short of time lets them rest. */
+  :root[data-glass="flat"] :is(.backdrop-colour, .backdrop-beam) i:nth-child(n) {
+    animation: none;
+  }
+
+  :root[data-glass="flat"] .backdrop-grain {
+    display: none;
   }
 
   /* ---------- Page to page ---------- */

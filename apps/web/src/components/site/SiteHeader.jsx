@@ -1,6 +1,6 @@
 import { Suspense, lazy, startTransition, useEffect, useRef, useState } from "react";
 import Icon from "@portfolio/ui/Icon";
-import { animates } from "@portfolio/ui/motion";
+import { afterNextPaint, animates } from "@portfolio/ui/motion";
 import { useSlidingPill } from "@portfolio/ui/slidingPill";
 import { SITE_LINKS } from "../../config/siteLinks";
 import { PORTFOLIO } from "../../data/portfolio";
@@ -79,8 +79,8 @@ function goToContent(event) {
 }
 
 function ThemeSwitch({ mode, onChange, copy }) {
-  // The switch moves on the next frame. The page follows in a transition, because repainting every
-  // colour takes a slow phone a few hundred milliseconds.
+  // The switch moves on the next frame. The page follows after it, because repainting every colour takes a
+  // slow phone a few hundred milliseconds.
   const [shown, setShown] = useState(mode);
   useEffect(() => setShown(mode), [mode]);
   const next = shown === "dark" ? "light" : "dark";
@@ -94,7 +94,7 @@ function ThemeSwitch({ mode, onChange, copy }) {
       title={label}
       onClick={() => {
         setShown(next);
-        startTransition(() => onChange(next));
+        afterNextPaint(() => startTransition(() => onChange(next)));
       }}
     >
       <Icon name="sun" size={18} />

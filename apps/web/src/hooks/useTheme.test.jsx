@@ -1,4 +1,5 @@
-import { act, renderHook } from "@testing-library/react";
+import { act, render, renderHook, waitFor } from "@testing-library/react";
+import { useEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getEffectVariables } from "../config/cardEffects";
 import { SITE_SETTINGS, THEME_STORAGE_KEY, followsSiteDesign, pickDesign, useTheme } from "./useTheme";
@@ -24,6 +25,38 @@ describe("useTheme default mode", () => {
 
     act(() => result.current.change({ mode: "light" }));
     expect(renderHook(() => useTheme()).result.current.settings.mode).toBe("light");
+  });
+});
+
+describe("useTheme on the page", () => {
+  it("has put the new theme on the page before anything that draws in its colours looks", () => {
+    const seen = [];
+    let change;
+    function Drawing({ mode }) {
+      useEffect(() => { seen.push([mode, root.dataset.theme]); }, [mode]);
+      return null;
+    }
+    function Page() {
+      const theme = useTheme();
+      useEffect(() => { change = theme.change; });
+      return <Drawing mode={theme.settings.mode} />;
+    }
+    render(<Page />);
+    act(() => change({ mode: "light" }));
+    expect(seen).toEqual([["dark", "dark"], ["light", "light"]]);
+  });
+
+  it("lets the colours of a new theme arrive at once, and fades nothing else out of its way", async () => {
+    // As on a page that has just opened: src/boot.js has set the theme already.
+    root.dataset.theme = "dark";
+    delete root.dataset.recolor;
+    const { result } = renderHook(() => useTheme());
+    expect(root.hasAttribute("data-recolor")).toBe(false);
+    act(() => result.current.change({ cardUI: { hoverScale: 1.04 } }));
+    expect(root.hasAttribute("data-recolor")).toBe(false);
+    act(() => result.current.change({ mode: "light" }));
+    expect(root.hasAttribute("data-recolor")).toBe(true);
+    await waitFor(() => expect(root.hasAttribute("data-recolor")).toBe(false));
   });
 });
 

@@ -6,18 +6,18 @@
 import { createFrameGovernor } from "../utils/frameGovernor";
 import { buildFormation, isReady, mixOrder } from "./formations";
 import { createPainter, PER_SPOT } from "./painter";
-import { createStrands, leaving, slant } from "./strands";
+import { createStrands, leaving, slant, strandsEvery } from "./strands";
 
 // Pixels per CSS pixel. The picture gets coarser when the screen has to wait for it (frameGovernor.js).
 // The lights are soft, so more than one and a half pixels cost time without looking any sharper.
 const SHARPNESS = [1.5, 1.25, 1];
-// One level further, the cards and the menu also stop blurring what moves behind them (lights.css).
+// One level further, the page's glass and background get plainer as well ([data-glass] in the styles).
 const PLAIN_GLASS_AFTER_MS = 1500;
-// Every strand on a quick screen, every second one after the first shortage, and none after that.
-const STRANDS_EVERY = [1, 2];
 const STEP = 1 / 90;
 const CALM_INTERVAL = 30;
 const SCAN_INTERVAL = 350;
+// How often a scroll asks which part of the page the lights belong to now.
+const CHOOSE_INTERVAL = 90;
 const PUSH_RADIUS = 96;
 const NEAR = 24;
 const LENS = 900;
@@ -66,6 +66,12 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
   const seed = Array.from({ length: count }, (_, i) => (0.5 + i * 0.6180339887498949) % 1);
   const depth = Array.from({ length: count }, (_, i) => 0.25 + ((0.5 + i * 0.7548776662466927) % 1) * 0.75);
   const tone = projects.map((project) => TONES[project.collection] ?? 0);
+  // Worked out once, because a frame has no time for it: how firmly each light is held, and its place in
+  // the sky as a share of the page.
+  const stiffness = Float64Array.from(seed, (own) => 30 + own * 46);
+  const damping = stiffness.map((stiff) => 2 * Math.sqrt(stiff) * 0.8);
+  const skyX = Float64Array.from(seed, (own) => (own * 7.31) % 1);
+  const skyY = Float64Array.from(seed, (own) => (own * 13.7) % 1);
   // What the painter gets: the lights that can be seen, one after another.
   const spots = new Float32Array(count * PER_SPOT * 2);
   const strands = strandsOn ? createStrands(count) : null;
@@ -81,6 +87,8 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
   let turned = 0;
   let last = 0;
   let scanned = 0;
+  let asked = 0;
+  let scrolling = false;
   let scrolled = window.scrollY;
   let busyUntil = 0;
   let hovered = -1;
@@ -207,11 +215,15 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
     const moved = at - scrolled;
     scrolled = at;
     if (moved) busyUntil = Math.max(busyUntil, now + 700);
-    if (moved || now - scanned > SCAN_INTERVAL) {
-      if (now - scanned > SCAN_INTERVAL) {
-        nodes = [...document.querySelectorAll("[data-lights]")];
-        scanned = now;
-      }
+    if (moved) scrolling = true;
+    const scan = now - scanned > SCAN_INTERVAL;
+    if (scan) {
+      nodes = [...document.querySelectorAll("[data-lights]")];
+      scanned = now;
+    }
+    if (scan || (scrolling && now - asked >= CHOOSE_INTERVAL)) {
+      scrolling = false;
+      asked = now;
       arrange(choose(), now);
     }
 
@@ -267,8 +279,8 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
       } else {
         // At rest they are the night sky of the page: the near ones pass quicker than the far ones.
         const far = depth[i];
-        goalX = ((seed[i] * 7.31) % 1) * width + Math.sin(time * 0.13 + seed[i] * 40) * 14;
-        goalY = ((((seed[i] * 13.7) % 1) * tall - at * far * 0.3) % tall + tall) % tall - 80;
+        goalX = skyX[i] * width + Math.sin(time * 0.13 + seed[i] * 40) * 14;
+        goalY = ((skyY[i] * tall - at * far * 0.3) % tall + tall) % tall - 80;
         goalSize = 0.7 + far * 0.9;
         goalAlpha = 0.16 + far * 0.34;
         y[i] -= moved * far * 0.3;
@@ -283,14 +295,15 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
       if (y[i] < -90) y[i] = -90;
       else if (y[i] > height + 90) y[i] = height + 90;
 
-      const stiff = 30 + seed[i] * 46;
-      const drag = 2 * Math.sqrt(stiff) * 0.8;
+      const stiff = stiffness[i];
+      const drag = damping[i];
       let pushX = 0;
       let pushY = 0;
       if (pointer.on) {
         const dx = x[i] - pointer.x;
         const dy = y[i] - pointer.y;
-        const distance = Math.hypot(dx, dy);
+        // Math.hypot is many times slower, and this runs for every light while a finger is down.
+        const distance = Math.sqrt(dx * dx + dy * dy);
         if (distance < PUSH_RADIUS) {
           const force = ((1 - distance / PUSH_RADIUS) ** 2 * 1500 * amount) / (distance || 1);
           pushX = dx * force;
@@ -332,7 +345,7 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
     }
 
     const settled = off / Math.ceil(count / 8);
-    const every = STRANDS_EVERY[governor.level];
+    const every = strandsEvery(governor.level, width);
     let threads = null;
     if (strands && every) {
       if (strands.step(box ? threaded(active) : "", elapsed / pace)) busyUntil = Math.max(busyUntil, now + 120);
@@ -370,8 +383,8 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
   resize();
   recolor();
   for (let i = 0; i < count; i += 1) {
-    x[i] = ((seed[i] * 7.31) % 1) * width;
-    y[i] = ((seed[i] * 13.7) % 1) * height;
+    x[i] = skyX[i] * width;
+    y[i] = skyY[i] * height;
   }
   window.addEventListener("resize", resize);
   window.addEventListener("pointermove", onMove, { passive: true });
