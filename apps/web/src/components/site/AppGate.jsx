@@ -1,15 +1,25 @@
 import { LoadSpinner } from "@portfolio/ui/LoadSpinner";
+import Skeleton from "@portfolio/ui/Skeleton";
 
 // What a visitor sees while the project list is on its way, or when it did not come.
-export default function AppGate({ error, onRetry, loader }) {
+export default function AppGate({ error, onRetry, loader = {} }) {
+  if (error) {
+    return (
+      <main className="page-wait">
+        <div className="lab-workspace-wide">
+          <h1>The projects did not load</h1>
+          <p role="alert">{error}</p>
+          <button type="button" className="ui-button is-primary" onClick={onRetry}>Try again</button>
+        </div>
+      </main>
+    );
+  }
+  const signIsOff = loader.enabled === false && loader.labels === false;
   return (
-    <main className="portfolio-data-state" role={error ? "alert" : undefined} aria-busy={error ? undefined : "true"}>
-      <div className={`app-gate${error ? " is-error" : ""}`}>
-        {error
-          ? <span className="app-gate-mark is-error" aria-hidden="true">!</span>
-          : <LoadSpinner settings={loader} label="Loading the project catalog" size="lg" />}
-        {error && <p>{error}</p>}
-        {error && <button type="button" className="ui-button is-primary" onClick={onRetry}>Retry</button>}
+    <main className="page-wait" aria-busy="true">
+      <div className="lab-workspace-wide">
+        <Skeleton label={signIsOff ? "Loading the projects" : ""} lines={[55, 90, 70]} cards={6} />
+        <LoadSpinner settings={loader} label="Loading the projects" size="lg" />
       </div>
     </main>
   );

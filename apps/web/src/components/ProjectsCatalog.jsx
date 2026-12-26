@@ -4,8 +4,8 @@ import Icon from "@portfolio/ui/Icon";
 import SearchField from "@portfolio/ui/SearchField";
 import { Segments } from "@portfolio/ui/controls";
 import { prefersReducedMotion } from "@portfolio/ui/motion";
-import { useSlidingPill } from "@portfolio/ui/slidingPill";
 import CollectionShelf from "./CollectionShelf";
+import Pages from "./Pages";
 import ProjectCard from "./ProjectCard";
 import ProjectSlider from "./ProjectSlider";
 import PageHead from "./site/PageHead";
@@ -14,7 +14,7 @@ import { getOrderedCollections } from "../config/collections";
 import { DEFAULT_SHELF_3D } from "../config/shelf3d";
 import { setPicked } from "../lights/picked";
 import { CARD_LAYOUTS } from "../utils/cardStyle";
-import { filterProjects, pageNumbers, paginateProjects, PROJECTS_PER_PAGE, PROJECTS_PER_RAIL_PAGE, sortProjects, suggestProjects } from "../utils/catalogFilters";
+import { filterProjects, paginateProjects, PROJECTS_PER_PAGE, PROJECTS_PER_RAIL_PAGE, sortProjects, suggestProjects } from "../utils/catalogFilters";
 
 const ProjectFilterSheet = lazy(() => import("./ProjectFilterSheet"));
 
@@ -222,7 +222,7 @@ export default function ProjectsCatalog({ catalog, routeSearch = "", onNavigate,
             )}
           </div>
 
-          {pagination.pages > 1 && <Pages page={pagination.page} pages={pagination.pages} copy={copy} onGo={goToPage} />}
+          {pagination.pages > 1 && <Pages page={pagination.page} pages={pagination.pages} previous={copy.previous} next={copy.next} onGo={goToPage} />}
         </div>
       </section>
 
@@ -240,26 +240,5 @@ export default function ProjectsCatalog({ catalog, routeSearch = "", onNavigate,
         </Suspense>
       )}
     </main>
-  );
-}
-
-function Pages({ page, pages, copy, onGo }) {
-  const track = useSlidingPill(page);
-  return (
-    <nav className="lab-pagination" aria-label="Pages of projects">
-      <button type="button" className="ui-round" aria-label={copy.previous} onClick={() => onGo(page - 1)} disabled={page === 1}>
-        <Icon name="left" />
-      </button>
-      <div className="ui-segments" ref={track}>
-        {pageNumbers(page, pages).map((number) => (
-          <button key={number} type="button" aria-label={`Page ${number}`} aria-current={number === page ? "page" : undefined} data-chosen={number === page} onClick={() => onGo(number)}>
-            {number}
-          </button>
-        ))}
-      </div>
-      <button type="button" className="ui-round" aria-label={copy.next} onClick={() => onGo(page + 1)} disabled={page === pages}>
-        <Icon name="right" />
-      </button>
-    </nav>
   );
 }

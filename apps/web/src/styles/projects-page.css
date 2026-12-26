@@ -533,45 +533,9 @@ html[data-fr-indicators="off"] .lab-card-rail-shell .lab-card-rail-page {
   color: var(--theme-muted-text);
 }
 
-.lab-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 32px;
-}
-
-.lab-pagination .ui-segments {
-  flex-wrap: nowrap;
-}
-
-.lab-pagination .ui-segments button {
-  min-width: 40px;
-  justify-content: center;
-  font-variant-numeric: tabular-nums;
-}
-
 .catalog-sheet {
   display: grid;
   gap: 24px;
-}
-
-.catalog-sheet fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.catalog-sheet legend {
-  margin-bottom: 10px;
-  color: var(--theme-text);
-  font-size: var(--text-2);
-  font-weight: 650;
-}
-
-.catalog-more {
-  margin-top: 12px;
 }
 
 @media (max-width: 1099.98px) {
@@ -598,11 +562,6 @@ html[data-fr-indicators="off"] .lab-card-rail-shell .lab-card-rail-page {
   /* The four shelves share one line; their counts are on the shelves below. */
   .lab-catalog-choices .ui-segments small {
     display: none;
-  }
-
-  .lab-pagination .ui-segments button {
-    min-width: 34px;
-    padding-inline: 6px;
   }
 }
 

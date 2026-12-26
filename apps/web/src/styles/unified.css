@@ -27,50 +27,6 @@
   color: var(--theme-primary);
 }
 
-/* App loading and failure states */
-
-.app-gate {
-  display: flex;
-  max-width: min(100%, 460px);
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 30px 32px;
-  border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-  border-radius: var(--radius-4);
-  background: var(--theme-card-bg);
-  box-shadow: var(--shadow-3);
-  text-align: center;
-}
-
-.app-gate p {
-  color: var(--theme-text);
-  font-size: var(--text-2);
-  font-weight: 600;
-  line-height: 1.6;
-}
-
-.app-gate-mark {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border: 2px solid color-mix(in srgb, var(--theme-primary) 22%, transparent);
-  border-top-color: var(--theme-primary);
-  border-radius: 50%;
-  color: #b91c1c;
-  font-family: var(--font-display);
-  font-size: var(--text-4);
-  font-weight: 700;
-  animation: unified-spin 0.9s linear infinite;
-}
-
-.app-gate-mark.is-error {
-  border-color: color-mix(in srgb, #dc2626 35%, transparent);
-  background: color-mix(in srgb, #dc2626 9%, transparent);
-  animation: none;
-}
-
 /* Configurable loading indicators */
 
 :root {
@@ -191,11 +147,6 @@
   color: #dbe7ef;
   font-size: var(--text-1);
   letter-spacing: 0.01em;
-}
-
-.app-gate .load-spinner {
-  color: var(--theme-text);
-  font-size: var(--text-2);
 }
 
 .lab-detail-state .load-spinner {
@@ -540,9 +491,9 @@
 
 .lab-detail-state {
   padding: clamp(30px, 5vw, 54px);
-  border: 1px dashed color-mix(in srgb, var(--theme-border-color) 34%, transparent);
+  border: 1px solid var(--glass-line);
   border-radius: var(--radius-4);
-  background: color-mix(in srgb, var(--theme-card-bg) 68%, transparent);
+  background: var(--glass-panel);
   color: var(--theme-muted-text);
   text-align: center;
 }
@@ -722,7 +673,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-gate-mark,
   .load-spinner-ring,
   .load-spinner-dots i,
   .load-spinner-track > span {

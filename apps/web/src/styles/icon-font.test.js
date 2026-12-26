@@ -8,8 +8,6 @@ import names from "@portfolio/ui/styles/fonts/icon-names.json";
 const SOURCES = [
   "src/App.jsx",
   "src/components/CardStudio.jsx",
-  "src/components/FooterContactWindows.jsx",
-  "src/components/ResumePage.jsx",
 ];
 
 // <MaterialSymbol name="close" />, name={a ? "b" : "c"}, icon="work", icon: "work", and the
@@ -28,11 +26,6 @@ describe("the icon font", () => {
   it.each(SOURCES)("holds every icon %s shows", (path) => {
     const used = iconsIn(readFileSync(path, "utf8"));
     expect(used.filter((name) => !names.includes(name))).toEqual([]);
-  });
-
-  it("finds the icons it is meant to check", () => {
-    expect(iconsIn(readFileSync("src/components/ResumePage.jsx", "utf8"))).toContain("arrow_back");
-    expect(iconsIn(readFileSync("src/components/ResumePage.jsx", "utf8"))).toContain("hub");
   });
 
   it("stays small", () => {

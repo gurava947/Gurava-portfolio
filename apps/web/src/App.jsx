@@ -279,7 +279,7 @@ export default function App() {
       {error && (
         <div className="portfolio-data-warning" role="status" data-stale={String(isStale)}>
           <span>{error}</span>
-          <button type="button" onClick={retry}>{site.status.retry}</button>
+          <button type="button" className="ui-button is-small" onClick={retry}>{site.status.retry}</button>
         </div>
       )}
       {isLoading && !projects.length ? <AppGate loader={settings.loader} /> : (

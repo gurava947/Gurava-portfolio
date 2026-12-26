@@ -303,48 +303,24 @@ select:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
-.portfolio-data-state {
-  min-height: 100vh;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 1rem;
-  padding: 2rem;
-  color: var(--theme-text, #1f2937);
-}
 
-.portfolio-data-state p {
-  max-width: 42rem;
-  margin: 0;
-  text-align: center;
-}
-
-.portfolio-data-state button,
-.portfolio-data-warning button {
-  border: 0;
-  border-radius: var(--radius-round);
-  padding: 0.55rem 1.25rem;
-  color: #fff;
-  background: #20242c;
-  font: inherit;
-  cursor: pointer;
-}
-
+/* The list on screen is an old copy: said once, in a corner. */
 .portfolio-data-warning {
   position: fixed;
   z-index: 1100;
   right: 1rem;
   bottom: 1rem;
   display: flex;
+  max-width: min(42rem, calc(100vw - 2rem));
   align-items: center;
   gap: 1rem;
-  max-width: min(42rem, calc(100vw - 2rem));
   padding: 0.75rem 1rem;
-  border: 1px solid rgba(239, 68, 68, 0.35);
+  border: 1px solid color-mix(in srgb, var(--bad) 45%, transparent);
   border-radius: var(--radius-3);
-  color: #991b1b;
-  background: #fff;
-  box-shadow: var(--shadow-2);
+  background: var(--glass-solid);
+  box-shadow: var(--shadow-3);
+  color: var(--theme-text);
+  font-size: var(--text-2);
 }
 
 .portfolio-data-warning span {

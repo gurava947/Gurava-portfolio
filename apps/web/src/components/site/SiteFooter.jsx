@@ -21,10 +21,10 @@ function contactsOf(site) {
   return [
     { id: "email", label: labels.email, icon: "mail", value: profile.email, href: String(profile.email || "").includes("@") ? `mailto:${profile.email}` : "", actionLabel: "Send email" },
     { id: "mobile", label: labels.mobile, icon: "call", value: profile.mobile, href: isFilled(profile.mobile) ? `tel:${String(profile.mobile).replace(/[^\d+]/g, "")}` : "", actionLabel: "Call" },
-    web("github", labels.github, profile.github, "code"),
-    web("linkedin", labels.linkedin, profile.linkedin, "work"),
+    web("github", labels.github, profile.github, "link"),
+    web("linkedin", labels.linkedin, profile.linkedin, "link"),
     ...(Array.isArray(profile.links) ? profile.links : []).map((link, index) => web(`profile-link-${index}`, link.label, link.url, "link")),
-    { id: "portfolio", label: "Portfolio", icon: "language", value: `${prefix}${separator}${suffix}`, href: "/", actionLabel: "Visit portfolio", internal: true },
+    { id: "portfolio", label: "Portfolio", icon: "home", value: `${prefix}${separator}${suffix}`, href: "/", actionLabel: "Visit portfolio", internal: true },
   ].filter(({ href, value }) => href && isFilled(value));
 }
 

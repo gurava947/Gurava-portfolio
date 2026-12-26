@@ -63,14 +63,14 @@ Written 2026-12-26 on `main` at `a0a7e16`. Approved the same day with "Ok to sta
 | P-19 | `/projects/:id/playground` and `/preview` | Direct links into P-17 and P-18 | Same page | None found | Keep the links working | Done |
 | P-20 | `/certificates` | List of eight certificates | Large title, count, cards | Not seen in a picture. In code it uses an older style than the home page | New header and glass cards. The certificates themselves unchanged | Done |
 | P-21 | `/certificates/:slug` (8 pages) | One certificate with scores and topics | Its own green and gold design | None. You asked not to touch it | **Keep as is.** Only the shared header around it changes | Kept as it is, as you asked |
-| P-22 | `/resume` | Full resume, PDF, print | Header card, contact row, sections, project library | Contains a second full project search, which is P-16 again. "Download ATS PDF" is jargon | Resume first, on one clear page. The project library stays but closed until opened. Button says "Download PDF" | To do |
+| P-22 | `/resume` | Full resume, PDF, print | Header card, contact row, sections, project library | Contains a second full project search, which is P-16 again. "Download ATS PDF" is jargon | Resume first, on one clear page. The project library stays but closed until opened. Button says "Download PDF" | Done |
 | P-23 | `/settings` whole site | Change the look of the site | Toolbar, panels, preview | Good base. Two ways of saving on one page, see list 3 | One Settings page: section list on the left, options in a joined white-edge panel, live preview on the right | To do |
 | P-24 | `/settings` cards, shelves and pages | Change cards and page layouts | 12 sections in 3 tabs, each with Apply | Different controls and a different way of saving from the part above it | Becomes part of the same page as P-23, same controls, same saving | To do |
 | P-25 | Every page: design panel | Change the design while looking at a page | Floating panel, opened from Settings | None found | Same controls as P-23. On a phone a sheet from the bottom that can be pulled | To do |
 | P-26 | Any unknown address | Help someone who is lost | 404 written in lights, two buttons | None found | New buttons and glass only | Done |
 | P-27 | Unknown project address | Same, for a project | Message and link | Not seen in a picture | Same design as P-26, with search | Done |
 | P-28 | Unknown certificate address | Same, for a certificate | Message and link | Not seen in a picture | Same design as P-26 | Done |
-| P-29 | Loading and error screen | While the catalogue loads, or when it fails | Spinner, message, retry | A spinner alone says little | Shapes of the page that is coming. Error keeps its retry button | To do |
+| P-29 | Loading and error screen | While the catalogue loads, or when it fails | Spinner, message, retry | A spinner alone says little | Shapes of the page that is coming. Error keeps its retry button | Done |
 | P-30 | `/preview.html` | Runs one React project inside P-18 | Empty page with the project | None found | No change. It must stay separate from the site's styles | Kept as it is |
 | P-31 | `/playground/` | Python editor inside P-17 | Ready-built app with its own theme | Built elsewhere, so its look can only be set to light or dark | No change inside. New frame around it | Kept as it is |
 | P-32 | `/api/health`, `/portfolio`, `/projects`, `/projects/:id`, `/categories`, `/settings` (read and write) | Local server with a database | JSON | Used only when run on your computer. The live site does not call it | Moves to `apps/api`, same addresses | Done (moved in Phase 2) |
@@ -129,14 +129,14 @@ Written 2026-12-26 on `main` at `a0a7e16`. Approved the same day with "Ok to sta
 | F-45 | Live preview in phone, tablet and desktop size | `ProjectWorkspace.jsx`, `preview/main.jsx` | Works | P-18 | Done |
 | F-46 | Certificate list | `CertificatesIndex.jsx` | Works | P-20 | Done |
 | F-47 | Certificate page: download, share, post, copy | `CertificateShowcase.jsx` | Works | Keep as is | Done (kept as it was) |
-| F-48 | Resume page with several layouts | `ResumePage.jsx`, `data/resume.js`, `hooks/useResumeLayout.js` | Works | P-22 | To do |
+| F-48 | Resume page with several layouts | `ResumePage.jsx`, `data/resume.js`, `hooks/useResumeLayout.js` | Works | P-22 | Done |
 | F-49 | Resume as a PDF file | `utils/resumePdf.js` | Works | Keep | Done (kept as it was) |
 | F-50 | Settings for the whole site with undo and redo | `design/ExperienceStudio.jsx`, `design/DesignPanels.jsx`, `design/DesignToolbar.jsx`, `design/controls.jsx`, `design/HeroSketch.jsx`, `design/useDesignHistory.js`, `config/experience.js` | Works | P-23. Undo also covers cards and layouts | To do |
 | F-51 | Save, share, copy and paste designs | `design/SavedDesigns.jsx`, `utils/designCode.js`, `config/designWorlds.js`, `data/design.json` | Works | Small picture for each saved design | To do |
 | F-52 | Design panel on every page | `design/DesignDock.jsx` | Works | P-25 | To do |
 | F-53 | Settings for cards, shelves, background, layouts and loading | `CardStudio.jsx`, `CardEffectsStudio.jsx`, `CardMotionStudio.jsx`, `Shelf3DStudio.jsx`, `FeatureRailStudio.jsx`, `Three3DStudio.jsx`, `SiteLookStudio.jsx`, `LayoutStudio.jsx`, `ui/StudioSelect.jsx`, `config/siteLook.js`, `config/layoutPatterns.js` | Works, but changes are lost if Apply is not pressed. The layout page shows typed-in sample counts | P-24. Real counts from the catalogue | To do |
 | F-54 | Preview window before applying card changes | `CardPreviewDialog.jsx` | Works | Not needed when changes show at once. Kept as "See on a page" | To do |
-| F-55 | Loading signs in three styles | `LoadSpinner.jsx` | Works | P-29 | To do |
+| F-55 | Loading signs in three styles | `LoadSpinner.jsx` | Works | P-29 | Done |
 | F-56 | Icons | `MaterialSymbol.jsx`, `ProfileIcon.jsx` | Works | One icon component instead of two | To do |
 | F-57 | Home page texts and links in one file | `data/portfolio.js` | Works | Keep. New texts go here too | Done |
 | F-58 | Local server: seven addresses, database, write protection, request limits | `backend/` (25 files) | Works, 26 tests pass | Moves to `apps/api` | Done (moved in Phase 2) |
@@ -429,7 +429,7 @@ Movement times read from the frames: a card opens in 0.85 s with the curve `cubi
 | V-64 | Earlier video: particle ball | Count to 100, violet beam, ball that changes shape, sliding cards | Animation | Opening, P-04, ready-made design orbit-studio | Kept as it is |
 | V-65 | Earlier video: light strands | Lime strands and a diagram of steps | Animation | Ready-made design light-stream | Kept as it is |
 | V-66 | Earlier video: red door | Line of light opens like a door, large name, ring, doorway with words | Animation | Opening, P-13, ready-made design red-door | Kept as it is |
-| V-67 | All videos | Loading: only the count to 100 is shown | Loading | Opening has it. Other loading shapes are my own design, P-29 | Planned |
+| V-67 | All videos | Loading: only the count to 100 is shown | Loading | Opening has it. Other loading shapes are my own design, P-29 | Done |
 | V-68 | All videos | Phone versions are not shown in any of them | Mobile | My own design: bar at the bottom, cards that can be swiped, sheets, fewer strands | Planned |
 
 ## 5. New ideas

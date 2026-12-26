@@ -1,0 +1,149 @@
+/* Every project, inside the resume. Loaded with ResumeLibrary. */
+.resume-library {
+  --entry-gap: 14px;
+  --entry-room: clamp(16px, 1.8vw, 22px);
+  display: grid;
+  gap: 22px;
+}
+
+.resume-library[data-density="compact"] {
+  --entry-gap: 8px;
+  --entry-room: 12px;
+}
+
+.resume-library-look {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+}
+
+.resume-library-results {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid var(--glass-line);
+  padding-top: 18px;
+}
+
+.resume-library-results p {
+  margin: 0;
+}
+
+.resume-archive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--entry-gap);
+}
+
+.resume-archive-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  padding: var(--entry-room);
+  border: 1px solid var(--resume-card-line);
+  border-radius: var(--radius-3);
+  background: var(--resume-card);
+  transition: border-color var(--time-1) ease;
+}
+
+.resume-archive-card:hover {
+  border-color: color-mix(in srgb, var(--theme-primary) 60%, transparent);
+}
+
+.resume-archive-card h3 {
+  font-size: var(--text-3);
+}
+
+/* The whole card is the link. */
+.resume-archive-card h3 a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.resume-archive-card h3 a:focus-visible {
+  outline: none;
+}
+
+.resume-archive-card:has(a:focus-visible) {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.resume-archive-card p {
+  margin: 0;
+  font-size: var(--text-2);
+  line-height: 1.55;
+}
+
+.resume-archive-card small {
+  margin-top: auto;
+  color: var(--theme-muted-text);
+  font-size: var(--text-1);
+}
+
+[data-density="compact"] .resume-archive-card p {
+  display: none;
+}
+
+.resume-archive-grid.is-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--entry-gap) / 2);
+}
+
+@media (min-width: 680px) {
+  .resume-archive-grid.is-list .resume-archive-card {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(0, 1.4fr);
+    align-items: baseline;
+    gap: 20px;
+  }
+
+  [data-density="compact"] .resume-archive-grid.is-list .resume-archive-card {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr);
+  }
+}
+
+.resume-project-tree {
+  display: grid;
+  gap: 32px;
+}
+
+.resume-tree-topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: calc(var(--entry-gap) * 1.6);
+  margin-top: 14px;
+}
+
+.resume-tree-topics h4 {
+  margin: 0 0 8px;
+  color: var(--theme-text);
+  font-size: var(--text-3);
+  font-weight: 600;
+}
+
+.resume-tree-topics ul {
+  padding: 0 0 0 14px;
+  margin: 0;
+  border-left: 1px solid color-mix(in srgb, var(--theme-primary) 55%, transparent);
+  list-style: none;
+}
+
+.resume-tree-topics li a {
+  display: block;
+  padding: calc(var(--entry-gap) / 3) 0;
+  color: var(--theme-muted-text);
+  font-size: var(--text-2);
+  text-decoration: none;
+}
+
+.resume-tree-topics li a:hover {
+  color: var(--theme-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

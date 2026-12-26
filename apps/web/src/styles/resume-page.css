@@ -1,0 +1,453 @@
+/* The resume: one column of sections, each with its name on the left. Loaded with ResumePage. */
+.resume-page {
+  --resume-card: var(--glass-panel);
+  --resume-card-line: var(--glass-line);
+  padding-bottom: clamp(48px, 7vw, 104px);
+}
+
+/* The cards of the settings: clear like the page, tinted, frosted or strong. */
+.resume-page[data-surface="soft"] {
+  --resume-card: color-mix(in srgb, var(--theme-primary) 5%, var(--glass-panel));
+}
+
+.resume-page[data-surface="contrast"] {
+  --resume-card: color-mix(in srgb, var(--theme-primary) 15%, var(--theme-card-bg));
+  --resume-card-line: color-mix(in srgb, var(--theme-primary) 46%, transparent);
+}
+
+/* ---------- The top ---------- */
+
+.resume-hero h1 {
+  font-size: var(--text-7);
+}
+
+.resume-hero .lab-hero-summary {
+  color: var(--theme-text);
+}
+
+.resume-summary {
+  max-width: 62rem;
+  margin: clamp(18px, 2.6vw, 30px) 0 0;
+  color: var(--theme-muted-text);
+  font-size: var(--text-3);
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+.resume-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(20px, 2.6vw, 32px);
+}
+
+.resume-actions [role="status"] {
+  margin: 0;
+  color: var(--theme-muted-text);
+  font-size: var(--text-2);
+}
+
+.resume-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px clamp(18px, 3vw, 36px);
+  margin-top: clamp(18px, 2.4vw, 28px);
+  font-size: var(--text-2);
+  font-style: normal;
+}
+
+.resume-contact .folio-link {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.resume-contact-email {
+  display: inline-flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+.resume-section-nav {
+  padding: clamp(14px, 2vw, 24px) 0 4px;
+}
+
+.resume-section-nav .ui-chip {
+  color: var(--theme-text);
+  text-decoration: none;
+}
+
+.resume-section-nav .ui-chip:hover {
+  border-color: color-mix(in srgb, var(--theme-primary) 60%, transparent);
+}
+
+/* ---------- Sections ---------- */
+
+.resume-section {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(0, 4fr);
+  gap: 18px clamp(24px, 4vw, 64px);
+  padding: clamp(28px, 4vw, 56px) 0;
+  scroll-margin-top: 80px;
+}
+
+.resume-section + .resume-section {
+  border-top: 1px solid var(--glass-line);
+}
+
+.resume-section > h2 {
+  position: sticky;
+  top: 96px;
+  align-self: start;
+  margin: 0;
+  color: var(--theme-text);
+  font-family: var(--exp-display, var(--font-display));
+  font-size: var(--text-5);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.resume-section-body {
+  min-width: 0;
+}
+
+.resume-page h3 {
+  margin: 0;
+  color: var(--theme-text);
+  font-size: var(--text-4);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.resume-page h3 a {
+  color: inherit;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--time-1) ease;
+}
+
+.resume-page h3 a:hover {
+  text-decoration-color: currentcolor;
+}
+
+.resume-page a:focus-visible {
+  border-radius: var(--radius-1);
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.resume-section-body p,
+.resume-section-body li {
+  color: var(--theme-muted-text);
+  font-size: var(--text-3);
+  line-height: 1.65;
+}
+
+.resume-section-body p {
+  margin: 6px 0 0;
+}
+
+.resume-section-body .resume-entry-place {
+  color: var(--theme-text);
+}
+
+.resume-section-body :is(.resume-entry-dates, .resume-project-tech) {
+  font-size: var(--text-2);
+}
+
+.resume-entry > ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.15rem;
+  margin: 14px 0 0;
+}
+
+:is(.resume-experience-entry, .resume-entry-list > .resume-entry, .resume-project-card, .resume-certificate-card) {
+  min-width: 0;
+  padding: clamp(18px, 2vw, 26px);
+  border: 1px solid var(--resume-card-line);
+  border-radius: var(--radius-4);
+  background: var(--resume-card);
+  box-shadow: var(--glass-edge);
+}
+
+.resume-page[data-surface="glass"] :is(.resume-experience-entry, .resume-entry-list > .resume-entry, .resume-project-card, .resume-certificate-card) {
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+:is(.resume-project-grid, .resume-entry-list, .resume-certificate-list) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+}
+
+.resume-project-card,
+.resume-certificate-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.resume-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  padding-top: 12px;
+  margin-top: auto;
+  font-size: var(--text-2);
+}
+
+.resume-links .folio-link {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 5px;
+}
+
+.resume-skill-list {
+  display: grid;
+  gap: 22px;
+}
+
+.resume-skill-list > div {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(0, 4fr);
+  gap: 10px 20px;
+  align-items: baseline;
+}
+
+.resume-skill-list h3 {
+  font-size: var(--text-3);
+}
+
+.resume-skill-list .ui-chip {
+  font-size: var(--text-2);
+}
+
+.resume-more {
+  margin-top: 18px;
+}
+
+.resume-library-section .ui-button[aria-controls] {
+  margin: 18px 0 0;
+}
+
+#resume-library:not(:empty) {
+  margin-top: 26px;
+}
+
+@media (max-width: 899.98px) {
+  .resume-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .resume-section > h2 {
+    position: static;
+  }
+}
+
+@media (max-width: 559.98px) {
+  .resume-skill-list > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .resume-actions .ui-button {
+    flex: 1 1 140px;
+  }
+}
+
+/* ---------- The layouts of the settings ---------- */
+
+/* Tree: everything hangs on one line. */
+.resume-page[data-layout="tree"] :is(.resume-project-grid, .resume-entry-list, .resume-certificate-list) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.resume-page[data-layout="tree"] .resume-section-body {
+  position: relative;
+  padding-left: 28px;
+}
+
+.resume-page[data-layout="tree"] .resume-section-body::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 6px;
+  width: 1px;
+  background: color-mix(in srgb, var(--theme-primary) 55%, transparent);
+  content: "";
+}
+
+.resume-page[data-layout="tree"] :is(.resume-experience-entry, .resume-entry-list > .resume-entry, .resume-project-card, .resume-certificate-card, .resume-skill-list > div) {
+  position: relative;
+}
+
+.resume-page[data-layout="tree"] :is(.resume-experience-entry, .resume-entry-list > .resume-entry, .resume-project-card, .resume-certificate-card, .resume-skill-list > div)::before {
+  position: absolute;
+  top: 1.9em;
+  left: -28px;
+  width: 13px;
+  height: 13px;
+  border: 3px solid var(--theme-background);
+  border-radius: 50%;
+  background: var(--theme-primary);
+  content: "";
+}
+
+.resume-page[data-layout="tree"] .resume-skill-list > div::before {
+  top: 0.4em;
+}
+
+/* Horizontal: each card is a row, its name beside its text. */
+.resume-page[data-layout="horizontal"] :is(.resume-project-grid, .resume-entry-list, .resume-certificate-list) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 680px) {
+  .resume-page[data-layout="horizontal"] :is(.resume-experience-entry, .resume-entry-list > .resume-entry, .resume-project-card, .resume-certificate-card) {
+    display: grid;
+    grid-template-columns: minmax(180px, 2fr) minmax(0, 3fr);
+    gap: 0 28px;
+  }
+
+  .resume-page[data-layout="horizontal"] :is(.resume-experience-entry, .resume-entry-list > .resume-entry, .resume-project-card, .resume-certificate-card) > h3 {
+    grid-row: 1 / span 5;
+  }
+
+  .resume-page[data-layout="horizontal"] :is(.resume-experience-entry, .resume-entry-list > .resume-entry, .resume-project-card, .resume-certificate-card) > :not(h3) {
+    grid-column: 2;
+  }
+}
+
+/* ---------- Movement ---------- */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-anim~="reveal"] .resume-page :is(.resume-experience-entry, .resume-entry-list > .resume-entry, .resume-project-card, .resume-certificate-card, .resume-skill-list > div) {
+      animation: resume-rise linear both;
+      animation-range: entry 0% entry 55%;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes resume-rise {
+  from { opacity: 0.3; transform: translateY(28px); }
+}
+
+/* ---------- On paper ---------- */
+
+@media print {
+  @page {
+    size: a4;
+    margin: 14mm;
+  }
+
+  .site-header,
+  .site-footer,
+  .site-look-layer,
+  .three-3d-stage,
+  :is(.backdrop-colour, .backdrop-beam, .backdrop-grain, .scroll-progress),
+  .lights-rule,
+  .page-back,
+  .resume-actions,
+  .resume-section-nav,
+  .resume-contact .ui-button,
+  .resume-links,
+  .resume-more,
+  .resume-library-section,
+  .resume-page .visually-hidden {
+    display: none !important;
+  }
+
+  .resume-page,
+  .resume-page * {
+    background: none !important;
+    box-shadow: none !important;
+    color: #111 !important;
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .resume-page,
+  .resume-page .page-head {
+    padding: 0;
+  }
+
+  .resume-page .lab-workspace-wide {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  .resume-page .page-head-grid {
+    display: block;
+  }
+
+  .resume-hero h1 {
+    font-size: 24pt;
+  }
+
+  .resume-page :is(p, li, a, address) {
+    font-size: 9.5pt;
+    line-height: 1.45;
+  }
+
+  .resume-page h3 {
+    font-size: 11pt;
+  }
+
+  .resume-summary,
+  .resume-contact {
+    margin-top: 6px;
+  }
+
+  .resume-section {
+    grid-template-columns: 30mm minmax(0, 1fr);
+    padding: 10px 0;
+  }
+
+  .resume-section > h2 {
+    position: static;
+    font-size: 12pt;
+  }
+
+  .resume-page :is(.resume-experience-entry, .resume-entry-list > .resume-entry, .resume-project-card, .resume-certificate-card) {
+    padding: 0 0 6px;
+    border: 0;
+    break-inside: avoid;
+  }
+
+  .resume-page :is(.resume-certificate-list, .resume-entry-list) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 16px;
+  }
+
+  .resume-page .resume-project-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .resume-skill-list {
+    gap: 4px;
+  }
+
+  .resume-skill-list .ui-chips {
+    gap: 0 10px;
+  }
+
+  .resume-skill-list .ui-chip {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    font-size: 9.5pt;
+  }
+}

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "@portfolio/ui/Icon";
-import MaterialSymbol from "@portfolio/ui/MaterialSymbol";
 
 function FloatingContactWindow({
   item,
@@ -87,7 +86,7 @@ function FloatingContactWindow({
         onPointerCancel={stopDragging}
       >
         <div className="footer-contact-window-heading">
-          <span className="footer-contact-window-icon"><MaterialSymbol name={item.icon} /></span>
+          <span className="footer-contact-window-icon"><Icon name={item.icon} /></span>
           <h2 id={titleId}>{item.label}</h2>
         </div>
         <div className="footer-contact-window-controls">
@@ -175,7 +174,7 @@ export default function FooterContactWindows({
           {minimizedItems.map((item) => (
             <div className="footer-contact-minimized-item" key={item.id}>
               <button type="button" className="ui-button is-small" aria-label={`Restore ${item.label} window`} onClick={() => onOpen(item.id)}>
-                <MaterialSymbol name={item.icon} />
+                <Icon name={item.icon} />
                 <span>{item.label}</span>
               </button>
               <button type="button" className="ui-round" aria-label={`Close ${item.label} window`} onClick={() => onClose(item.id)}>

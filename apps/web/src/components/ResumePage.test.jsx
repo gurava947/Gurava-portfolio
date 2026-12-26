@@ -32,8 +32,6 @@ afterEach(() => {
   vi.clearAllMocks();
   if (originalClipboard) Object.defineProperty(navigator, "clipboard", originalClipboard);
   else delete navigator.clipboard;
-  window.localStorage.removeItem("practicefolio.resume-project-layout.v1");
-  window.localStorage.removeItem("practicefolio.resume-project-density.v1");
   window.history.replaceState({}, "", "/");
 });
 
@@ -60,8 +58,8 @@ describe("ResumePage", () => {
     expect(certificateLink).toHaveAttribute("href", "/certificates/static-website");
     fireEvent.click(certificateLink);
     expect(onNavigate).toHaveBeenCalledWith(expect.anything(), "/certificates/static-website");
-    expect(screen.getByRole("link", { name: "Verify credential" })).toHaveAttribute("href", "https://certificates.example/static");
-    expect(screen.getByRole("link", { name: "Certificate PDF" })).toHaveAttribute("href", "/assets/static-certificate.pdf");
+    expect(screen.getByRole("link", { name: /^Verify credential/ })).toHaveAttribute("href", "https://certificates.example/static");
+    expect(screen.getByRole("link", { name: /^Certificate PDF/ })).toHaveAttribute("href", "/assets/static-certificate.pdf");
   });
 
   it("copies the public email address and announces success", async () => {
@@ -79,7 +77,7 @@ describe("ResumePage", () => {
     downloadResumePdf.mockResolvedValue(undefined);
     render(<ResumePage profile={profile} certificates={certificates} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Download ATS PDF" }));
+    fireEvent.click(screen.getByRole("button", { name: "Download PDF" }));
 
     await waitFor(() => expect(downloadResumePdf).toHaveBeenCalledWith({ profile, certificates }));
     expect(await screen.findByText("Your resume PDF has been downloaded.")).toBeInTheDocument();
@@ -89,7 +87,7 @@ describe("ResumePage", () => {
     const print = vi.spyOn(window, "print").mockImplementation(() => {});
     render(<ResumePage profile={profile} certificates={certificates} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Print / Save as PDF" }));
+    fireEvent.click(screen.getByRole("button", { name: "Print" }));
 
     expect(print).toHaveBeenCalledOnce();
     print.mockRestore();
@@ -98,104 +96,113 @@ describe("ResumePage", () => {
   it("keeps projects without supplied destinations as non-links", () => {
     render(<ResumePage profile={profile} certificates={certificates} />);
 
-    const cardWallet = screen.getByText("AI-Powered Digital Card Wallet - Prototype");
+    const cardWallet = screen.getByRole("heading", { name: "AI-Powered Digital Card Wallet - Prototype" });
     expect(cardWallet.closest("article").querySelector("a")).toBeNull();
     expect(screen.getAllByRole("link", { name: /Live demo/ }).map((link) => link.getAttribute("href"))).toContain("https://guravaportfolio.vercel.app/");
   });
 
-  it("uses the supplied catalog for the web archive and paginates project links", async () => {
-    const onNavigate = vi.fn((event) => event.preventDefault());
-    render(<ResumePage profile={profile} certificates={certificates} projects={projectCatalog} collections={collections} onNavigate={onNavigate} />);
+  it("shows the skills in the groups of the home page", () => {
+    render(<ResumePage profile={profile} certificates={certificates} />);
+    expect(screen.getByRole("list", { name: "Backend" })).toHaveTextContent("Node.js");
+    expect(screen.getByRole("list", { name: "Data" })).toHaveTextContent("PostgreSQL");
+  });
 
-    expect(screen.getByText("25 builds")).toBeInTheDocument();
-    expect(screen.getByText("Showing 1-24 of 25 matching builds")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Python project 1" })).toHaveAttribute("href", "/projects/python-project-1");
+  it("keeps the project list closed until it is opened, and remembers that in the address", async () => {
+    render(<ResumePage profile={profile} certificates={certificates} projects={projectCatalog} collections={collections} />);
+
+    expect(screen.queryByRole("link", { name: "Python project 1" })).not.toBeInTheDocument();
+    const toggle = screen.getByRole("button", { name: "Show all 25 projects" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(toggle);
+    expect(await screen.findByRole("link", { name: "Python project 1" })).toHaveAttribute("href", "/projects/python-project-1");
+    expect(window.location.search).toBe("?resume_page=1");
+
+    fireEvent.click(screen.getByRole("button", { name: "Close the list" }));
+    expect(screen.queryByRole("link", { name: "Python project 1" })).not.toBeInTheDocument();
+    expect(window.location.search).toBe("");
+  });
+
+  it("opens the project list from the section links", async () => {
+    render(<ResumePage profile={profile} certificates={certificates} projects={projectCatalog} collections={collections} />);
+    fireEvent.click(screen.getByRole("link", { name: "All projects" }));
+    expect(await screen.findByRole("link", { name: "Python project 1" })).toBeInTheDocument();
+  });
+
+  const openLibrary = async (props = {}) => {
+    render(
+      <ResumePage profile={profile} certificates={certificates} projects={projectCatalog} collections={collections} routeSearch="?resume_page=1" {...props} />,
+    );
+    return screen.findByRole("combobox", { name: "Search projects" });
+  };
+
+  it("goes through the pages of the project list", async () => {
+    const onNavigate = vi.fn((event) => event.preventDefault());
+    await openLibrary({ onNavigate });
+
+    expect(screen.getByText("1 to 24 of 25 projects")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Python project 25" })).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
 
     const lastProject = await screen.findByRole("link", { name: "Python project 25" });
-    expect(screen.getByText("Showing 25-25 of 25 matching builds")).toBeInTheDocument();
+    expect(screen.getByText("25 to 25 of 25 projects")).toBeInTheDocument();
     fireEvent.click(lastProject);
     expect(onNavigate).toHaveBeenCalledWith(expect.anything(), "/projects/python-project-25");
   });
 
-  it("filters project catalog by technology and displays its tree layout", async () => {
-    render(<ResumePage profile={profile} certificates={certificates} projects={projectCatalog} collections={collections} />);
+  it("searches the project list and shows it as a tree", async () => {
+    const search = await openLibrary();
 
-    fireEvent.change(screen.getByRole("searchbox", { name: "Search portfolio projects" }), { target: { value: "WebRTC" } });
-
-    expect(await screen.findByText("Showing 1-1 of 1 matching builds")).toBeInTheDocument();
+    fireEvent.change(search, { target: { value: "WebRTC" } });
+    expect(await screen.findByText("1 to 1 of 1 project")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Python project 25" })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Tree/ }));
-
-    expect(screen.getByRole("region", { name: "Python project branch" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Tree" }));
+    expect(screen.getByRole("region", { name: "Python" })).toContainElement(screen.getByRole("link", { name: "Python project 25" }));
   });
 
-  it("restores archive search and page from the route and exposes a back action", () => {
+  it("filters by what a project is built with and clears everything again", async () => {
+    await openLibrary();
+
+    fireEvent.click(screen.getByRole("button", { name: /^WebRTC/ }));
+    expect(await screen.findByText("1 to 1 of 1 project")).toBeInTheDocument();
+    expect(window.location.search).toBe("?resume_technology=WebRTC&resume_page=1");
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(await screen.findByText("1 to 24 of 25 projects")).toBeInTheDocument();
+  });
+
+  it("says so when nothing fits", async () => {
+    const search = await openLibrary();
+    fireEvent.change(search, { target: { value: "zzz" } });
+    expect(await screen.findByText("No project fits. Try another word or clear the filters.")).toBeInTheDocument();
+  });
+
+  it("restores the search and the page from the address and offers the way back", async () => {
     const onBack = vi.fn((event) => event.preventDefault());
-    const onNavigate = vi.fn((event) => event.preventDefault());
-    render(
-      <ResumePage
-        profile={profile}
-        certificates={certificates}
-        projects={projectCatalog}
-        collections={collections}
-        routeSearch="?resume_q=Python&resume_page=2"
-        backHref="/projects"
-        onBack={onBack}
-        onNavigate={onNavigate}
-      />,
-    );
+    const search = await openLibrary({ routeSearch: "?resume_q=Python&resume_page=2", backHref: "/projects", onBack });
 
-    expect(screen.getByRole("searchbox", { name: "Search portfolio projects" })).toHaveValue("Python");
-    expect(screen.getByText("Showing 25-25 of 25 matching builds")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Back/ })).toHaveAttribute("href", "/projects");
+    expect(search).toHaveValue("Python");
+    expect(screen.getByText("25 to 25 of 25 projects")).toBeInTheDocument();
     expect(window.location.search).toBe("?resume_q=Python&resume_page=2");
-
-    fireEvent.click(screen.getByRole("link", { name: /Back/ }));
-    fireEvent.click(screen.getByRole("link", { name: "Python project 25" }));
-
-    expect(onBack).toHaveBeenCalledWith(expect.anything());
-    expect(onNavigate).toHaveBeenCalledWith(expect.anything(), "/projects/python-project-25");
+    const back = screen.getByRole("link", { name: "Back" });
+    expect(back).toHaveAttribute("href", "/projects");
+    fireEvent.click(back);
+    expect(onBack).toHaveBeenCalled();
   });
 
-  it("synchronizes archive layout and density controls with the settings state", () => {
+  it("keeps the layout and the spacing of the list in step with the settings", async () => {
     const onProjectLayoutChange = vi.fn();
     const onProjectDensityChange = vi.fn();
-    render(
-      <ResumePage
-        profile={profile}
-        certificates={certificates}
-        projects={projectCatalog}
-        collections={collections}
-        projectLayout="tree"
-        projectDensity="compact"
-        onProjectLayoutChange={onProjectLayoutChange}
-        onProjectDensityChange={onProjectDensityChange}
-      />,
-    );
+    await openLibrary({ projectLayout: "tree", projectDensity: "compact", onProjectLayoutChange, onProjectDensityChange });
 
-    expect(screen.getByRole("button", { name: /Tree/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Tree" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Compact" })).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(screen.getByRole("button", { name: /List/ }));
+    fireEvent.click(screen.getByRole("button", { name: "List" }));
     fireEvent.click(screen.getByRole("button", { name: "Comfortable" }));
-
     expect(onProjectLayoutChange).toHaveBeenCalledWith("list");
     expect(onProjectDensityChange).toHaveBeenCalledWith("comfortable");
-  });
-
-  it("clears project filters from the separated filter panel", async () => {
-    render(<ResumePage profile={profile} certificates={certificates} projects={projectCatalog} collections={collections} />);
-
-    fireEvent.change(screen.getByRole("searchbox", { name: "Search portfolio projects" }), { target: { value: "WebRTC" } });
-    expect(await screen.findByText("Showing 1-1 of 1 matching builds")).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
-
-    expect(screen.getByRole("searchbox", { name: "Search portfolio projects" })).toHaveValue("");
-    expect(await screen.findByText("Showing 1-24 of 25 matching builds")).toBeInTheDocument();
   });
 
   it("applies the selected resume layout and keeps section and contact links usable", () => {
@@ -213,8 +220,8 @@ describe("ResumePage", () => {
     const resume = document.querySelector(".resume-page");
     expect(resume).toHaveAttribute("data-layout", "horizontal");
     expect(resume).toHaveAttribute("data-surface", "glass");
-    expect(screen.getByRole("link", { name: /Email/ })).toHaveAttribute("href", "mailto:resume@example.com");
-    expect(screen.getByRole("link", { name: /Phone/ })).toHaveAttribute("href", "tel:+15551234567");
+    expect(screen.getByRole("link", { name: "resume@example.com" })).toHaveAttribute("href", "mailto:resume@example.com");
+    expect(screen.getByRole("link", { name: "+1 (555) 123-4567" })).toHaveAttribute("href", "tel:+15551234567");
     expect(screen.getByRole("link", { name: /LinkedIn/ })).toHaveAttribute("href", "https://www.linkedin.com/in/example");
 
     for (const link of screen.getByRole("navigation", { name: "Resume sections" }).querySelectorAll("a")) {
