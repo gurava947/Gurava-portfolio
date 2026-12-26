@@ -1,6 +1,6 @@
 import "../styles/three-3d-stage.css";
 import { useEffect, useRef, useState } from "react";
-import { isThree3dActive, normalizeThree3d } from "../config/three3d";
+import { normalizeThree3d } from "../config/three3d";
 import { setStageForms } from "../utils/stageForms";
 
 /* The band, measured from the viewport middle, that decides which surface the stage is serving. Two

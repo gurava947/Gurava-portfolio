@@ -117,7 +117,7 @@ function ReactPreview({ project, devices, copy, loader }) {
     const startedAt = Date.now();
     const inspectFrame = () => {
       if (cancelled) return;
-      let documentNode = null;
+      let documentNode;
       try {
         documentNode = frameRef.current?.contentDocument;
       } catch {
@@ -186,7 +186,7 @@ function ReactPreview({ project, devices, copy, loader }) {
   );
 }
 
-function PythonWorkspace({ project, copy, loader, siteMode, playgroundTheme, onPlaygroundThemeChange, onPlaygroundThemeSwitched }) {
+function PythonWorkspace({ project, loader, siteMode, playgroundTheme, onPlaygroundThemeChange, onPlaygroundThemeSwitched }) {
   const data = project.data || {};
   const tests = data.tests || {};
   const testCases = Array.isArray(tests.cases) ? tests.cases : [];
@@ -506,7 +506,6 @@ export default function ProjectDetail({
       {!isLoading && !error && detail && fullProject.previewType === "python" && (
         <PythonWorkspace
           project={fullProject}
-          copy={copy}
           loader={loader}
           siteMode={siteMode}
           playgroundTheme={playgroundTheme}

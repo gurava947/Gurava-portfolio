@@ -22,6 +22,16 @@ export default [
   {
     files: ["**/*.{js,jsx,mjs,cjs}"],
     languageOptions: { ecmaVersion: 2024, globals: globals.node },
+    rules: {
+      // Express finds an error handler by its four arguments, and `{ data, ...rest }` is how a field is
+      // left out of a copy.
+      "no-unused-vars": ["error", { argsIgnorePattern: "^_", ignoreRestSiblings: true }],
+    },
+  },
+  {
+    // These start a browser and hand it functions that run inside the page.
+    files: ["apps/web/scripts/{check-layout,measure-frames,take-pictures}.mjs"],
+    languageOptions: { globals: globals.browser },
   },
   {
     files: ["**/src/**/*.{js,jsx}", "packages/config/setup-dom.js"],
@@ -31,5 +41,10 @@ export default [
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "error",
     },
+  },
+  {
+    // The certificate page is left as it is at its owner's request.
+    files: ["apps/web/src/components/CertificateShowcase.jsx"],
+    rules: { "preserve-caught-error": "off" },
   },
 ];

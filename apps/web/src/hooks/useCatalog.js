@@ -34,7 +34,7 @@ export function useCatalog() {
     return () => {
       active = false;
     };
-  }, [requestId]);
+  }, [cached, requestId]);
 
   return { catalog, error, isLoading, isStale, retry };
 }

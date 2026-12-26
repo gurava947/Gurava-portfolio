@@ -84,7 +84,6 @@ function SiteLookStudio({ settings, onApply, onPreviewChange }) {
   const [announcement, setAnnouncement] = useState("");
   const [previewKey, setPreviewKey] = useState(0);
   const appliedRef = useRef(applied);
-  const appliedKey = `${applied.preset}|${applied.heroText}|${applied.background}|${applied.gradient}|${applied.heading}|${applied.textFx}|${applied.logo3d}|${applied.featured}`;
   const dirty = !sameSiteLook(draft, applied);
   const atDefault = sameSiteLook(draft, DEFAULT_SITE_LOOK) && sameSiteLook(applied, DEFAULT_SITE_LOOK);
   const activePreset = getLookPreset(draft.preset);
@@ -98,7 +97,7 @@ function SiteLookStudio({ settings, onApply, onPreviewChange }) {
     if (sameSiteLook(appliedRef.current, applied)) return;
     setDraft((current) => (sameSiteLook(current, appliedRef.current) ? applied : current));
     appliedRef.current = applied;
-  }, [appliedKey]);
+  }, [applied]);
 
   useEffect(() => {
     onPreviewChange?.("look", {

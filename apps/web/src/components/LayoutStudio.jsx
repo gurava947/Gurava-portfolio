@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import CertificateCard from "./CertificateCard";
 import ProjectCard from "./ProjectCard";
 import {
@@ -226,11 +226,10 @@ function LayoutStudio({
   const activeArea = LAYOUT_AREAS.find((item) => item.id === area) || LAYOUT_AREAS[0];
   const patterns = getLayoutPatternsForArea(area);
   const activePattern = getLayoutPattern(draft[area]);
-  const projectPool = previewProjects.length
-    ? previewProjects
-    : previewProject
-      ? [previewProject]
-      : [];
+  const projectPool = useMemo(() => {
+    if (previewProjects.length) return previewProjects;
+    return previewProject ? [previewProject] : [];
+  }, [previewProject, previewProjects]);
   const collectionPool = collections.length ? collections : PREVIEW_COLLECTIONS;
   const siteAreas = getPatternAreas(draft[area]);
   const shelfStyle = area === "projectCards" && (cardUI?.cardLayout === "rail" || cardUI?.cardLayout === "depth");

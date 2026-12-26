@@ -1,6 +1,8 @@
 const MAX_PAGE_SIZE = 100;
 const MAX_QUERY_LENGTH = 120;
 
+const hasControlCharacter = (text) => [...text].some((character) => character < " ");
+
 export function createProjectService(repository) {
   return {
     list(query) {
@@ -8,10 +10,10 @@ export function createProjectService(repository) {
       const search = query.q?.trim() || "";
       const limit = query.limit === undefined ? MAX_PAGE_SIZE : Number(query.limit);
       const offset = query.offset === undefined ? 0 : Number(query.offset);
-      if (category && (category.length > 120 || /[\u0000-\u001f]/.test(category))) {
+      if (category && (category.length > 120 || hasControlCharacter(category))) {
         throw Object.assign(new Error("Invalid category filter."), { status: 400 });
       }
-      if (search.length > MAX_QUERY_LENGTH || /[\u0000-\u001f]/.test(search)) {
+      if (search.length > MAX_QUERY_LENGTH || hasControlCharacter(search)) {
         throw Object.assign(new Error(`Search query must be at most ${MAX_QUERY_LENGTH} characters.`), { status: 400 });
       }
       if (!Number.isInteger(limit) || limit < 1 || limit > MAX_PAGE_SIZE) {

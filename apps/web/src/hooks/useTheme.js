@@ -410,7 +410,7 @@ export function useTheme() {
   const userChangedSettings = useRef(false);
 
   useEffect(() => {
-    let hasStoredSettings = false;
+    let hasStoredSettings;
     try {
       hasStoredSettings = window.localStorage.getItem(THEME_STORAGE_KEY) !== null;
     } catch {
@@ -506,7 +506,7 @@ export function useTheme() {
     }
     const syncTimer = window.setTimeout(patchCurrent, 250);
     return () => window.clearTimeout(syncTimer);
-  }, [settings, palette]);
+  }, [settings, palette, stored.reducedMotion]);
 
   const updateSettings = useCallback((changes) => {
     userChangedSettings.current = true;

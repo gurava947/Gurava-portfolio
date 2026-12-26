@@ -36,7 +36,6 @@ function Shelf3DStudio({ settings, onApply, onPreviewChange, collections = [], p
   const [announcement, setAnnouncement] = useState("");
   const [previewKey, setPreviewKey] = useState(0);
   const appliedRef = useRef(applied);
-  const appliedKey = JSON.stringify(applied);
   const dirty = !sameShelf3d(draft, applied);
   const activeLayout = getShelf3dLayoutPreset(draft);
   const activeModel = getShelf3dActiveModel(draft);
@@ -47,7 +46,7 @@ function Shelf3DStudio({ settings, onApply, onPreviewChange, collections = [], p
     if (sameShelf3d(appliedRef.current, applied)) return;
     setDraft((current) => (sameShelf3d(current, appliedRef.current) ? applied : current));
     appliedRef.current = applied;
-  }, [appliedKey]);
+  }, [applied]);
 
   useEffect(() => {
     onPreviewChange?.("shelf3d", {

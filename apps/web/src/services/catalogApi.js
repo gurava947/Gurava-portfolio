@@ -47,7 +47,7 @@ function readCache() {
 }
 
 function writeCache(data) {
-  let payload = "";
+  let payload;
   try {
     payload = JSON.stringify({ savedAt: Date.now(), data });
   } catch (error) {

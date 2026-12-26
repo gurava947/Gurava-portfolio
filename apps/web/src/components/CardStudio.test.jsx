@@ -4,13 +4,9 @@ import CardStudio from "./CardStudio";
 import { DEFAULT_CARD_UI_SETTINGS } from "../hooks/useTheme";
 import { DEFAULT_THREE_3D } from "../config/three3d";
 
-// jsdom has no WebGL. Each canvas the studio puts on the page is counted here instead.
-let stages = 0;
+// jsdom has no WebGL.
 vi.mock("./Three3DStage", () => ({
-  default: () => {
-    stages += 1;
-    return <div data-testid="stage" />;
-  },
+  default: () => <div data-testid="stage" />,
 }));
 
 const project = { id: "p1", title: "Responsive course sections", category: "responsive", stack: ["React"] };
@@ -35,7 +31,6 @@ const pick = (name) => act(async () => { fireEvent.click(nav().getByRole("button
 
 describe("CardStudio", () => {
   beforeEach(() => {
-    stages = 0;
   });
 
   it("shows the one section that was picked", async () => {

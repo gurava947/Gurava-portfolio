@@ -111,7 +111,6 @@ function Three3DStudio({
   const [announcement, setAnnouncement] = useState("");
   const [stats, setStats] = useState(null);
   const appliedRef = useRef(applied);
-  const appliedKey = JSON.stringify(applied);
   const dirty = !sameThree3d(draft, applied);
   const atDefault = sameThree3d(draft, DEFAULT_THREE_3D) && sameThree3d(applied, DEFAULT_THREE_3D);
   const activeStyle = THREE_3D_STYLE_OPTIONS.find(({ id }) => id === draft.style) || THREE_3D_STYLE_OPTIONS[0];
@@ -125,7 +124,7 @@ function Three3DStudio({
     if (sameThree3d(appliedRef.current, applied)) return;
     setDraft((current) => (sameThree3d(current, appliedRef.current) ? applied : current));
     appliedRef.current = applied;
-  }, [appliedKey]);
+  }, [applied]);
 
   const updateDraft = (patch, message) => {
     setDraft((current) => normalizeThree3d({ ...current, ...patch }));

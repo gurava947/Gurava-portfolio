@@ -10,8 +10,6 @@ import { getOrderedCollections } from "../config/collections";
 import { CARD_LAYOUTS } from "../utils/cardStyle";
 import { filterProjects, pageNumbers, paginateProjects, PROJECTS_PER_PAGE, PROJECTS_PER_RAIL_PAGE, sortProjects } from "../utils/catalogFilters";
 
-const DEFAULT_FILTERS = { query: "", collection: "", category: "", technology: "", sort: "curated", page: 1 };
-
 function parseFilters(search) {
   const params = new URLSearchParams(search);
   return {

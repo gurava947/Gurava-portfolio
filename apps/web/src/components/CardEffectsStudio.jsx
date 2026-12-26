@@ -164,7 +164,6 @@ function CardEffectsStudio({
   const [previewOpen, setPreviewOpen] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const appliedRef = useRef(applied);
-  const appliedKey = `${applied.enabled}|${applied.intensity}|${applied.projects}|${applied.certificates}`;
   const dirty = !sameEffectsSettings(draft, applied);
   const project = previewProject || previewProjects[0] || null;
   const certificate = previewCertificates[0] || null;
@@ -177,7 +176,7 @@ function CardEffectsStudio({
     if (sameEffectsSettings(appliedRef.current, applied)) return;
     setDraft((current) => (sameEffectsSettings(current, appliedRef.current) ? applied : current));
     appliedRef.current = applied;
-  }, [appliedKey]);
+  }, [applied]);
 
   useEffect(() => {
     onPreviewChange?.("effects", {

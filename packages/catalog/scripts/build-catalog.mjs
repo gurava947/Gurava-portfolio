@@ -23,7 +23,6 @@ const COMPONENT_TARGET = join(SITE, "src", "projects");
 
 const REMOTE_ASSET_PATTERN = /^https?:\/\/(d2clawv67efefq\.cloudfront\.net|assets\.ccbp\.in|new-assets\.ccbp\.in|media-content\.ccbp\.in)\//;
 const IMAGE_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif", ".svg"]);
-const RESIZABLE_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".webp", ".avif"]);
 const MAX_FULL_WIDTH = 1680;
 // Catalog cards are at most ~420px wide; 480px keeps useful hi-DPI detail without downloading
 // the original screenshot dimensions for small shelf and card previews.

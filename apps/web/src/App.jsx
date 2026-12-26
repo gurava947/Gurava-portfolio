@@ -63,6 +63,8 @@ const HomeCertificates = lazy(() => import("./components/home/HomeCertificates")
 const FooterContactWindows = lazy(() => import("./components/FooterContactWindows"));
 const ProfilePopover = lazy(() => import("./components/ProfilePopover"));
 
+const NO_PROJECTS = [];
+
 function RouteFallback({ loader }) {
   return (
     <div className="lab-route-fallback" aria-busy="true">
@@ -707,7 +709,7 @@ function App() {
   const certificateMatch = normalizedPath.match(/^\/certificates\/([^/]+)$/);
   const projectId = projectMatch ? decodeRouteSegment(projectMatch[1]) : "";
   const certificateSlug = certificateMatch ? decodeRouteSegment(certificateMatch[1]) : "";
-  const projects = catalog?.projects || [];
+  const projects = catalog?.projects || NO_PROJECTS;
   const projectSummary = projectId ? projects.find((project) => project.id === projectId) || null : null;
   const certificate = certificateSlug ? (catalog?.certificates || []).find((item) => item.slug === certificateSlug) || null : null;
   const { detail, error: detailError, isLoading: detailLoading, retry: retryDetail } = useProjectDetail(projectSummary?.id || null);
@@ -845,7 +847,6 @@ function App() {
       ...sortedProjects.filter((item) => item.id !== projectSummary.id && item.collection !== projectSummary.collection),
     ].slice(0, 10)
     : [];
-  const nextTheme = settings.mode === "dark" ? "light" : "dark";
   const navProps = {
     site,
     profile: defaultProfile,

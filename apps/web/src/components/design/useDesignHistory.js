@@ -6,15 +6,16 @@ const SAME_CHANGE_MS = 700;
 
 export function useDesignHistory(design, applyDesign) {
   const [{ past, future }, setHistory] = useState({ past: [], future: [] });
-  const previous = useRef(design);
   const changedAt = useRef(0);
   const travelling = useRef(false);
+  // The object is new on every render, so its text says whether anything changed.
   const key = JSON.stringify(design);
+  const previous = useRef({ design, key });
 
   useEffect(() => {
     const before = previous.current;
-    previous.current = design;
-    if (JSON.stringify(before) === key) return;
+    previous.current = { design, key };
+    if (before.key === key) return;
     if (travelling.current) {
       travelling.current = false;
       changedAt.current = 0;
@@ -24,11 +25,10 @@ export function useDesignHistory(design, applyDesign) {
     const sameChange = now - changedAt.current < SAME_CHANGE_MS;
     changedAt.current = now;
     setHistory((history) => ({
-      past: sameChange && history.past.length ? history.past : [...history.past, before].slice(-LIMIT),
+      past: sameChange && history.past.length ? history.past : [...history.past, before.design].slice(-LIMIT),
       future: [],
     }));
-    // `key` is `design` by value; the object itself is new on every render.
-  }, [key]);
+  }, [design, key]);
 
   const travel = (target, nextHistory) => {
     if (!target) return;

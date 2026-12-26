@@ -8,9 +8,12 @@ function metricValue(value) {
   return String(value || "").replace(/\//g, " / ");
 }
 
+// One list for every card without results, so the hover preview is not built again on each render.
+const NO_RESULTS = [];
+
 export default function CertificateCard({ certificate, copy = { openLabel: "Open certificate" }, index = 0, onNavigate, fx = {}, preview = false, headingLevel = 3 }) {
   const image = (certificate.assets || []).find(({ role }) => role === "certificate");
-  const performance = Array.isArray(certificate.performance) ? certificate.performance : [];
+  const performance = Array.isArray(certificate.performance) ? certificate.performance : NO_RESULTS;
   const metrics = ["grade", "percentage", "score"]
     .map((key) => performance.find((item) => item.key === key))
     .filter(Boolean);

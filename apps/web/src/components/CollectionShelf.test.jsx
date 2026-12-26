@@ -119,7 +119,7 @@ describe("CollectionShelf", () => {
   });
 
   it("centers the shelf cards with arrow, Home and End keys", () => {
-    const { container, geometry } = renderShelf();
+    const { container } = renderShelf();
     const track = screen.getByRole("region", { name: "Project collections" });
     const scrollTo = vi.fn();
     track.scrollTo = scrollTo;

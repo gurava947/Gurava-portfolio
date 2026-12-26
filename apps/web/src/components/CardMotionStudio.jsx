@@ -40,7 +40,6 @@ function CardMotionStudio({
   const [announcement, setAnnouncement] = useState("");
   const [previewKey, setPreviewKey] = useState(0);
   const appliedRef = useRef(applied);
-  const appliedKey = `${applied.preset}|${applied.intensity}|${applied.duration}|${applied.delay}`;
   const dirty = !sameShelfMotion(draft, applied);
   const activePreset = getShelfMotionPreset(draft.preset);
   const atDefault = sameShelfMotion(draft, DEFAULT_SHELF_MOTION) && sameShelfMotion(applied, DEFAULT_SHELF_MOTION);
@@ -49,7 +48,7 @@ function CardMotionStudio({
     if (sameShelfMotion(appliedRef.current, applied)) return;
     setDraft((current) => (sameShelfMotion(current, appliedRef.current) ? applied : current));
     appliedRef.current = applied;
-  }, [appliedKey]);
+  }, [applied]);
 
   useEffect(() => {
     onPreviewChange?.("motion", {

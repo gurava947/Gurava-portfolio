@@ -17,7 +17,7 @@
   // The page was built with the design in src/data/design.json. A visitor with a design of their own
   // gets their background colour now and their page as soon as React has drawn it, instead of a flash of
   // someone else's design.
-  var saved = null;
+  var saved;
   try {
     saved = JSON.parse(read("localStorage", "portfolio-theme-settings"));
   } catch {

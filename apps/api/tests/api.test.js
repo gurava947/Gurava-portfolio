@@ -250,6 +250,10 @@ test("updates theme-following card colors when only the theme mode changes", asy
 test("returns bounded client errors and no internal exception details", async () => {
   const invalidLimit = await fetch(`${baseUrl}/api/projects?limit=100000`);
   assert.equal(invalidLimit.status, 400);
+  for (const field of ["q", "category"]) {
+    const unprintable = await fetch(`${baseUrl}/api/projects?${field}=play%07ground`);
+    assert.equal(unprintable.status, 400, `${field} with an unprintable character`);
+  }
   const missingProject = await fetch(`${baseUrl}/api/projects/does-not-exist`);
   assert.equal(missingProject.status, 404);
   assert.deepEqual((await missingProject.json()).error, {

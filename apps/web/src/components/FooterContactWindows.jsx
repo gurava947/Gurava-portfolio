@@ -142,17 +142,18 @@ export default function FooterContactWindows({
   const minimizedItems = openIds.filter((id) => itemById.has(id) && minimizedIds.includes(id))
     .map((id) => itemById.get(id));
 
+  const topId = visibleIds.at(-1);
   useEffect(() => {
-    if (!visibleIds.length) return undefined;
+    if (!topId) return undefined;
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose(visibleIds[visibleIds.length - 1]);
+        onClose(topId);
       }
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [visibleIds.join("|"), onClose]);
+  }, [topId, onClose]);
 
   if (!visibleIds.length && !minimizedItems.length) return null;
 
