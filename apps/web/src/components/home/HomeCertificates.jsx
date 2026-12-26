@@ -19,7 +19,7 @@ export default function HomeCertificates({ copy, cardCopy, certificates, fx, onN
           ))}
         </div>
         <div className="home-featured-action">
-          <a className="lab-button lab-button-secondary" href="/certificates" onClick={(event) => onNavigate(event, "/certificates")}>
+          <a className="ui-button" href="/certificates" onClick={(event) => onNavigate(event, "/certificates")}>
             {copy.action} <span aria-hidden="true">→</span>
           </a>
         </div>

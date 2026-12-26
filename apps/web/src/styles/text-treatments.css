@@ -44,14 +44,14 @@
   left: 0;
   width: min(100%, 11em);
   height: 3px;
-  border-radius: 3px;
+  border-radius: var(--radius-round);
   background: linear-gradient(90deg,
     var(--look-wash-a, var(--theme-primary)),
     color-mix(in srgb, var(--look-wash-c, var(--theme-primary)) 70%, transparent));
   content: "";
   transform-origin: 0 50%;
   animation: look-heading-rule 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  transition: width 420ms cubic-bezier(0.2, 0.75, 0.3, 1), filter 240ms ease;
+  transition: width var(--time-2) var(--ease-out), filter var(--time-1) ease;
 }
 
 [data-look-heading="underline"] :is(.section-title, .lab-hero h1, .lab-section-heading h2):hover::after,
@@ -132,7 +132,7 @@
 [data-look-heading="etched"] :is(.section-title, .lab-hero h1, .lab-section-heading h2),
 .look-studio-demo-title[data-look-heading="etched"] {
   text-shadow: 0 1px 0 color-mix(in srgb, var(--theme-card-bg) 92%, white), 0 2px 10px rgb(12 20 30 / 16%);
-  transition: text-shadow 260ms ease;
+  transition: text-shadow var(--time-2) ease;
 }
 
 [data-look-heading="etched"] :is(.section-title, .lab-hero h1, .lab-section-heading h2):hover,
@@ -171,7 +171,7 @@
 ) {
   padding-inline: 8px;
   margin-inline: -8px;
-  border-radius: 10px;
+  border-radius: var(--radius-2);
   background-image: linear-gradient(104deg,
     color-mix(in srgb, var(--look-wash-a, var(--theme-primary)) 24%, transparent),
     color-mix(in srgb, var(--look-wash-c, var(--theme-primary)) 15%, transparent));
@@ -180,7 +180,7 @@
   background-size: 0% 1.32em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-  transition: background-size 460ms cubic-bezier(0.2, 0.75, 0.3, 1), color 220ms ease;
+  transition: background-size var(--time-2) var(--ease-out), color var(--time-1) ease;
 }
 
 /* Prose blocks keep a film of their own so a paragraph reads as a passage, not as floating text. */
@@ -198,7 +198,7 @@
   margin-block: 4px;
   margin-inline: 0;
   border-inline-start: 2px solid color-mix(in srgb, var(--look-wash-a, var(--theme-primary)) 46%, transparent);
-  border-radius: 0 12px 12px 0;
+  border-radius: 0 var(--radius-3) var(--radius-3) 0;
   /* A wash tint rather than a card tint: on a section that already sits on the card colour, a
    * card-coloured film is invisible, which is what made this layer read as "nothing happened". */
   background-color: color-mix(in srgb, var(--look-wash-a, var(--theme-primary)) 7%, transparent);
@@ -208,7 +208,7 @@
  * from the text it belongs to. */
 [data-look-text-fx="true"] .home-section-heading .section-note {
   border-inline-start: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-3);
 }
 
 [data-look-text-fx="true"] .theme-dark :is(
@@ -263,7 +263,7 @@
 /* Eyebrows answer too: they are the smallest text on a section, so they get tracking rather than
  * a highlight box. */
 [data-look-text-fx="true"] :is(.eyebrow, .lab-eyebrow) {
-  transition: letter-spacing 320ms cubic-bezier(0.2, 0.75, 0.3, 1), color 220ms ease;
+  transition: letter-spacing var(--time-2) var(--ease-out), color var(--time-1) ease;
 }
 
 [data-look-text-fx="true"] :is(.eyebrow, .lab-eyebrow):hover {
@@ -301,8 +301,8 @@
 .look-studio-demo-title {
   margin: 0;
   color: var(--theme-text);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: clamp(1.05rem, 2.6vw, 1.45rem);
+  font-family: var(--font-display);
+  font-size: var(--text-5);
   font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1.1;

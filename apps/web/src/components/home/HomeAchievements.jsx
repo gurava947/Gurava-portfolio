@@ -24,7 +24,7 @@ export default function HomeAchievements({ copy, certificates, onNavigate }) {
           );
         })}
       </ul>
-      <a className="folio-button" href="/certificates" onClick={(event) => onNavigate(event, "/certificates")}>{copy.achievementsAction}</a>
+      <a className="ui-button" href="/certificates" onClick={(event) => onNavigate(event, "/certificates")}>{copy.achievementsAction}</a>
     </HomeSection>
   );
 }

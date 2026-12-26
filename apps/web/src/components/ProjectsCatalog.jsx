@@ -382,7 +382,7 @@ export default function ProjectsCatalog({ catalog, routeSearch = "", onNavigate,
               <div className="lab-detail-state lab-catalog-empty">
                 <strong>{copy.emptyTitle}</strong>
                 <p>{copy.emptyDescription}</p>
-                <button type="button" className="lab-button lab-button-primary" onClick={() => update({ query: "", collection: "", category: "", technology: "", sort: "curated" })}>
+                <button type="button" className="ui-button is-primary" onClick={() => update({ query: "", collection: "", category: "", technology: "", sort: "curated" })}>
                   {copy.clear}
                 </button>
               </div>

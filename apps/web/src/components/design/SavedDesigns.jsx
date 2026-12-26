@@ -20,9 +20,9 @@ function readSaved() {
 async function copy(text, done) {
   try {
     await navigator.clipboard.writeText(text);
-    showToast(done);
+    showToast(done, { tone: "good" });
   } catch {
-    showToast("Could not copy. Your browser blocked it.");
+    showToast("Could not copy. Your browser blocked it.", { tone: "bad" });
   }
 }
 
@@ -39,7 +39,7 @@ export default function SavedDesigns({ settings, onApply }) {
       setSaved(next);
       return true;
     } catch {
-      showToast("Could not save. This browser's storage is full or blocked.");
+      showToast("Could not save. This browser's storage is full or blocked.", { tone: "bad" });
       return false;
     }
   };
@@ -50,7 +50,7 @@ export default function SavedDesigns({ settings, onApply }) {
     const next = [{ name: label, design }, ...saved.filter((item) => item.name !== label)].slice(0, LIMIT);
     if (!store(next)) return;
     setName("");
-    showToast(`Saved "${label}"`);
+    showToast(`Saved "${label}"`, { tone: "good" });
   };
   const applyPasted = (event) => {
     event.preventDefault();

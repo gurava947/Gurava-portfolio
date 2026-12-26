@@ -137,7 +137,7 @@ describe("How a project works", () => {
     const [project] = PORTFOLIO.projects;
     fireEvent.click(screen.getByRole("button", { name: `How it works: ${project.title}` }));
 
-    const steps = within(document.querySelector("dialog")).getAllByRole("button", { hidden: true }).slice(0, project.flow.length);
+    const steps = within(document.querySelector("dialog ol")).getAllByRole("button", { hidden: true });
     expect(steps[0]).toHaveAttribute("aria-current", "step");
     fireEvent.click(steps[2]);
     expect(steps[2]).toHaveAttribute("aria-current", "step");

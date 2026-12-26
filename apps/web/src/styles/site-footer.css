@@ -1,0 +1,317 @@
+/* The end of every page (components/site/SiteFooter.jsx): one glass panel with the way on, the ways to get
+   in touch and the credits. The contact windows that open from it are at the end of this file. */
+
+.site-footer {
+  position: relative;
+  padding: clamp(40px, 7vw, 96px) clamp(8px, 1.6vw, 20px) calc(20px + var(--dock-height));
+}
+
+.site-footer-panel {
+  max-width: var(--page-width);
+  padding: clamp(24px, 4vw, 56px) clamp(20px, 4vw, 56px) clamp(18px, 2vw, 28px);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-4);
+  margin-inline: auto;
+  background:
+    linear-gradient(120deg, color-mix(in srgb, var(--look-wash-a) 9%, transparent), transparent 42%, color-mix(in srgb, var(--look-wash-b) 8%, transparent)),
+    var(--glass-solid);
+  box-shadow: var(--shadow-3), var(--glass-edge);
+  color: var(--theme-muted-text);
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.site-footer h2 {
+  margin: 0 0 14px;
+  color: var(--theme-text);
+  font-family: var(--exp-display, var(--font-display));
+  font-size: var(--text-4);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.site-footer-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 80px);
+}
+
+.site-footer-about {
+  display: grid;
+  max-width: 40ch;
+  align-content: start;
+  gap: 14px;
+  font-size: var(--text-3);
+  line-height: 1.6;
+}
+
+.site-footer-brand {
+  color: var(--theme-text);
+  font-family: var(--exp-display, var(--font-display));
+  font-size: var(--text-6);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.brand-dot {
+  color: var(--folio-accent-text, var(--theme-primary));
+}
+
+/* The pages, each with its arrow, in type large enough to press. */
+.site-footer-links ul,
+.site-footer-contacts ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.site-footer-links a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  color: var(--theme-text);
+  font-family: var(--exp-display, var(--font-display));
+  font-size: var(--text-5);
+  font-weight: 550;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
+.site-footer-links a:hover {
+  color: var(--folio-accent-text, var(--theme-primary));
+}
+
+.site-footer-contacts ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* The credits: three voices divided by a line, not three more cards. */
+.site-footer-credits {
+  padding-top: clamp(28px, 4vw, 48px);
+  border-top: 1px solid var(--glass-line);
+  margin-top: clamp(28px, 4vw, 56px);
+}
+
+.site-footer-credits > header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px clamp(28px, 5vw, 80px);
+  margin-bottom: clamp(20px, 3vw, 36px);
+}
+
+.site-footer-credits > header h2 {
+  margin: 0;
+  font-size: var(--text-6);
+  line-height: 1.15;
+}
+
+.site-footer-credits > header p {
+  max-width: 56ch;
+  line-height: 1.6;
+}
+
+.site-footer-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--glass-line);
+  margin-top: clamp(24px, 3vw, 44px);
+  font-size: var(--text-2);
+}
+
+.site-footer-end p {
+  max-width: 90ch;
+  flex: 1 1 300px;
+  line-height: 1.6;
+}
+
+:is(.site-footer-links a):focus-visible {
+  border-radius: var(--radius-1);
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-footer-links .ui-icon {
+    transition: transform var(--time-1) var(--ease-out);
+  }
+
+  .site-footer-links a:hover .ui-icon {
+    transform: translate(4px, -4px);
+  }
+}
+
+@media (max-width: 991.98px) {
+  .site-footer-main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .site-footer-about {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .site-footer-main,
+  .site-footer-credits > header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .site-footer-links ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Contact windows: moved with the pointer on a desktop, sheets on a phone ---------- */
+
+.footer-contact-window-layer {
+  position: fixed;
+  z-index: 1300;
+  inset: 0;
+  pointer-events: none;
+}
+
+.footer-contact-window {
+  position: fixed;
+  right: calc(24px + var(--footer-contact-window-stack, 0) * 76px);
+  bottom: calc(24px + var(--footer-contact-window-stack, 0) * 76px);
+  width: min(380px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border: 1px solid var(--glass-line);
+  border-radius: calc(var(--radius-4) + 4px);
+  background: var(--glass-solid);
+  box-shadow: var(--shadow-4), var(--glass-edge);
+  color: var(--theme-text);
+  pointer-events: auto;
+}
+
+.footer-contact-window.is-dragging,
+.footer-contact-window.is-dragging .footer-contact-window-head {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.footer-contact-window-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 8px 20px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.footer-contact-window-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.footer-contact-window-icon {
+  color: var(--folio-accent-text, var(--theme-primary));
+  font-size: var(--text-5);
+  line-height: 1;
+}
+
+.footer-contact-window-heading h2 {
+  margin: 0;
+  font-family: var(--exp-display, var(--font-display));
+  font-size: var(--text-5);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.footer-contact-window-controls {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+.footer-contact-window-body {
+  display: grid;
+  gap: 18px;
+  padding: 8px 20px 20px;
+}
+
+.footer-contact-window-value {
+  margin: 0;
+  color: var(--theme-text);
+  font-size: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.footer-contact-window-hint {
+  margin: 0;
+  color: var(--theme-muted-text);
+  font-size: var(--text-2);
+}
+
+.footer-contact-minimized {
+  position: fixed;
+  z-index: 1400;
+  right: 24px;
+  bottom: 18px;
+  display: flex;
+  max-width: calc(100vw - 32px);
+  gap: 8px;
+  overflow-x: auto;
+  pointer-events: auto;
+}
+
+.footer-contact-minimized-item {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-round);
+  background: var(--glass-solid);
+  box-shadow: var(--shadow-3), var(--glass-edge);
+}
+
+.footer-contact-window-layer.has-minimized .footer-contact-window {
+  bottom: calc(84px + var(--footer-contact-window-stack, 0) * 76px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-anim~="modal"] .footer-contact-window {
+    animation: footer-window-in var(--time-2) var(--ease-out) backwards;
+  }
+}
+
+@keyframes footer-window-in {
+  from { opacity: 0; transform: translateY(28px); }
+}
+
+@media (max-width: 767.98px) {
+  .footer-contact-window,
+  .footer-contact-window-layer.has-minimized .footer-contact-window {
+    right: 8px;
+    bottom: calc(8px + var(--dock-height) + var(--footer-contact-window-stack, 0) * 64px);
+    left: 8px;
+    width: auto;
+  }
+
+  .footer-contact-window-hint {
+    display: none;
+  }
+
+  .footer-contact-minimized {
+    right: 8px;
+    bottom: calc(8px + var(--dock-height));
+    left: 8px;
+  }
+}

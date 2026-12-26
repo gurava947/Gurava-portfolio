@@ -30,7 +30,7 @@ function FeaturedProject({ project, index, total, howAction, onExplain }) {
           </header>
           <p className="folio-project-summary">{project.summary}</p>
           <p className="folio-project-links">
-            <button type="button" className="folio-button" onClick={onExplain} aria-label={`${howAction}: ${project.title}`}>{howAction}</button>
+            <button type="button" className="ui-button" onClick={onExplain} aria-label={`${howAction}: ${project.title}`}>{howAction}</button>
             {project.live && <ExternalLink href={project.live} label={`${project.title} live demo (opens in a new tab)`}>Live demo</ExternalLink>}
             <ExternalLink href={project.source} label={`${project.title} source code on GitHub (opens in a new tab)`}>Source code</ExternalLink>
           </p>
@@ -79,7 +79,7 @@ export default function HomeProjects({ copy, githubUrl }) {
               </li>
             ))}
           </ul>
-          {githubUrl && <ExternalLink className="folio-button" href={`${githubUrl}?tab=repositories`}>{copy.repositoriesAction}</ExternalLink>}
+          {githubUrl && <ExternalLink className="ui-button" href={`${githubUrl}?tab=repositories`}>{copy.repositoriesAction}</ExternalLink>}
         </div>
       </details>
       {explained && (

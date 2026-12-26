@@ -440,7 +440,7 @@ async function settingsPage(screen) {
           heights.add(Math.round(panel.getBoundingClientRect().height));
           await new Promise((done) => setTimeout(done, 60));
         }
-        const header = document.querySelector(".portfolio-nav").getBoundingClientRect();
+        const header = document.querySelector(".site-header").getBoundingClientRect();
         const nav = document.querySelector(".card-studio-nav").getBoundingClientRect();
         const crossed = [...panel.querySelectorAll(".card-studio-quick-row")].filter((row) => {
           const [label, control] = [...row.children].map((node) => {
@@ -476,7 +476,7 @@ async function settingsPage(screen) {
     let count = 0;
     document.querySelectorAll(".design-panels details").forEach((details) => { details.open = true; });
     await wait(300);
-    const allRows = () => [...document.querySelectorAll(".design-panels fieldset.design-row")];
+    const allRows = () => [...document.querySelectorAll(".design-panels fieldset.ui-row")];
     const titleOf = (row) => row.querySelector("legend").textContent;
     for (const listed of allRows()) {
       const title = titleOf(listed);

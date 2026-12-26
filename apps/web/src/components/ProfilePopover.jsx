@@ -1,11 +1,37 @@
 import "../styles/profile-card.css";
 import { useEffect, useRef, useState } from "react";
-import { externalProfileUrl, PROFILE_STORAGE_KEY, readSavedProfile } from "../utils/profile";
-import ProfileIcon from "./ProfileIcon";
+import Icon from "@portfolio/ui/Icon";
+import { PORTFOLIO } from "../data/portfolio";
+import { externalProfileUrl, PROFILE_STORAGE_KEY, profileLinkLabel, readSavedProfile } from "../utils/profile";
+
+const initials = (name) => (name || "").trim().split(/\s+/).filter(Boolean).map((word) => word[0].toUpperCase()).slice(0, 2).join("");
+
+function Field({ ref, id, label, name, type = "text", value, readOnly, error, onChange }) {
+  return (
+    <div className="profile-field">
+      <label htmlFor={id}>{label}</label>
+      <input
+        ref={ref}
+        className="ui-field"
+        id={id}
+        name={name}
+        type={type}
+        value={value}
+        readOnly={readOnly}
+        onChange={(event) => onChange(event.target.value)}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        autoComplete="off"
+      />
+      {error && <p className="ui-error" id={`${id}-error`}>{error}</p>}
+    </div>
+  );
+}
 
 export default function ProfilePopover({
   onClose,
   copy,
+  counts,
   defaultProfile,
 }) {
   const [profile, setProfile] = useState(() => readSavedProfile(defaultProfile));
@@ -15,7 +41,6 @@ export default function ProfilePopover({
   const [feedback, setFeedback] = useState("");
   const firstInputRef = useRef(null);
   const editButtonRef = useRef(null);
-  const profileInitial = (profile.name || copy.eyebrow || "G").trim().charAt(0).toUpperCase();
 
   useEffect(() => {
     if (editing) firstInputRef.current?.focus();
@@ -111,112 +136,73 @@ export default function ProfilePopover({
 
   return (
     <section className="profile-popover" id="guravva-profile" role="dialog" aria-labelledby="guravva-profile-title" aria-describedby="profile-status">
-      <div className="profile-popover-top">
-        <div className="profile-popover-heading">
-          <div className="profile-identity">
-            <span className="profile-avatar" aria-hidden="true">{profileInitial}</span>
-            <div className="profile-identity-copy">
-              <p className="profile-popover-eyebrow">{copy.eyebrow}</p>
-              <h2 id="guravva-profile-title">{editing ? copy.editTitle : profile.name}</h2>
-            </div>
-          </div>
-          <div className="profile-view-actions">
-            {!editing && (
-              <button ref={editButtonRef} className="profile-edit-button" type="button" onClick={startEditing}>
-                <ProfileIcon name="edit" /> {copy.edit}
-              </button>
-            )}
-            <button className="profile-popover-close" type="button" aria-label={copy.close} onClick={onClose}>×</button>
-          </div>
-        </div>
-
+      <button className="ui-round is-small profile-close" type="button" aria-label={copy.close} onClick={onClose}><Icon name="close" size={18} /></button>
+      {!editing && <span className="profile-picture" aria-hidden="true">{initials(profile.name)}</span>}
+      <div className="profile-heading">
+        <h2 id="guravva-profile-title">{editing ? copy.editTitle : profile.name}</h2>
+        <p>{editing ? "Your changes show only in this browser, until you close the tab." : PORTFOLIO.hero.role}</p>
       </div>
 
-      <div className="profile-panel">
-        {!editing ? (
-          <>
-            <dl className="profile-details">
-              {profileRows.map(({ field, value, href }) => (
-                <div key={field}>
-                  <dt>{copy.labels[field]}</dt>
-                  <dd>{href ? <a href={href} aria-label={copy.labels[field]} target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noreferrer" : undefined}>{value || copy.placeholders[field]}</a> : value || copy.placeholders[field]}</dd>
+      {!editing ? (
+        <>
+          <ul className="profile-numbers">
+            <li><strong>{counts.projects}</strong> builds</li>
+            <li><strong>{counts.certificates}</strong> certificates</li>
+          </ul>
+          <dl className="profile-details">
+            {profileRows.filter(({ value }) => value && !/^\[.*\]$/.test(value)).map(({ field, value, href }) => (
+              <div key={field}>
+                <dt>{copy.labels[field]}</dt>
+                <dd>{href ? <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noreferrer" : undefined}>{href.startsWith("http") ? profileLinkLabel(value) : value}</a> : value}</dd>
+              </div>
+            ))}
+            {profile.links.map(({ label, url }, index) => {
+              const href = externalProfileUrl(url);
+              return (
+                <div key={`${label}-${index}`}>
+                  <dt>{label}</dt>
+                  {/* An address that is not a web address leads nowhere, so it is shown as text. */}
+                  <dd>{href ? <a href={href} target="_blank" rel="noreferrer">{profileLinkLabel(url)}</a> : url}</dd>
                 </div>
-              ))}
-              {profile.links.map(({ label, url }, index) => {
-                const href = externalProfileUrl(url);
-                return (
-                  <div key={`${label}-${index}`}>
-                    <dt>{label}</dt>
-                    {/* A saved link that is not http(s) has no destination. Rendering href="" points
-                        the anchor back at the current page, so the row reads as a working link and
-                        reloads the app when clicked — show it as text instead. */}
-                    <dd>
-                      {href ? (
-                        <a href={href} aria-label={label} title={url} target="_blank" rel="noreferrer">{label}</a>
-                      ) : (
-                        <span className="profile-link-plain" title={url}>{label}</span>
-                      )}
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
-            {profile.links.length === 0 && <p className="profile-empty-links">{copy.noLinks}</p>}
-          </>
-        ) : (
-          <form className="profile-form" onSubmit={saveProfile} noValidate>
-            <div className="profile-form-grid">
-              {profileFields.map(({ field, type, ref }) => {
-                const id = `profile-${field}`;
-                return (
-                  <div className="profile-field" key={field}>
-                    <label htmlFor={id}>{copy.formLabels[field]}</label>
-                    <input
-                      ref={ref}
-                      id={id}
-                      name={field}
-                      type={type}
-                      value={draft[field]}
-                      readOnly={field === "email"}
-                      onChange={(event) => updateField(field, event.target.value)}
-                      aria-invalid={Boolean(errors[field])}
-                      aria-describedby={errors[field] ? `${id}-error` : undefined}
-                      autoComplete="off"
-                    />
-                    {errors[field] && <span className="profile-field-error" id={`${id}-error`}>{errors[field]}</span>}
-                  </div>
-                );
-              })}
-            </div>
-            <fieldset className="profile-custom-links">
-              <legend>{copy.customLinks}</legend>
-              {draft.links.map((link, index) => (
-                <div className="profile-custom-link-row" key={index}>
-                  <div className="profile-field">
-                    <label htmlFor={`custom-link-label-${index}`}>{copy.linkLabel}</label>
-                    <input id={`custom-link-label-${index}`} value={link.label} onChange={(event) => updateLink(index, "label", event.target.value)} />
-                  </div>
-                  <div className="profile-field">
-                    <label htmlFor={`custom-link-url-${index}`}>{copy.linkUrl}</label>
-                    <input id={`custom-link-url-${index}`} type="text" value={link.url} onChange={(event) => updateLink(index, "url", event.target.value)} aria-invalid={Boolean(errors[`link-${index}`])} aria-describedby={errors[`link-${index}`] ? `custom-link-error-${index}` : undefined} />
-                  </div>
-                  <button className="profile-remove-link" type="button" aria-label={copy.removeLink.replace("{number}", String(index + 1))} onClick={() => removeLink(index)}>
-                    <ProfileIcon name="remove" />
-                  </button>
-                  {errors[`link-${index}`] && <span className="profile-field-error profile-link-error" id={`custom-link-error-${index}`}>{errors[`link-${index}`]}</span>}
-                </div>
-              ))}
-              {draft.links.length === 0 && <p className="profile-empty-links">{copy.emptyLinks}</p>}
-              <button className="profile-add-link" type="button" onClick={addLink}><ProfileIcon name="plus" /> {copy.addLink}</button>
-            </fieldset>
-            <div className="profile-form-actions">
-              <button className="profile-save-button" type="submit"><ProfileIcon name="save" /> {copy.save}</button>
-              <button className="profile-cancel-button" type="button" onClick={cancelEditing}>{copy.cancel}</button>
-            </div>
-          </form>
-        )}
-      </div>
-
+              );
+            })}
+          </dl>
+          <button ref={editButtonRef} className="ui-button" type="button" onClick={startEditing}><Icon name="edit" /> {copy.edit}</button>
+        </>
+      ) : (
+        <form className="profile-form" onSubmit={saveProfile} noValidate>
+          {profileFields.map(({ field, type, ref }) => (
+            <Field
+              key={field}
+              ref={ref}
+              id={`profile-${field}`}
+              label={copy.formLabels[field]}
+              name={field}
+              type={type}
+              value={draft[field]}
+              readOnly={field === "email"}
+              error={errors[field]}
+              onChange={(value) => updateField(field, value)}
+            />
+          ))}
+          <fieldset className="ui-row profile-links">
+            <legend>{copy.customLinks}</legend>
+            {draft.links.map((link, index) => (
+              <div className="profile-link-row" key={index}>
+                <Field id={`custom-link-label-${index}`} label={copy.linkLabel} value={link.label} onChange={(value) => updateLink(index, "label", value)} />
+                <Field id={`custom-link-url-${index}`} label={copy.linkUrl} value={link.url} error={errors[`link-${index}`]} onChange={(value) => updateLink(index, "url", value)} />
+                <button className="ui-round" type="button" aria-label={copy.removeLink.replace("{number}", String(index + 1))} onClick={() => removeLink(index)}><Icon name="minus" /></button>
+              </div>
+            ))}
+            {draft.links.length === 0 && <p className="ui-note">{copy.emptyLinks}</p>}
+            <button className="ui-button is-small" type="button" onClick={addLink}><Icon name="plus" size={18} /> {copy.addLink}</button>
+          </fieldset>
+          <div className="profile-form-actions">
+            <button className="ui-button is-primary" type="submit">{copy.save}</button>
+            <button className="ui-button" type="button" onClick={cancelEditing}>{copy.cancel}</button>
+          </div>
+        </form>
+      )}
       <p className="profile-status" id="profile-status" aria-live="polite">{feedback}</p>
     </section>
   );

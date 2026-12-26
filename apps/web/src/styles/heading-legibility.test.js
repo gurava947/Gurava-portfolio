@@ -242,9 +242,9 @@ describe("preview tiles fit the cards they show", () => {
 // outside a card paints page furniture with the card's ink. With a dark-card customisation saved
 // (#f7faf6 on #0b1310) the wordmark measured 1.04:1 against the light nav bar and simply vanished.
 describe("page text keeps the page colour", () => {
-  const effects = scopedRules(readFileSync("src/styles/portfolio-effects.css", "utf8"));
+  const effects = scopedRules(["portfolio-effects", "site-header"].map((name) => readFileSync(`src/styles/${name}.css`, "utf8")).join("\n"));
   const cardInk = "var(--portfolio-card-custom-text-color";
-  const onThePage = /\.portfolio-brand|\.section-title/;
+  const onThePage = /\.site-name|\.section-title/;
 
   it("paints no page heading or the wordmark with the card's ink", () => {
     const bleed = effects.filter(
@@ -254,7 +254,7 @@ describe("page text keeps the page colour", () => {
   });
 
   it("keeps a real colour on both of them", () => {
-    for (const selector of [".portfolio-brand", ".section-title"]) {
+    for (const selector of [".site-name", ".section-title"]) {
       const rules = effects.filter((rule) => rule.selector === selector);
       expect(rules.length, `${selector} needs exactly one colour rule`).toBe(1);
       expect(rules[0].declarations.get("color"), `${selector} is not reading the page text colour`).toContain("var(--theme-text)");

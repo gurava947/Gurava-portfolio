@@ -21,13 +21,12 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--theme-primary) 24%, var(--theme-card-border));
-  border-radius: 26px;
+  border-radius: var(--radius-4);
   background:
     radial-gradient(130% 72% at 0% 0%, color-mix(in srgb, var(--theme-primary) 11%, transparent), transparent 58%),
     var(--theme-card-bg);
   box-shadow:
-    0 40px 100px rgb(2 6 10 / 46%),
-    0 8px 24px rgb(2 6 10 / 22%);
+    var(--shadow-4);
   color: var(--theme-card-text);
   animation: card-preview-dialog-in 260ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
 }
@@ -59,8 +58,8 @@
   gap: 7px;
   margin: 0 0 7px;
   color: color-mix(in srgb, var(--theme-primary) 76%, var(--theme-card-text));
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.75rem;
+  font-family: var(--font-code);
+  font-size: var(--text-1);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -78,8 +77,8 @@
 .card-preview-heading h2 {
   margin: 0 0 6px;
   color: var(--theme-card-text);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  font-family: var(--font-display);
+  font-size: var(--text-6);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.05;
@@ -89,7 +88,7 @@
   max-width: 58ch;
   margin: 0;
   color: var(--theme-muted-text);
-  font-size: 0.79rem;
+  font-size: var(--text-1);
   line-height: 1.55;
 }
 
@@ -107,15 +106,15 @@
   gap: 6px;
   padding: 0 12px;
   border: 1px solid color-mix(in srgb, var(--theme-text) 14%, transparent);
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   background: color-mix(in srgb, var(--theme-text) 4%, transparent);
   color: var(--theme-card-text);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 750;
   white-space: nowrap;
   cursor: pointer;
-  transition: border-color 180ms ease, background-color 180ms ease, opacity 180ms ease;
+  transition: border-color var(--time-1) ease, background-color var(--time-1) ease, opacity var(--time-1) ease;
 }
 
 .card-preview-ghost svg { width: 13px; height: 13px; }
@@ -141,7 +140,7 @@
   background: color-mix(in srgb, var(--theme-text) 4%, transparent);
   color: var(--theme-card-text);
   cursor: pointer;
-  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+  transition: border-color var(--time-1) ease, background-color var(--time-1) ease, transform var(--time-1) ease;
 }
 
 .card-preview-close svg { width: 15px; height: 15px; }
@@ -183,11 +182,11 @@
   align-items: center;
   padding: 2px 9px;
   border: 1px solid color-mix(in srgb, var(--theme-text) 11%, transparent);
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   background: color-mix(in srgb, var(--theme-text) 3%, transparent);
   color: var(--theme-muted-text);
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.75rem;
+  font-family: var(--font-code);
+  font-size: var(--text-1);
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -197,7 +196,7 @@
   --studio-grid: color-mix(in srgb, var(--theme-text) 6%, transparent);
   padding: clamp(12px, 2vw, 22px);
   border: 1px solid color-mix(in srgb, var(--theme-text) 7%, transparent);
-  border-radius: 20px;
+  border-radius: var(--radius-4);
   background-color: color-mix(in srgb, var(--theme-text) 2.5%, transparent);
   background-image:
     radial-gradient(circle at 82% 0%, color-mix(in srgb, var(--theme-primary) 10%, transparent), transparent 46%),
@@ -218,7 +217,7 @@
   margin: 0;
   padding: 40px 16px;
   color: var(--theme-muted-text);
-  font-size: 0.85rem;
+  font-size: var(--text-2);
   text-align: center;
 }
 
@@ -262,14 +261,14 @@
   gap: 2px;
   margin: 0;
   color: var(--theme-card-text);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 650;
   line-height: 1.4;
 }
 
 .card-preview-scope small {
   color: var(--theme-muted-text);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 600;
 }
 
@@ -289,13 +288,13 @@
   gap: 6px;
   padding: 0 15px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--radius-2);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 750;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease, filter 160ms ease, opacity 160ms ease;
+  transition: background-color var(--time-1) ease, border-color var(--time-1) ease, filter var(--time-1) ease, opacity var(--time-1) ease;
 }
 
 .card-preview-action svg { width: 13px; height: 13px; }
@@ -330,7 +329,7 @@
   .card-preview-dialog {
     width: 100%;
     max-height: calc(100dvh - 16px);
-    border-radius: 20px;
+    border-radius: var(--radius-4);
   }
 
   .card-preview-head {
@@ -343,13 +342,13 @@
     justify-content: space-between;
   }
 
-  .card-preview-heading p { font-size: 0.75rem; }
+  .card-preview-heading p { font-size: var(--text-1); }
 
   .card-preview-body { padding: 12px 12px 14px; }
 
   .card-preview-stage {
     padding: 10px;
-    border-radius: 16px;
+    border-radius: var(--radius-3);
   }
 
   .card-preview-foot {
@@ -363,8 +362,8 @@
 }
 
 @media (max-width: 420px) {
-  .card-preview-meta span { font-size: 0.75rem; }
-  .card-preview-scope p { font-size: 0.75rem; }
+  .card-preview-meta span { font-size: var(--text-1); }
+  .card-preview-scope p { font-size: var(--text-1); }
 }
 
 @media (prefers-reduced-motion: reduce) {

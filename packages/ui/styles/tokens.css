@@ -1,0 +1,85 @@
+/* The values every page is drawn with. A style file names one of these instead of a number of its own, so
+   a change here reaches the whole site. style-values.test.js in apps/web keeps it that way.
+
+   Three of them follow a visitor's choice in Settings: corners (--exp-corners), the pace of movement
+   (--exp-pace) and the space between sections (--exp-space). */
+:root {
+  /* Type: eight sizes. The first four stay the same on every screen, the last four grow with it. */
+  --text-1: 0.75rem;
+  --text-2: 0.875rem;
+  --text-3: 1rem;
+  --text-4: 1.125rem;
+  --text-5: clamp(1.25rem, 1.1rem + 0.6vw, 1.55rem);
+  --text-6: clamp(1.55rem, 1.25rem + 1.4vw, 2.3rem);
+  --text-7: clamp(2rem, 1.45rem + 2.6vw, 3.4rem);
+  --text-8: clamp(2.7rem, 1.6rem + 5vw, 5.8rem);
+  --font-display: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
+  --font-body: 'DM Sans', 'DM Sans Fallback', sans-serif;
+  --font-code: ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* Space: a step is 4px. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 36px;
+  --space-7: 56px;
+  --space-section: calc(clamp(72px, 9vw, 136px) * var(--exp-space, 1));
+  --page-gutter: clamp(16px, 4vw, 48px);
+  --page-width: 1240px;
+
+  /* Corners: four that grow together, and a round one. */
+  --radius-1: calc(var(--exp-corners, 22px) * 0.28);
+  --radius-2: calc(var(--exp-corners, 22px) * 0.46);
+  --radius-3: calc(var(--exp-corners, 22px) * 0.68);
+  --radius-4: var(--exp-corners, 22px);
+  --radius-round: 999px;
+
+  /* Shadow: how far a thing floats above the page. */
+  --shadow-ink: 24 32 56;
+  --shadow-1: 0 1px 2px rgb(var(--shadow-ink) / 8%), 0 3px 8px rgb(var(--shadow-ink) / 7%);
+  --shadow-2: 0 2px 4px rgb(var(--shadow-ink) / 6%), 0 12px 28px -8px rgb(var(--shadow-ink) / 16%);
+  --shadow-3: 0 4px 10px rgb(var(--shadow-ink) / 7%), 0 26px 56px -16px rgb(var(--shadow-ink) / 24%);
+  --shadow-4: 0 8px 20px rgb(var(--shadow-ink) / 10%), 0 44px 100px -20px rgb(var(--shadow-ink) / 34%);
+
+  /* Movement: a choice slides, a button grows, a panel turns, a card opens. */
+  --time-1: calc(200ms * var(--exp-pace, 1));
+  --time-2: calc(350ms * var(--exp-pace, 1));
+  --time-3: calc(600ms * var(--exp-pace, 1));
+  --time-4: calc(850ms * var(--exp-pace, 1));
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Glass: a panel holds things, a control is pressed. Both are lit along the top edge. */
+  --glass-line: rgb(var(--shadow-ink) / 13%);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 85%), inset 0 -1px 0 rgb(var(--shadow-ink) / 5%);
+  --glass-panel: rgb(255 255 255 / 74%);
+  --glass-control: rgb(255 255 255 / 62%);
+  --glass-solid: #fbfcff;
+  --glass-blur: var(--exp-glass-blur, 14px);
+  --glass-shine: rgb(255 255 255 / 70%);
+
+  /* The pill behind a chosen item, and the text on it. */
+  --chosen: var(--theme-text);
+  --on-chosen: var(--theme-background);
+
+  --focus-ring: color-mix(in srgb, var(--theme-primary) 72%, var(--theme-text));
+  --good: #0f7a4d;
+  --bad: #b3261e;
+}
+
+:root[data-theme="dark"] {
+  --shadow-ink: 0 0 0;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 30%), 0 3px 8px rgb(0 0 0 / 24%);
+  --shadow-2: 0 2px 4px rgb(0 0 0 / 24%), 0 14px 30px -8px rgb(0 0 0 / 46%);
+  --shadow-3: 0 4px 10px rgb(0 0 0 / 26%), 0 28px 60px -16px rgb(0 0 0 / 62%);
+  --shadow-4: 0 8px 20px rgb(0 0 0 / 30%), 0 48px 110px -20px rgb(0 0 0 / 78%);
+  --glass-line: rgb(255 255 255 / 11%);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 20%), inset 0 -1px 0 rgb(255 255 255 / 4%);
+  --glass-panel: color-mix(in srgb, var(--theme-background) 66%, rgb(255 255 255 / 9%));
+  --glass-control: rgb(255 255 255 / 7%);
+  --glass-solid: color-mix(in srgb, var(--theme-background) 90%, #ffffff);
+  --glass-shine: rgb(255 255 255 / 16%);
+  --good: #5fd6a0;
+  --bad: #ff9a8f;
+}

@@ -10,15 +10,15 @@
   padding: 20px;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-  border-radius: 27px;
+  border-radius: var(--radius-4);
   background:
     radial-gradient(130% 92% at 100% 0%, color-mix(in srgb, var(--folder-accent) 10%, transparent), transparent 56%),
     var(--theme-card-bg);
   color: var(--theme-text);
   text-decoration: none;
-  box-shadow: 0 14px 38px rgb(15 24 35 / 7%);
+  box-shadow: var(--shadow-3);
   transition:
-    transform var(--shelf-motion-duration, 320ms) cubic-bezier(0.2, 0.75, 0.3, 1),
+    transform var(--shelf-motion-duration, 320ms) var(--ease-out),
     box-shadow var(--shelf-motion-duration, 320ms) ease,
     border-color var(--shelf-motion-duration, 320ms) ease,
     opacity var(--shelf-motion-duration, 320ms) ease;
@@ -48,13 +48,13 @@
   opacity: 0;
   pointer-events: none;
   transform: skewX(-18deg);
-  transition: transform var(--shelf-motion-duration, 320ms) ease, opacity 180ms ease;
+  transition: transform var(--shelf-motion-duration, 320ms) ease, opacity var(--time-1) ease;
 }
 
 .collection-folder-card:hover,
 .collection-folder-card:focus-visible {
   border-color: color-mix(in srgb, var(--folder-accent) 36%, transparent);
-  box-shadow: 0 26px 60px rgb(15 24 35 / 14%);
+  box-shadow: var(--shadow-3);
   transform: translateY(-4px);
 }
 
@@ -103,7 +103,7 @@
 
 .collection-folder-card[data-shelf-motion="reflect"]:hover,
 .collection-folder-card[data-shelf-motion="reflect"]:focus-visible {
-  box-shadow: 0 30px 70px rgb(15 24 35 / 18%), 0 0 0 1px color-mix(in srgb, var(--folder-accent) 24%, transparent);
+  box-shadow: var(--shadow-4), 0 0 0 1px color-mix(in srgb, var(--folder-accent) 24%, transparent);
 }
 
 .collection-folder-card:focus-visible {
@@ -117,8 +117,8 @@
   top: 20px;
   right: 22px;
   color: var(--folder-accent);
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.75rem;
+  font-family: var(--font-code);
+  font-size: var(--text-1);
   font-weight: 750;
   letter-spacing: 0.08em;
   pointer-events: none;
@@ -140,7 +140,7 @@
   height: 16%;
   border: 1px solid color-mix(in srgb, var(--folder-accent) 26%, var(--theme-card-border));
   border-bottom: 0;
-  border-radius: 15px 19px 0 0;
+  border-radius: var(--radius-3) var(--radius-4) 0 0;
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--folder-accent) 24%, var(--theme-card-bg)), color-mix(in srgb, var(--folder-accent) 12%, var(--theme-card-bg)));
   pointer-events: none;
@@ -153,12 +153,11 @@
   display: block;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--folder-accent) 25%, var(--theme-card-border));
-  border-radius: 17px 23px 25px 25px;
+  border-radius: var(--radius-3) var(--radius-4) var(--radius-4) var(--radius-4);
   background:
     linear-gradient(160deg, color-mix(in srgb, var(--folder-accent) 18%, var(--theme-card-bg)), color-mix(in srgb, var(--folder-accent) 5%, var(--theme-card-bg)));
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 34%),
-    0 20px 34px -24px rgb(10 20 15 / 45%);
+    inset 0 1px 0 rgb(255 255 255 / 34%), var(--shadow-3);
 }
 
 .collection-folder-back img {
@@ -197,14 +196,12 @@
   width: 74%;
   height: 55%;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--radius-3);
   background: linear-gradient(180deg, #fff, #f0f1ee);
   box-shadow:
-    0 0 0 1px rgb(20 30 24 / 10%),
-    0 14px 24px -14px rgb(10 20 15 / 38%),
-    inset 0 1px 0 rgb(255 255 255 / 90%);
+    0 0 0 1px rgb(20 30 24 / 10%), var(--shadow-2), inset 0 1px 0 rgb(255 255 255 / 90%);
   transform-origin: 50% 100%;
-  transition: transform 620ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform var(--time-3) var(--ease-out);
 }
 
 .collection-folder-sheet:nth-child(1) {
@@ -247,8 +244,8 @@
     linear-gradient(155deg, color-mix(in srgb, var(--folder-accent) 12%, var(--theme-card-bg)), var(--theme-card-bg));
   background-size: 18px 18px, 18px 18px, auto;
   color: color-mix(in srgb, var(--folder-accent) 78%, var(--theme-text));
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: 1.25rem;
+  font-family: var(--font-display);
+  font-size: var(--text-4);
   font-weight: 700;
   letter-spacing: -0.04em;
 }
@@ -267,19 +264,18 @@
   padding: 10% 8% 7%;
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 38%);
-  border-radius: 17px 23px 25px 25px;
+  border-radius: var(--radius-3) var(--radius-4) var(--radius-4) var(--radius-4);
   background:
     linear-gradient(180deg,
       color-mix(in srgb, var(--theme-card-bg) 30%, transparent) 0%,
       color-mix(in srgb, var(--theme-card-bg) 76%, transparent) 44%,
       color-mix(in srgb, var(--theme-card-bg) 96%, transparent) 100%);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 52%),
-    0 -10px 28px -20px rgb(10 20 15 / 45%);
+    inset 0 1px 0 rgb(255 255 255 / 52%), var(--shadow-2);
   -webkit-backdrop-filter: blur(16px) saturate(1.32);
   backdrop-filter: blur(16px) saturate(1.32);
   transform-origin: 50% 100%;
-  transition: transform 620ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform var(--time-3) var(--ease-out);
 }
 
 .collection-folder-glass::before {
@@ -295,8 +291,8 @@
   position: relative;
   z-index: 1;
   color: color-mix(in srgb, var(--folder-accent) 72%, var(--theme-muted-text));
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.75rem;
+  font-family: var(--font-code);
+  font-size: var(--text-1);
   font-weight: 750;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -309,8 +305,8 @@
   margin: 0;
   overflow: hidden;
   color: var(--theme-text);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: clamp(1.22rem, 1.9vw, 1.58rem);
+  font-family: var(--font-display);
+  font-size: var(--text-5);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.08;
@@ -325,7 +321,7 @@
   width: 30px;
   height: 2px;
   margin-top: 2px;
-  border-radius: 2px;
+  border-radius: var(--radius-round);
   background: var(--folder-accent);
   opacity: 0.75;
 }
@@ -341,7 +337,7 @@
   margin: 0;
   overflow: hidden;
   color: var(--theme-muted-text);
-  font-size: 0.82rem;
+  font-size: var(--text-2);
   line-height: 1.6;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -365,8 +361,8 @@
 
 .collection-folder-story dt {
   color: color-mix(in srgb, var(--folder-accent) 78%, var(--theme-muted-text));
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.75rem;
+  font-family: var(--font-code);
+  font-size: var(--text-1);
   font-weight: 800;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -375,7 +371,7 @@
 .collection-folder-story dd {
   margin: 0;
   color: var(--theme-text);
-  font-size: 0.78rem;
+  font-size: var(--text-1);
   line-height: 1.55;
   opacity: 0.86;
 }
@@ -399,7 +395,7 @@
   left: 0;
   width: 6px;
   height: 6px;
-  border-radius: 2px;
+  border-radius: var(--radius-round);
   background: color-mix(in srgb, var(--folder-accent) 62%, transparent);
   content: "";
   transform: rotate(45deg);
@@ -412,14 +408,14 @@
   margin-top: auto;
   padding-top: 4px;
   color: var(--folder-accent);
-  font-size: 0.8rem;
+  font-size: var(--text-1);
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .collection-folder-action span {
-  transition: transform 220ms cubic-bezier(0.2, 0.75, 0.3, 1);
+  transition: transform var(--time-1) var(--ease-out);
 }
 
 .collection-folder-card .collection-folder-sheet,
@@ -476,7 +472,7 @@
   .collection-folder-card {
     gap: 14px;
     padding: 16px;
-    border-radius: 23px;
+    border-radius: var(--radius-4);
   }
 
   .collection-folder-index {
@@ -489,29 +485,27 @@
   }
 
   .collection-folder-glass h3 {
-    font-size: clamp(1.24rem, 5.4vw, 1.5rem);
+    font-size: var(--text-5);
   }
 
   .collection-folder-copy p {
-    font-size: 0.79rem;
+    font-size: var(--text-1);
   }
 }
 
 .theme-dark .collection-folder-card {
-  box-shadow: 0 16px 40px rgb(0 0 0 / 24%);
+  box-shadow: var(--shadow-3);
 }
 
 .theme-dark .collection-folder-card:hover,
 .theme-dark .collection-folder-card:focus-visible {
-  box-shadow: 0 28px 62px rgb(0 0 0 / 38%);
+  box-shadow: var(--shadow-3);
 }
 
 .theme-dark .collection-folder-sheet {
   background: linear-gradient(180deg, #262f2a, #171e1a);
   box-shadow:
-    0 0 0 1px rgb(255 255 255 / 10%),
-    0 16px 26px -14px rgb(0 0 0 / 65%),
-    inset 0 1px 0 rgb(255 255 255 / 12%);
+    0 0 0 1px rgb(255 255 255 / 10%), var(--shadow-2), inset 0 1px 0 rgb(255 255 255 / 12%);
 }
 
 .theme-dark .collection-folder-glass {
@@ -522,8 +516,7 @@
       color-mix(in srgb, var(--theme-card-bg) 72%, transparent) 44%,
       color-mix(in srgb, var(--theme-card-bg) 95%, transparent) 100%);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 12%),
-    0 -10px 28px -20px rgb(0 0 0 / 70%);
+    inset 0 1px 0 rgb(255 255 255 / 12%), var(--shadow-2);
 }
 
 .theme-dark .collection-folder-glass::before {

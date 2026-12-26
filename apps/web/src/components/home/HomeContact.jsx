@@ -31,9 +31,9 @@ export default function HomeContact({ copy, email, links }) {
     try {
       await navigator.clipboard.writeText(email);
       setCopied(true);
-      showToast(copy.copied);
+      showToast(copy.copied, { tone: "good" });
     } catch {
-      showToast(copy.copyFailed);
+      showToast(copy.copyFailed, { tone: "bad" });
     }
   };
 
@@ -45,7 +45,7 @@ export default function HomeContact({ copy, email, links }) {
           {email && <a className="folio-contact-email" href={`mailto:${email}`}>{email}</a>}
           <div className="folio-actions">
             {email && (
-              <button type="button" className={`folio-button folio-copy${copied ? " is-done" : ""}`} onClick={copyEmail}>
+              <button type="button" className={`ui-button folio-copy${copied ? " is-done" : ""}`} onClick={copyEmail}>
                 {copy.copyAction}
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.6L19 7.6" pathLength="1" /></svg>
               </button>

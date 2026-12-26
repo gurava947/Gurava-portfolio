@@ -60,7 +60,7 @@ function Palettes({ experience, mode, current, onChange }) {
   };
   return (
     <>
-      <fieldset className="design-row">
+      <fieldset className="ui-row">
         <legend>Palette</legend>
         <div className="design-palettes">
           {Object.entries(PALETTES).map(([id, palette]) => (
@@ -73,7 +73,7 @@ function Palettes({ experience, mode, current, onChange }) {
           ))}
         </div>
       </fieldset>
-      <fieldset className="design-row">
+      <fieldset className="ui-row">
         <legend>Your own colours</legend>
         <div className="design-colors">
           {COLOR_KEYS.map((key) => (
@@ -150,7 +150,7 @@ export default function DesignPanels({ settings, onExperience, onThree3d, onLook
         <Segments label="Scene behind the page" options={THREE_3D_STYLE_OPTIONS} value={three3d.style} onChange={setScene("style")} />
         {three3d.style === "sculpture" && <Segments label="Shape" options={FORMS} value={experience.form} onChange={set("form")} />}
         {three3d.style !== "off" && (
-          <div className="design-sliders">
+          <div className="ui-sliders">
             <Slider label="Brightness" unit="%" value={three3d.brightness} range={scene("brightness")} onChange={setScene("brightness")} />
             <Slider label="Amount" value={three3d.count} range={scene("count")} onChange={setScene("count")} />
             <Slider label="Turning speed" unit="%" value={three3d.speed} range={scene("speed")} onChange={setScene("speed")} />
@@ -172,7 +172,7 @@ export default function DesignPanels({ settings, onExperience, onThree3d, onLook
         <Segments label="Between pages" options={PAGES} value={experience.page} onChange={set("page")} />
         <Segments label="Mouse pointer" options={POINTERS} value={experience.pointer} onChange={set("pointer")} />
         {onOpenSection && (
-          <fieldset className="design-row">
+          <fieldset className="ui-row">
             <legend>Cards and shelves have their own motion</legend>
             <div className="design-actions">
               {MORE_MOTION.map(({ id, label }) => (
@@ -190,7 +190,7 @@ export default function DesignPanels({ settings, onExperience, onThree3d, onLook
       <Group title="Type and surfaces" note={TYPES.find(({ id }) => id === experience.type).label}>
         <Segments label="Headings" options={TYPES} value={experience.type} onChange={set("type")} />
         <Segments label="Space between sections" options={SPACES} value={experience.space} onChange={set("space")} />
-        <div className="design-sliders">
+        <div className="ui-sliders">
           <Slider label="Text size" unit="%" value={experience.textSize} range={range("textSize")} onChange={set("textSize")} />
           <Slider label="Round corners" unit="px" value={experience.corners} range={range("corners")} onChange={set("corners")} />
           <Slider label="Glass" unit="%" value={experience.glass} range={range("glass")} onChange={set("glass")} />

@@ -33,8 +33,8 @@ function HeroIntro({ copy, onNavigate, step }) {
         <Typewriter label={copy.typedLabel} phrases={copy.typed} />
       </div>
       <div className="folio-actions folio-enter" style={{ "--step": step + 2 }}>
-        <a className="folio-button is-primary" href="#projects">{copy.primaryAction}</a>
-        <a className="folio-button" href="/resume" onClick={(event) => onNavigate(event, "/resume")}>{copy.resumeAction}</a>
+        <a className="ui-button is-primary" href="#projects">{copy.primaryAction}</a>
+        <a className="ui-button" href="/resume" onClick={(event) => onNavigate(event, "/resume")}>{copy.resumeAction}</a>
       </div>
     </>
   );

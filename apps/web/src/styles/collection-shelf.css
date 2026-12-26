@@ -27,14 +27,12 @@
   position: relative;
   padding: 10px 10px 5px;
   border: 1px solid color-mix(in srgb, var(--theme-text) 11%, transparent);
-  border-radius: 32px;
+  border-radius: var(--radius-4);
   background:
     linear-gradient(180deg, rgb(255 255 255 / 34%), rgb(255 255 255 / 10%) 46%, rgb(255 255 255 / 4%)),
     color-mix(in srgb, var(--theme-card-bg) 62%, transparent);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 58%),
-    inset 0 -1px 0 rgb(255 255 255 / 7%),
-    0 28px 62px -42px rgb(15 24 35 / 52%);
+    inset 0 1px 0 rgb(255 255 255 / 58%), inset 0 -1px 0 rgb(255 255 255 / 7%), var(--shadow-3);
   isolation: isolate;
 }
 
@@ -74,7 +72,7 @@
   align-items: center;
   gap: 8px;
   color: var(--theme-muted-text);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -91,7 +89,7 @@
 .collection-shelf-hint {
   margin-left: auto;
   color: var(--theme-muted-text);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
 }
 
 .collection-shelf-buttons {
@@ -112,7 +110,7 @@
   backdrop-filter: blur(10px);
   color: var(--theme-text);
   cursor: pointer;
-  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease, opacity 180ms ease;
+  transition: border-color var(--time-1) ease, background-color var(--time-1) ease, transform var(--time-1) ease, opacity var(--time-1) ease;
 }
 
 .collection-shelf-button svg {
@@ -162,7 +160,7 @@
   margin: -10px -4px -10px;
   overflow-x: auto;
   overflow-y: hidden;
-  border-radius: 24px;
+  border-radius: var(--radius-4);
   scroll-behavior: smooth;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: 12px;
@@ -232,7 +230,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
 }
 
 .collection-shelf-track::-webkit-scrollbar-thumb {
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   background: color-mix(in srgb, var(--theme-text) 14%, transparent);
 }
 
@@ -264,16 +262,15 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   inset: 0;
   display: block;
   border: 1px solid color-mix(in srgb, var(--collection-accent) 26%, rgb(255 255 255 / 30%));
-  border-radius: 28px;
+  border-radius: var(--radius-4);
   background:
     linear-gradient(148deg, color-mix(in srgb, var(--collection-accent) 30%, rgb(255 255 255 / 14%)), transparent 48%),
     linear-gradient(168deg, rgb(20 31 45 / 92%), rgb(8 13 20 / 96%));
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 21%),
-    0 16px 32px -16px rgb(15 24 35 / 32%);
+    inset 0 1px 0 rgb(255 255 255 / 21%), var(--shadow-2);
   transform-origin: 50% 100%;
   transition:
-    transform var(--shelf-motion-duration) cubic-bezier(0.2, 0.75, 0.3, 1),
+    transform var(--shelf-motion-duration) var(--ease-out),
     opacity var(--shelf-motion-duration) ease,
     border-color var(--shelf-motion-duration) ease;
 }
@@ -311,7 +308,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   bottom: -16px;
   left: 9%;
   height: 30px;
-  border-radius: 0 0 32px 32px;
+  border-radius: 0 0 var(--radius-4) var(--radius-4);
   background: linear-gradient(180deg, color-mix(in srgb, var(--collection-accent) 30%, transparent), transparent 78%);
   filter: blur(11px);
   opacity: 0.48;
@@ -319,7 +316,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   transform: scaleX(0.9);
   transition:
     opacity var(--shelf-motion-duration) ease,
-    transform var(--shelf-motion-duration) cubic-bezier(0.2, 0.75, 0.3, 1);
+    transform var(--shelf-motion-duration) var(--ease-out);
 }
 
 .collection-shelf-item:hover .collection-shelf-reflection,
@@ -338,18 +335,17 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   padding: 0;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--collection-accent) 24%, rgb(255 255 255 / 36%));
-  border-radius: 28px;
+  border-radius: var(--radius-4);
   background: var(--theme-card-bg);
   color: var(--theme-text);
   font: inherit;
   text-align: left;
   box-shadow:
-    0 22px 38px -24px rgb(15 24 35 / 46%),
-    0 3px 10px -6px rgb(15 24 35 / 24%);
+    var(--shadow-3);
   cursor: pointer;
   isolation: isolate;
   transition:
-    transform var(--shelf-motion-duration) cubic-bezier(0.2, 0.75, 0.3, 1),
+    transform var(--shelf-motion-duration) var(--ease-out),
     box-shadow var(--shelf-motion-duration) ease,
     border-color var(--shelf-motion-duration) ease;
 }
@@ -362,9 +358,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
 .collection-shelf-card.is-active {
   border-color: color-mix(in srgb, var(--collection-accent) 62%, transparent);
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--collection-accent) 30%, transparent),
-    0 0 0 4px color-mix(in srgb, var(--collection-accent) 12%, transparent),
-    0 32px 56px -24px rgb(15 24 35 / 40%);
+    0 0 0 1px color-mix(in srgb, var(--collection-accent) 30%, transparent), 0 0 0 4px color-mix(in srgb, var(--collection-accent) 12%, transparent), var(--shadow-3);
 }
 
 .collection-shelf-art {
@@ -376,7 +370,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   background:
     radial-gradient(120% 110% at 88% 0%, color-mix(in srgb, var(--collection-accent) 34%, transparent), transparent 62%),
     linear-gradient(155deg, #101827, #0b111a);
-  transition: transform var(--shelf-motion-duration) cubic-bezier(0.2, 0.75, 0.3, 1);
+  transition: transform var(--shelf-motion-duration) var(--ease-out);
 }
 
 /* A deck, not a row. The three previews are the same card pushed back and up-right behind the
@@ -389,15 +383,14 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   left: 9%;
   width: 46%;
   height: calc(var(--shelf-art-height) - 34px);
-  border-radius: 14px;
+  border-radius: var(--radius-3);
   object-fit: cover;
   object-position: top center;
   transform-origin: 50% 100%;
   box-shadow:
-    0 16px 26px -16px rgb(6 12 20 / 72%),
-    inset 0 0 0 1px rgb(255 255 255 / 24%);
+    var(--shadow-2), inset 0 0 0 1px rgb(255 255 255 / 24%);
   transition:
-    transform var(--shelf-motion-duration) cubic-bezier(0.2, 0.75, 0.3, 1),
+    transform var(--shelf-motion-duration) var(--ease-out),
     opacity var(--shelf-motion-duration) ease;
 }
 
@@ -464,7 +457,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
     radial-gradient(120% 110% at 88% 0%, color-mix(in srgb, var(--collection-accent) 36%, transparent), transparent 62%),
     linear-gradient(155deg, #121a2b, #0a1019);
   color: #dbe7ff;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-code);
 }
 
 /* The band this terminal paints into is `--shelf-art-height` minus the 20px of padding above, and
@@ -505,7 +498,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   display: -webkit-box;
   overflow: hidden;
   color: #dbe7ff;
-  font-size: 0.72rem;
+  font-size: var(--text-1);
   line-height: 1.65;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -519,7 +512,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   align-self: flex-start;
   margin-top: auto;
   padding: 4px 9px;
-  border-radius: 8px;
+  border-radius: var(--radius-2);
   background: color-mix(in srgb, var(--collection-accent) 30%, transparent);
   color: #f1f5ff;
   font-size: 0.62rem;
@@ -559,16 +552,14 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   padding: 15px 18px 14px;
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 42%);
-  border-radius: 22px;
+  border-radius: var(--radius-4);
   background:
     linear-gradient(180deg,
       color-mix(in srgb, var(--theme-card-bg) 42%, transparent) 0%,
       color-mix(in srgb, var(--theme-card-bg) 84%, transparent) 48%,
       color-mix(in srgb, var(--theme-card-bg) 96%, transparent) 100%);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 58%),
-    inset 0 0 30px -18px color-mix(in srgb, var(--collection-accent) 42%, transparent),
-    0 -14px 30px -24px rgb(6 12 20 / 62%);
+    inset 0 1px 0 rgb(255 255 255 / 58%), inset 0 0 30px -18px color-mix(in srgb, var(--collection-accent) 42%, transparent), var(--shadow-2);
   -webkit-backdrop-filter: blur(18px) saturate(1.45);
   backdrop-filter: blur(18px) saturate(1.45);
 }
@@ -597,8 +588,8 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   justify-content: space-between;
   gap: 10px;
   color: color-mix(in srgb, var(--collection-accent) 62%, var(--theme-muted-text));
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.75rem;
+  font-family: var(--font-code);
+  font-size: var(--text-1);
   font-weight: 750;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -617,8 +608,8 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
 .collection-shelf-name {
   overflow: hidden;
   color: var(--theme-text);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: clamp(1.34rem, 1.9vw, 1.66rem);
+  font-family: var(--font-display);
+  font-size: var(--text-5);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.08;
@@ -631,7 +622,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   align-items: baseline;
   gap: 6px;
   color: var(--theme-muted-text);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -639,8 +630,8 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
 
 .collection-shelf-count b {
   color: var(--collection-accent);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: 1.42rem;
+  font-family: var(--font-display);
+  font-size: var(--text-5);
   font-weight: 700;
   letter-spacing: -0.05em;
   line-height: 1;
@@ -651,7 +642,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   margin-top: 2px;
   overflow: hidden;
   color: var(--theme-muted-text);
-  font-size: 0.76rem;
+  font-size: var(--text-1);
   line-height: 1.5;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -660,7 +651,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
 .collection-shelf-cue {
   margin-top: 4px;
   color: var(--collection-accent);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -674,7 +665,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   width: 54px;
   opacity: 1;
   pointer-events: none;
-  transition: opacity 220ms ease;
+  transition: opacity var(--time-1) ease;
 }
 
 .collection-shelf-fade.is-start {
@@ -696,7 +687,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   height: 3px;
   margin: 8px 20px 8px;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   background: color-mix(in srgb, var(--theme-text) 9%, transparent);
 }
 
@@ -730,7 +721,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   background: linear-gradient(90deg,
     color-mix(in srgb, var(--theme-primary) 88%, white),
     color-mix(in srgb, var(--theme-secondary) 72%, var(--theme-primary)));
-  transition: left 200ms ease, width 200ms ease;
+  transition: left var(--time-1) ease, width var(--time-1) ease;
 }
 
 /* Preview inside the G-logo settings panel */
@@ -778,7 +769,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
 /* The miniature's panel is short, so its label loses the cue and one line of description rather
  * than being squeezed. The no-shrink rule on `.collection-shelf-glass > *` covers its lines. */
 .collection-shelf.is-preview .collection-shelf-name {
-  font-size: 1.05rem;
+  font-size: var(--text-3);
 }
 
 .collection-shelf.is-preview .collection-shelf-desc {
@@ -817,7 +808,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
 /* Two real-size labels on one row inside a 168px panel: the count is the one that can be dropped
  * without losing anything the headline does not already say. */
 .collection-shelf.is-preview .collection-shelf-count b {
-  font-size: 1.12rem;
+  font-size: var(--text-4);
 }
 
 .collection-shelf.is-preview .collection-shelf-topline {
@@ -919,9 +910,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
 .collection-shelf[data-shelf-motion="glass"] .collection-shelf-glass {
   border-color: color-mix(in srgb, var(--collection-accent) 30%, rgb(255 255 255 / 48%));
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 68%),
-    inset 0 0 30px -10px color-mix(in srgb, var(--collection-accent) 64%, transparent),
-    0 -14px 30px -24px rgb(6 12 20 / 62%);
+    inset 0 1px 0 rgb(255 255 255 / 68%), inset 0 0 30px -10px color-mix(in srgb, var(--collection-accent) 64%, transparent), var(--shadow-2);
 }
 
 .collection-shelf[data-shelf-motion="glass"] .collection-shelf-card:hover .collection-shelf-sheen,
@@ -963,8 +952,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   .collection-shelf-card:hover {
     border-color: color-mix(in srgb, var(--collection-accent) 46%, rgb(255 255 255 / 20%));
     box-shadow:
-      0 30px 52px -26px rgb(15 24 35 / 52%),
-      0 4px 14px -8px rgb(15 24 35 / 26%);
+      var(--shadow-3);
     transform: translateY(-3px);
   }
 
@@ -1003,9 +991,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
     linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 2%) 48%, transparent),
     color-mix(in srgb, var(--theme-card-bg) 46%, transparent);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 12%),
-    inset 0 -1px 0 rgb(255 255 255 / 3%),
-    0 30px 68px -44px rgb(0 0 0 / 70%);
+    inset 0 1px 0 rgb(255 255 255 / 12%), inset 0 -1px 0 rgb(255 255 255 / 3%), var(--shadow-4);
 }
 
 .theme-dark .collection-shelf-dots i {
@@ -1015,14 +1001,12 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
 
 .theme-dark .collection-shelf-card {
   box-shadow:
-    0 24px 42px -22px rgb(0 0 0 / 62%),
-    0 3px 10px -6px rgb(0 0 0 / 48%);
+    var(--shadow-3);
 }
 
 .theme-dark .collection-shelf-card:hover {
   box-shadow:
-    0 32px 56px -24px rgb(0 0 0 / 74%),
-    0 4px 14px -8px rgb(0 0 0 / 52%);
+    var(--shadow-3);
 }
 
 .theme-dark .collection-shelf-stack i {
@@ -1030,8 +1014,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
     linear-gradient(148deg, color-mix(in srgb, var(--collection-accent) 26%, rgb(255 255 255 / 6%)), transparent 48%),
     linear-gradient(168deg, rgb(13 21 32 / 96%), rgb(5 9 15 / 98%));
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 10%),
-    0 16px 34px -16px rgb(0 0 0 / 58%);
+    inset 0 1px 0 rgb(255 255 255 / 10%), var(--shadow-3);
 }
 
 .theme-dark .collection-shelf-glass {
@@ -1042,9 +1025,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
       color-mix(in srgb, var(--theme-card-bg) 76%, transparent) 48%,
       color-mix(in srgb, var(--theme-card-bg) 95%, transparent) 100%);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 16%),
-    inset 0 0 32px -16px color-mix(in srgb, var(--collection-accent) 52%, transparent),
-    0 -14px 30px -24px rgb(0 0 0 / 80%);
+    inset 0 1px 0 rgb(255 255 255 / 16%), inset 0 0 32px -16px color-mix(in srgb, var(--collection-accent) 52%, transparent), var(--shadow-2);
 }
 
 /* 3D Settings — the grid layout, the card models and the display switches.
@@ -1115,14 +1096,14 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   }
 
   .collection-shelf-name {
-    font-size: clamp(1.22rem, 1.5vw, 1.48rem);
+    font-size: var(--text-5);
   }
 }
 
 @media (max-width: 767.98px) {
   .collection-shelf-window {
     padding: 8px 8px 4px;
-    border-radius: 28px;
+    border-radius: var(--radius-4);
   }
 
   .collection-shelf-head {
@@ -1175,7 +1156,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   }
 
   .collection-shelf-name {
-    font-size: clamp(1.32rem, 6.4vw, 1.72rem);
+    font-size: var(--text-6);
   }
 
   .collection-shelf-desc {

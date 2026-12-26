@@ -37,15 +37,15 @@
   gap: 16px;
   padding: 30px 32px;
   border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-  border-radius: 24px;
+  border-radius: var(--radius-4);
   background: var(--theme-card-bg);
-  box-shadow: 0 22px 60px rgb(9 15 24 / 12%);
+  box-shadow: var(--shadow-3);
   text-align: center;
 }
 
 .app-gate p {
   color: var(--theme-text);
-  font-size: 0.9rem;
+  font-size: var(--text-2);
   font-weight: 600;
   line-height: 1.6;
 }
@@ -59,8 +59,8 @@
   border-top-color: var(--theme-primary);
   border-radius: 50%;
   color: #b91c1c;
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: 1.2rem;
+  font-family: var(--font-display);
+  font-size: var(--text-4);
   font-weight: 700;
   animation: unified-spin 0.9s linear infinite;
 }
@@ -101,7 +101,7 @@
   justify-content: center;
   gap: 9px;
   color: var(--theme-muted-text, #526176);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 650;
   line-height: 1.45;
   text-align: center;
@@ -153,7 +153,7 @@
   width: calc(var(--spinner-size) * 2.6);
   height: max(3px, calc(var(--spinner-size) * 0.11));
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   background: color-mix(in srgb, var(--spinner-tone) 16%, transparent);
 }
 
@@ -189,13 +189,13 @@
 .load-overlay .load-spinner {
   --spinner-tone: #a7f3c4;
   color: #dbe7ef;
-  font-size: 0.78rem;
+  font-size: var(--text-1);
   letter-spacing: 0.01em;
 }
 
 .app-gate .load-spinner {
   color: var(--theme-text);
-  font-size: 0.86rem;
+  font-size: var(--text-2);
 }
 
 .lab-detail-state .load-spinner {
@@ -216,23 +216,6 @@
   to { transform: translateX(345%); }
 }
 
-/* Shared footer */
-
-.site-footer-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 24px;
-}
-
-.site-footer-note {
-  margin: 0;
-  color: inherit;
-  font-family: 'DM Sans', 'DM Sans Fallback', 'Noto Sans Telugu', 'Nirmala UI', sans-serif;
-  font-size: 0.8rem;
-}
-
 .back-to-top {
   padding: 0;
   border: 0;
@@ -242,7 +225,7 @@
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
-  transition: color 180ms ease;
+  transition: color var(--time-1) ease;
 }
 
 .back-to-top:hover {
@@ -286,7 +269,7 @@
 .home-hero-title {
   max-width: 11.4ch;
   margin: 20px 0 22px;
-  font-size: clamp(3.2rem, 6vw, 6.1rem);
+  font-size: var(--text-8);
   letter-spacing: -0.07em;
   line-height: 0.94;
 }
@@ -355,7 +338,7 @@
 .home-section-heading .section-note {
   margin: 0;
   color: var(--theme-muted-text);
-  font-size: 0.88rem;
+  font-size: var(--text-2);
   line-height: 1.65;
   text-align: right;
 }
@@ -367,14 +350,14 @@
   gap: 9px;
   margin: 12px 0 0;
   color: var(--theme-muted-text);
-  font-size: 0.8rem;
+  font-size: var(--text-1);
   letter-spacing: 0.01em;
 }
 
 .home-section-meta strong {
   color: var(--theme-text);
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 1.34rem;
+  font-family: var(--font-code);
+  font-size: var(--text-5);
   font-weight: 800;
   letter-spacing: -0.03em;
 }
@@ -406,7 +389,7 @@
   margin-top: 34px;
 }
 
-.home-featured-action .lab-button {
+.home-featured-action .ui-button {
   gap: 9px;
 }
 
@@ -432,8 +415,8 @@
   gap: 6px;
   padding: 5px 9px;
   border: 1px solid rgb(255 255 255 / 20%);
-  border-radius: 999px;
-  font-size: 0.75rem;
+  border-radius: var(--radius-round);
+  font-size: var(--text-1);
   font-weight: 800;
   letter-spacing: 0.065em;
   pointer-events: none;
@@ -482,7 +465,7 @@
   padding-top: 10px;
   border-top: 1px solid color-mix(in srgb, currentColor 11%, transparent);
   color: color-mix(in srgb, currentColor 60%, transparent);
-  font-size: calc(0.75rem * var(--portfolio-card-font-scale, 1));
+  font-size: calc(var(--text-1) * var(--portfolio-card-font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.025em;
   line-height: 1.35;
@@ -511,10 +494,10 @@
   background: color-mix(in srgb, var(--lab-card-accent, var(--theme-primary)) 10%, transparent);
   color: color-mix(in srgb, var(--lab-card-accent, var(--theme-primary)) 72%, currentColor);
   transition:
-    transform var(--portfolio-card-transition-duration, 250ms) var(--portfolio-card-transition-easing, ease),
-    background-color var(--portfolio-card-transition-duration, 250ms) var(--portfolio-card-transition-easing, ease),
-    border-color var(--portfolio-card-transition-duration, 250ms) var(--portfolio-card-transition-easing, ease),
-    color var(--portfolio-card-transition-duration, 250ms) var(--portfolio-card-transition-easing, ease);
+    transform var(--portfolio-card-transition-duration, var(--time-2)) var(--portfolio-card-transition-easing, ease),
+    background-color var(--portfolio-card-transition-duration, var(--time-2)) var(--portfolio-card-transition-easing, ease),
+    border-color var(--portfolio-card-transition-duration, var(--time-2)) var(--portfolio-card-transition-easing, ease),
+    color var(--portfolio-card-transition-duration, var(--time-2)) var(--portfolio-card-transition-easing, ease);
 }
 
 .lab-card-open-cue svg {
@@ -551,8 +534,8 @@
 
 .lab-card-cover strong {
   position: relative;
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: 2.6rem;
+  font-family: var(--font-display);
+  font-size: var(--text-7);
   font-weight: 700;
   letter-spacing: -0.07em;
   line-height: 0.92;
@@ -561,7 +544,7 @@
 .lab-card-cover > span:last-child {
   position: relative;
   color: #a9bdd4;
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -572,7 +555,7 @@
 .lab-detail-state {
   padding: clamp(30px, 5vw, 54px);
   border: 1px dashed color-mix(in srgb, var(--theme-border-color) 34%, transparent);
-  border-radius: 24px;
+  border-radius: var(--radius-4);
   background: color-mix(in srgb, var(--theme-card-bg) 68%, transparent);
   color: var(--theme-muted-text);
   text-align: center;
@@ -581,8 +564,8 @@
 .lab-detail-state strong {
   display: block;
   color: var(--theme-text);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: clamp(1.3rem, 2.5vw, 1.7rem);
+  font-family: var(--font-display);
+  font-size: var(--text-5);
   font-weight: 700;
   letter-spacing: -0.035em;
 }
@@ -590,11 +573,11 @@
 .lab-detail-state p {
   max-width: 38rem;
   margin: 9px auto 0;
-  font-size: 0.88rem;
+  font-size: var(--text-2);
   line-height: 1.65;
 }
 
-.lab-detail-state .lab-button {
+.lab-detail-state .ui-button {
   margin-top: 20px;
 }
 
@@ -627,7 +610,7 @@
 .lab-catalog-label {
   padding-left: 3px;
   color: var(--theme-muted-text);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 800;
   letter-spacing: 0.08em;
   line-height: 1.2;
@@ -718,7 +701,7 @@
   .home-hero-title {
     max-width: none;
     margin: 16px 0 18px;
-    font-size: clamp(2.8rem, 12.8vw, 3.9rem);
+    font-size: var(--text-8);
   }
 
   .home-hero-visual {
@@ -735,7 +718,7 @@
   }
 
   .home-section-heading .section-note {
-    font-size: 0.82rem;
+    font-size: var(--text-2);
   }
 
   .lab-home-grid,
@@ -755,7 +738,7 @@
   .lab-card-collection,
   .lab-card-live {
     padding: 4px 7px;
-    font-size: 0.75rem;
+    font-size: var(--text-1);
   }
 }
 

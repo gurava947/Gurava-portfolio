@@ -1,4 +1,5 @@
 import { startTransition, useId, useOptimistic } from "react";
+import { useSlidingPill } from "./slidingPill";
 
 // The control answers on the next frame. The new design follows in a transition, because restyling the
 // whole page can take a slow phone half a second.
@@ -11,17 +12,23 @@ function useInstant(value, onChange) {
   return [shown, change];
 }
 
-export function Segments({ label, options, value, onChange }) {
+// One of a few choices. `options` are { id, label, note }.
+export function Segments({ label, hint, options, value, onChange, hideLabel = false }) {
   const [shown, change] = useInstant(value, onChange);
+  const track = useSlidingPill(shown);
   return (
-    <fieldset className="design-row">
-      <legend>{label}</legend>
-      <div className="design-segments">
+    <fieldset className="ui-row">
+      <legend className={hideLabel ? "visually-hidden" : undefined}>
+        {label}
+        {hint && <small>{hint}</small>}
+      </legend>
+      <div className="ui-segments" ref={track}>
         {options.map((option) => (
           <button
             key={option.id}
             type="button"
             aria-pressed={option.id === shown}
+            data-chosen={option.id === shown}
             title={option.note}
             onClick={() => change(option.id)}
           >
@@ -33,10 +40,12 @@ export function Segments({ label, options, value, onChange }) {
   );
 }
 
-export function Slider({ label, value, range, unit = "", onChange }) {
+// A number. `steps` are the values people usually want, as { label, value }, one tap each.
+export function Slider({ label, value, range, unit = "", steps, onChange }) {
   const id = useId();
+  const track = useSlidingPill(value);
   return (
-    <div className="design-slider">
+    <div className="ui-slider">
       <label htmlFor={id}>{label}</label>
       <span aria-hidden="true">{value}{unit}</span>
       <input
@@ -49,6 +58,15 @@ export function Slider({ label, value, range, unit = "", onChange }) {
         aria-valuetext={`${value}${unit}`}
         onChange={(event) => onChange(Number(event.target.value))}
       />
+      {steps && (
+        <div className="ui-segments" role="group" aria-label={`${label}, usual values`} ref={track}>
+          {steps.map((step) => (
+            <button key={step.value} type="button" aria-pressed={step.value === value} data-chosen={step.value === value} onClick={() => onChange(step.value)}>
+              {step.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -56,7 +74,7 @@ export function Slider({ label, value, range, unit = "", onChange }) {
 export function Switch({ label, note, checked, onChange }) {
   const [shown, change] = useInstant(checked, onChange);
   return (
-    <label className="design-switch">
+    <label className="ui-switch">
       <span>
         <strong>{label}</strong>
         {note && <small>{note}</small>}
@@ -69,12 +87,12 @@ export function Switch({ label, note, checked, onChange }) {
 export function Group({ title, note, open = false, nested = false, children }) {
   const Heading = nested ? "h3" : "h2";
   return (
-    <details className="design-group" open={open}>
+    <details className="ui-group" open={open}>
       <summary>
         <Heading>{title}</Heading>
         {note && <span>{note}</span>}
       </summary>
-      <div className="design-group-body">{children}</div>
+      <div className="ui-group-body">{children}</div>
     </details>
   );
 }

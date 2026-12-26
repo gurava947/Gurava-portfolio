@@ -34,7 +34,7 @@ function DetailState({ title, message, onRetry, isLoading = false, loader }) {
           )}
           <strong>{title}</strong>
           <p>{message}</p>
-          {onRetry && <button className="lab-button lab-button-primary" type="button" onClick={onRetry}>Try again</button>}
+          {onRetry && <button className="ui-button is-primary" type="button" onClick={onRetry}>Try again</button>}
         </div>
       </div>
     </section>

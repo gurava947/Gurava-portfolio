@@ -371,7 +371,7 @@ const CARD_SECTIONS = ["presets", "quick", "fine"];
 function useStickyOffsets(studioRef, navRef) {
   useEffect(() => {
     const studio = studioRef.current;
-    const header = document.querySelector(".portfolio-nav");
+    const header = document.querySelector(".site-header");
     if (!studio || typeof ResizeObserver === "undefined") return undefined;
     const measure = () => {
       if (header) studio.style.setProperty("--studio-header", `${header.offsetHeight}px`);

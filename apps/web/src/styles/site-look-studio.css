@@ -11,7 +11,7 @@
 .look-studio-note {
   margin: 0 0 12px;
   color: var(--theme-muted-text);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   line-height: 1.5;
 }
 
@@ -24,7 +24,7 @@
 .look-studio-group > h4 {
   margin: 0 0 8px;
   color: var(--theme-muted-text);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -51,7 +51,7 @@
 }
 
 .look-studio-options.is-gradient .look-studio-option-copy strong {
-  font-size: 0.75rem;
+  font-size: var(--text-1);
 }
 
 .look-studio-options.is-gradient .look-studio-option-copy small {
@@ -64,12 +64,12 @@
   gap: 8px;
   padding: 9px;
   border: 1px solid color-mix(in srgb, var(--theme-text) 10%, transparent);
-  border-radius: 13px;
+  border-radius: var(--radius-3);
   background: color-mix(in srgb, var(--theme-text) 3%, transparent);
   color: var(--theme-card-text);
   text-align: left;
   cursor: pointer;
-  transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+  transition: border-color var(--time-1) ease, background var(--time-1) ease, transform var(--time-1) ease;
 }
 
 .look-studio-option:hover {
@@ -91,7 +91,7 @@
   display: block;
   height: 46px;
   overflow: hidden;
-  border-radius: 9px;
+  border-radius: var(--radius-2);
   background: color-mix(in srgb, var(--theme-text) 5%, transparent);
 }
 
@@ -101,13 +101,13 @@
 }
 
 .look-studio-option-copy strong {
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 700;
 }
 
 .look-studio-option-copy small {
   color: var(--theme-muted-text);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   line-height: 1.35;
 }
 
@@ -122,7 +122,7 @@
   border-radius: 50%;
   background: var(--theme-primary);
   color: #fff;
-  font-size: 0.75rem;
+  font-size: var(--text-1);
 }
 
 /* ---------- Option previews ---------- */
@@ -133,8 +133,8 @@
   justify-content: center;
   height: 100%;
   gap: 3px;
-  font-family: "Space Grotesk", "Space Grotesk Fallback", sans-serif;
-  font-size: 0.95rem;
+  font-family: var(--font-display);
+  font-size: var(--text-3);
   font-weight: 700;
   color: var(--theme-card-text);
 }
@@ -395,7 +395,7 @@
 
 .look-studio-preview-head > span {
   color: var(--theme-muted-text);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -403,17 +403,17 @@
 
 .look-studio-preview-head > strong {
   margin-left: auto;
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 700;
 }
 
 .look-studio-replay {
   padding: 4px 9px;
   border: 1px solid color-mix(in srgb, var(--theme-text) 12%, transparent);
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   background: transparent;
   color: var(--theme-muted-text);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 700;
   cursor: pointer;
 }
@@ -425,7 +425,7 @@
   min-height: 168px;
   padding: 22px 20px 26px;
   border: 1px solid color-mix(in srgb, var(--theme-text) 10%, transparent);
-  border-radius: 16px;
+  border-radius: var(--radius-3);
   background: var(--theme-background);
   color: var(--theme-text);
 }
@@ -557,11 +557,11 @@
   width: 34px;
   height: 34px;
   place-items: center;
-  border-radius: 11px;
+  border-radius: var(--radius-2);
   background: radial-gradient(circle at 28% 20%, #f472b6 0%, #db2777 46%, #9f1239 100%);
   color: #fff;
-  font-family: "Space Grotesk", "Space Grotesk Fallback", sans-serif;
-  font-size: 0.95rem;
+  font-family: var(--font-display);
+  font-size: var(--text-3);
   font-weight: 700;
 }
 
@@ -581,8 +581,8 @@
   position: relative;
   z-index: 1;
   margin: 12px 0 0;
-  font-family: "Space Grotesk", "Space Grotesk Fallback", sans-serif;
-  font-size: 1.5rem;
+  font-family: var(--font-display);
+  font-size: var(--text-5);
   font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1.05;
@@ -663,7 +663,7 @@
   position: relative;
   flex: 0 0 auto;
   border: 1px solid color-mix(in srgb, var(--theme-text) 13%, transparent);
-  border-radius: 9px;
+  border-radius: var(--radius-2);
   background:
     linear-gradient(158deg, color-mix(in srgb, var(--look-wash-a) 28%, transparent) 0%, color-mix(in srgb, var(--theme-text) 7%, transparent) 100%);
 }
@@ -674,7 +674,7 @@
   bottom: 7px;
   left: 7px;
   height: 5px;
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   background: color-mix(in srgb, var(--theme-text) 20%, transparent);
 }
 
@@ -712,7 +712,7 @@
 .look-studio-preview-note {
   margin: 8px 0 0;
   color: var(--theme-muted-text);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   line-height: 1.45;
 }
 
@@ -741,7 +741,7 @@
 
 .look-studio-option .look-studio-demo-title {
   display: block;
-  font-size: 0.98rem;
+  font-size: var(--text-3);
   line-height: 1.15;
 }
 
@@ -750,7 +750,7 @@
   z-index: 1;
   display: block;
   margin-top: 13px;
-  font-size: 1.06rem;
+  font-size: var(--text-3);
 }
 
 .look-studio-stage .look-studio-demo-note {

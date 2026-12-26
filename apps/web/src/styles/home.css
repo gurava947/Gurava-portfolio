@@ -20,9 +20,9 @@
 
 .folio-glass {
   border: 1px solid var(--folio-line);
-  border-radius: var(--exp-corners, 22px);
+  border-radius: var(--radius-4);
   background: var(--folio-glass);
-  box-shadow: 0 24px 60px rgb(3 12 16 / 16%), inset 0 1px 0 rgb(255 255 255 / 8%);
+  box-shadow: var(--shadow-3), inset 0 1px 0 rgb(255 255 255 / 8%);
 }
 
 /* Blurring a moving 3D scene is the most expensive thing on the page, so phones skip it. */
@@ -44,7 +44,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  transition: border-color 220ms ease;
+  transition: border-color var(--time-1) ease;
 }
 
 .folio-spot::before {
@@ -60,7 +60,7 @@
   content: "";
   opacity: 0;
   pointer-events: none;
-  transition: opacity 260ms ease;
+  transition: opacity var(--time-2) ease;
 }
 
 @media (hover: hover) {
@@ -76,38 +76,6 @@
   }
 }
 
-.folio-button {
-  display: inline-flex;
-  min-height: 48px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 22px;
-  border: 1px solid color-mix(in srgb, var(--theme-text) 30%, transparent);
-  border-radius: calc(var(--exp-corners, 22px) * 0.55);
-  background: transparent;
-  color: var(--theme-text);
-  font: inherit;
-  font-weight: 650;
-  text-decoration: none;
-  transition: transform 180ms ease, border-color 180ms ease;
-}
-
-.folio-button:hover {
-  border-color: var(--folio-accent-text);
-  color: var(--theme-text);
-  transform: translateY(-2px);
-}
-
-.folio-button:active {
-  transform: translateY(0);
-}
-
-.folio-button.is-primary {
-  border-color: var(--theme-primary);
-  background: var(--theme-primary);
-  color: var(--theme-on-primary);
-}
-
 .folio-actions {
   display: flex;
   flex-wrap: wrap;
@@ -115,27 +83,12 @@
   gap: 14px 22px;
 }
 
-.folio-link {
-  display: inline-block;
-  padding: 6px 0;
-  color: var(--theme-text);
-  font-weight: 650;
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--theme-primary) 70%, transparent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
-}
-
-.folio-link:hover {
-  color: var(--folio-accent-text);
-}
-
 /* Hero */
 
 .folio-hero .folio-role {
   margin: 0;
   color: var(--folio-accent-text);
-  font-size: 1.02rem;
+  font-size: var(--text-3);
   font-weight: 650;
 }
 
@@ -161,7 +114,7 @@
   max-width: 30rem;
   margin: 0 0 18px;
   color: var(--theme-text);
-  font-size: clamp(1.15rem, 1.5vw, 1.36rem);
+  font-size: var(--text-5);
   line-height: 1.5;
 }
 
@@ -171,7 +124,7 @@
   gap: 0 0.5em;
   margin: 0 0 30px;
   color: var(--theme-muted-text);
-  font-size: 1.05rem;
+  font-size: var(--text-3);
   line-height: 1.6;
 }
 
@@ -221,8 +174,8 @@
 .folio-heading h2 {
   margin: 0;
   color: var(--theme-text);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: clamp(2.1rem, 4vw, 3.4rem);
+  font-family: var(--font-display);
+  font-size: var(--text-7);
   font-weight: 600;
   letter-spacing: -0.045em;
   line-height: 1.05;
@@ -231,15 +184,15 @@
 .folio-heading p {
   margin: 14px 0 0;
   color: var(--theme-muted-text);
-  font-size: 1.05rem;
+  font-size: var(--text-3);
   line-height: 1.6;
 }
 
 .folio-section h3 {
   margin: 0;
   color: var(--theme-text);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: 1.45rem;
+  font-family: var(--font-display);
+  font-size: var(--text-5);
   font-weight: 650;
   letter-spacing: -0.025em;
 }
@@ -261,7 +214,7 @@
   max-width: 38rem;
   margin: 0 0 20px;
   color: var(--theme-text);
-  font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+  font-size: var(--text-4);
   line-height: 1.6;
 }
 
@@ -310,7 +263,7 @@
 }
 
 .folio-section .folio-project h3 {
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  font-size: var(--text-6);
   letter-spacing: -0.035em;
   line-height: 1.08;
 }
@@ -318,7 +271,7 @@
 .folio-project .folio-project-status {
   margin-top: 8px;
   color: var(--folio-accent-text);
-  font-size: 0.95rem;
+  font-size: var(--text-3);
 }
 
 .folio-project-main {
@@ -329,7 +282,7 @@
 
 .folio-project-summary {
   color: var(--theme-text);
-  font-size: clamp(1.08rem, 1.5vw, 1.25rem);
+  font-size: var(--text-4);
   line-height: 1.55;
 }
 
@@ -362,15 +315,15 @@
 
 .folio-chips li {
   padding: 7px 13px;
-  border-radius: calc(var(--exp-corners, 22px) * 0.4);
+  border-radius: var(--radius-2);
   background: color-mix(in srgb, var(--theme-text) 8%, transparent);
   color: var(--theme-text);
-  font-size: 0.92rem;
+  font-size: var(--text-2);
 }
 
 .folio-project-tools {
   color: var(--theme-muted-text);
-  font-size: 0.95rem;
+  font-size: var(--text-3);
 }
 
 /* More on GitHub */
@@ -417,33 +370,6 @@
   padding: 0 clamp(22px, 3vw, 34px) 30px;
 }
 
-/* How a project works */
-
-.folio-dialog {
-  width: min(100% - 28px, 620px);
-  max-height: calc(100svh - 28px);
-  padding: 0;
-  margin: auto;
-  border: 1px solid color-mix(in srgb, var(--theme-primary) 40%, transparent);
-  border-radius: var(--exp-corners, 22px);
-  background: var(--theme-card-bg);
-  color: var(--theme-text);
-}
-
-.folio-dialog::backdrop {
-  background: rgb(2 8 10 / 72%);
-}
-
-.folio-dialog-body {
-  display: grid;
-  gap: 22px;
-  padding: clamp(22px, 4vw, 38px);
-}
-
-.folio-dialog-body > .folio-button {
-  justify-self: start;
-}
-
 .folio-route {
   position: relative;
   display: grid;
@@ -457,7 +383,7 @@
   left: -3px;
   width: 4px;
   height: calc(100% / (var(--last) + 1));
-  border-radius: 2px;
+  border-radius: var(--radius-round);
   background: var(--theme-primary);
   box-shadow: 0 0 18px var(--theme-primary);
   content: "";
@@ -526,7 +452,7 @@
 }
 
 .folio-repo-language {
-  font-size: 0.88rem;
+  font-size: var(--text-2);
 }
 
 .folio-skills {
@@ -538,14 +464,14 @@
 
 .folio-skills-globe {
   position: sticky;
-  top: 84px;
+  top: calc(var(--header-height) + 4px);
   text-align: center;
 }
 
 .folio-skills-globe p {
   margin: 6px 0 0;
   color: var(--theme-muted-text);
-  font-size: 0.95rem;
+  font-size: var(--text-3);
 }
 
 .folio-skills-cards {
@@ -579,7 +505,7 @@
   left: 50%;
   padding: 4px 6px;
   color: var(--tone);
-  font-size: clamp(0.86rem, 1.5vw, 1.12rem);
+  font-size: var(--text-4);
   font-weight: 650;
   opacity: var(--near, 1);
   white-space: nowrap;
@@ -635,14 +561,14 @@
 .folio-skill p {
   margin: 0;
   color: var(--theme-muted-text);
-  font-size: 0.95rem;
+  font-size: var(--text-3);
 }
 
 .kinetic {
   overflow: clip;
   padding: clamp(24px, 5vw, 64px) 0 0;
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: clamp(2.2rem, 6.4vw, 6rem);
+  font-family: var(--font-display);
+  font-size: var(--text-8);
   font-weight: 700;
   letter-spacing: -0.05em;
   line-height: 1.02;
@@ -765,7 +691,7 @@
   grid-column: 1 / -1;
   height: 4px;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: var(--radius-round);
   background: color-mix(in srgb, var(--theme-text) 13%, transparent);
 }
 
@@ -810,7 +736,7 @@
   max-width: 40rem;
   margin: 0;
   color: var(--theme-muted-text);
-  font-size: 1.08rem;
+  font-size: var(--text-4);
   line-height: 1.6;
 }
 
@@ -818,8 +744,8 @@
   display: inline-block;
   margin: 18px 0 26px;
   color: var(--theme-text);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: clamp(1.35rem, 4.4vw, 3rem);
+  font-family: var(--font-display);
+  font-size: var(--text-7);
   font-weight: 600;
   letter-spacing: -0.035em;
   overflow-wrap: anywhere;
@@ -865,7 +791,7 @@
 
 @media (max-width: 767.98px) {
   .folio-hero .home-hero-title {
-    font-size: clamp(3rem, 16vw, 4.6rem);
+    font-size: var(--text-8);
   }
 
   .folio-contact-card {

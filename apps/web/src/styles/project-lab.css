@@ -28,10 +28,10 @@
   font-size: var(--portfolio-card-font-size, 16px);
   font-weight: var(--portfolio-card-font-weight, 400);
   transition:
-    transform var(--portfolio-card-transition-duration, 250ms) var(--portfolio-card-transition-easing, cubic-bezier(0.2, 0.75, 0.3, 1)),
-    box-shadow var(--portfolio-card-transition-duration, 250ms) var(--portfolio-card-transition-easing, cubic-bezier(0.2, 0.75, 0.3, 1)),
-    border-color var(--portfolio-card-transition-duration, 250ms) var(--portfolio-card-transition-easing, cubic-bezier(0.2, 0.75, 0.3, 1)),
-    opacity var(--portfolio-card-transition-duration, 250ms) var(--portfolio-card-transition-easing, cubic-bezier(0.2, 0.75, 0.3, 1));
+    transform var(--portfolio-card-transition-duration, var(--time-2)) var(--portfolio-card-transition-easing, var(--ease-out)),
+    box-shadow var(--portfolio-card-transition-duration, var(--time-2)) var(--portfolio-card-transition-easing, var(--ease-out)),
+    border-color var(--portfolio-card-transition-duration, var(--time-2)) var(--portfolio-card-transition-easing, var(--ease-out)),
+    opacity var(--portfolio-card-transition-duration, var(--time-2)) var(--portfolio-card-transition-easing, var(--ease-out));
 }
 
 .lab-project-card.is-python { --lab-card-accent: #7c6cf0; }
@@ -92,7 +92,7 @@
   content: "";
   opacity: 1;
   pointer-events: none;
-  transition: opacity 320ms ease;
+  transition: opacity var(--time-2) ease;
   animation: lab-card-shimmer 1.5s ease-in-out infinite;
 }
 
@@ -133,9 +133,9 @@
   object-position: center center;
   opacity: 0;
   transition:
-    opacity 260ms ease,
-    transform var(--portfolio-card-transition-duration, 250ms) var(--portfolio-card-transition-easing, ease),
-    filter var(--portfolio-card-transition-duration, 250ms) var(--portfolio-card-transition-easing, ease);
+    opacity var(--time-2) ease,
+    transform var(--portfolio-card-transition-duration, var(--time-2)) var(--portfolio-card-transition-easing, ease),
+    filter var(--portfolio-card-transition-duration, var(--time-2)) var(--portfolio-card-transition-easing, ease);
 }
 
 .lab-card-image.is-loaded { opacity: 1; }
@@ -192,7 +192,7 @@
 .lab-project-grid.is-card-rail .lab-card-media {
   height: var(--rail-media-height);
   margin: 6px 6px 0;
-  border-radius: 12px 12px 8px 8px;
+  border-radius: var(--radius-3) var(--radius-3) var(--radius-2) var(--radius-2);
 }
 
 /* A wide screenshot letterboxed into a 115px tile is unreadable; cropped to the tile it reads as
@@ -232,7 +232,7 @@
   max-width: 100%;
   overflow: hidden;
   padding: 1px 7px;
-  font-size: calc(0.75rem * var(--portfolio-card-font-scale, 1));
+  font-size: calc(var(--text-1) * var(--portfolio-card-font-scale, 1));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -250,7 +250,7 @@
   top: 7px;
   gap: 4px;
   padding: 3px 6px;
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   letter-spacing: 0.04em;
 }
 
@@ -272,7 +272,7 @@
    have to give on a phone tile, and the language is the one the collection badge already says. */
 .lab-project-grid.is-card-rail .lab-card-terminal-bar {
   gap: 4px;
-  font-size: 0.75rem;
+  font-size: var(--text-1);
 }
 
 .lab-project-grid.is-card-rail .lab-card-terminal-bar > span {
@@ -319,7 +319,7 @@
 }
 
 .lab-project-grid.is-card-rail::-webkit-scrollbar-thumb {
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   background: color-mix(in srgb, var(--theme-text) 20%, transparent);
 }
 
@@ -330,8 +330,7 @@
   transform: perspective(1200px) rotateX(var(--card-tilt-x, 0deg)) rotateY(calc(var(--card-tilt-y, 0deg) + var(--card-deck-angle))) translateZ(0);
   transform-style: preserve-3d;
   box-shadow:
-    -14px 26px 50px -18px rgb(8 14 22 / 45%),
-    var(--portfolio-card-shadow, 0 16px 34px rgb(24 35 29 / 12%));
+    var(--shadow-3), var(--portfolio-card-shadow, 0 16px 34px rgb(24 35 29 / 12%));
 }
 
 .lab-project-card[data-card-layout="depth"]:nth-child(even) {
@@ -349,8 +348,7 @@
   .lab-project-grid .lab-project-card[data-card-layout="depth"]:hover {
     transform: perspective(1200px) rotateX(var(--card-tilt-x, 0deg)) rotateY(calc(var(--card-tilt-y, 0deg) + var(--card-deck-angle))) translateY(-4px) scale(var(--portfolio-card-hover-scale, 1.02));
     box-shadow:
-      -20px 34px 60px -20px rgb(8 14 22 / 52%),
-      var(--portfolio-card-hover-shadow, 0 24px 48px rgb(24 35 29 / 18%));
+      var(--shadow-3), var(--portfolio-card-hover-shadow, 0 24px 48px rgb(24 35 29 / 18%));
     will-change: transform;
   }
 }
@@ -367,7 +365,7 @@
   flex-direction: column;
   padding: 13px 15px 12px;
   color: #dbe7ef;
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-code);
 }
 
 .lab-card-terminal-bar {
@@ -375,7 +373,7 @@
   align-items: center;
   gap: 5px;
   color: #8ea0b3;
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   letter-spacing: 0.02em;
 }
 
@@ -405,7 +403,7 @@
   margin-left: auto;
   flex: 0 0 auto;
   color: #9a8cc4;
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 600;
   letter-spacing: 0.045em;
   text-transform: uppercase;
@@ -416,7 +414,7 @@
   margin: 12px 0 0;
   overflow: hidden;
   color: #d7f5e4;
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 500;
   line-height: 1.65;
   white-space: pre-wrap;
@@ -436,7 +434,7 @@
 
 .lab-card-output span {
   color: #7f93a7;
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -444,7 +442,7 @@
 
 .lab-card-output strong {
   color: #a7f3c4;
-  font-size: 0.86rem;
+  font-size: var(--text-2);
   font-weight: 700;
   letter-spacing: 0.015em;
 }
@@ -471,8 +469,8 @@
   align-items: center;
   min-height: 22px;
   padding: 2px 9px;
-  border-radius: 999px;
-  font-size: calc(0.75rem * var(--portfolio-card-font-scale, 1));
+  border-radius: var(--radius-round);
+  font-size: calc(var(--text-1) * var(--portfolio-card-font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.045em;
   text-transform: uppercase;
@@ -492,7 +490,7 @@
   margin: 0;
   color: inherit;
   font-family: var(--portfolio-card-title-font-family, 'Space Grotesk', 'Space Grotesk Fallback', sans-serif);
-  font-size: calc(1.42rem * var(--portfolio-card-font-scale, 1));
+  font-size: calc(var(--text-5) * var(--portfolio-card-font-scale, 1));
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.12;
@@ -506,7 +504,7 @@
 .lab-card-heading a:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--theme-primary) 65%, #ffffff);
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: var(--radius-1);
 }
 
 .lab-card-description {
@@ -514,7 +512,7 @@
   margin: 0;
   overflow: hidden;
   color: color-mix(in srgb, currentColor 76%, transparent);
-  font-size: calc(0.83rem * var(--portfolio-card-font-scale, 1));
+  font-size: calc(var(--text-2) * var(--portfolio-card-font-scale, 1));
   line-height: 1.58;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -532,10 +530,10 @@
 .lab-card-tech li {
   padding: 3px 8px;
   border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   background: color-mix(in srgb, currentColor 4%, transparent);
   color: color-mix(in srgb, currentColor 72%, transparent);
-  font-size: calc(0.75rem * var(--portfolio-card-font-scale, 1));
+  font-size: calc(var(--text-1) * var(--portfolio-card-font-scale, 1));
   font-weight: 600;
 }
 
@@ -551,8 +549,7 @@
   .lab-project-card:hover {
     transform: translateY(-4px) scale(var(--portfolio-card-hover-scale, 1.02));
     box-shadow:
-      var(--portfolio-card-hover-shadow, 0 18px 40px rgb(24 35 29 / 15%)),
-      0 0 0 1px color-mix(in srgb, var(--lab-card-accent) 26%, transparent);
+      var(--portfolio-card-hover-shadow, 0 18px 40px rgb(24 35 29 / 15%)), 0 0 0 1px color-mix(in srgb, var(--lab-card-accent) 26%, transparent);
   }
 
   .lab-project-card[data-image-fit="cover"]:hover .lab-card-image {
@@ -574,8 +571,7 @@
 
 .lab-project-card:focus-within {
   box-shadow:
-    var(--portfolio-card-hover-shadow, 0 18px 40px rgb(24 35 29 / 15%)),
-    0 0 0 3px color-mix(in srgb, var(--lab-card-accent) 40%, transparent);
+    var(--portfolio-card-hover-shadow, 0 18px 40px rgb(24 35 29 / 15%)), 0 0 0 3px color-mix(in srgb, var(--lab-card-accent) 40%, transparent);
 }
 
 .lab-project-card:focus-within .lab-card-open-cue {
@@ -608,7 +604,7 @@
 
   .lab-card-media { height: var(--portfolio-card-image-height-mobile, 150px); }
   .lab-card-body { padding: 14px 15px 15px; }
-  .lab-card-heading h3 { font-size: calc(1.27rem * var(--portfolio-card-font-scale, 1)); }
+  .lab-card-heading h3 { font-size: calc(var(--text-4) * var(--portfolio-card-font-scale, 1)); }
   /* Phones spend the width on tiles, so the gutter has to be the first thing to give. */
   .lab-project-grid.is-card-rail { --rail-gap: clamp(6px, var(--portfolio-card-gap, 20px), 10px); padding-inline: 2px; margin-inline: -2px; }
   .lab-project-grid.is-card-rail .lab-card-meta { display: none; }
@@ -649,16 +645,16 @@
   margin-bottom: 26px;
   padding: 4px 14px 4px 4px;
   border: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   background: color-mix(in srgb, var(--theme-card-bg) 82%, transparent);
-  box-shadow: 0 8px 20px rgb(13 22 33 / 6%);
+  box-shadow: var(--shadow-2);
   color: var(--theme-muted-text);
-  font-size: 0.78rem;
+  font-size: var(--text-1);
   font-weight: 700;
   text-decoration: none;
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  transition: color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  transition: color var(--time-1) ease, border-color var(--time-1) ease, box-shadow var(--time-1) ease, transform var(--time-1) ease;
 }
 
 .lab-back-link > span:first-child {
@@ -670,14 +666,14 @@
   border-radius: 50%;
   background: color-mix(in srgb, var(--theme-primary) 12%, transparent);
   color: var(--theme-primary);
-  font-size: 0.8rem;
-  transition: transform 180ms ease, background-color 180ms ease;
+  font-size: var(--text-1);
+  transition: transform var(--time-1) ease, background-color var(--time-1) ease;
 }
 
 .lab-back-link:hover {
   border-color: color-mix(in srgb, var(--theme-primary) 30%, transparent);
   color: var(--theme-text);
-  box-shadow: 0 10px 24px rgb(13 22 33 / 9%);
+  box-shadow: var(--shadow-2);
   transform: translateY(-1px);
 }
 
@@ -688,7 +684,7 @@
 
 .theme-dark .lab-back-link {
   background: color-mix(in srgb, var(--theme-card-bg) 78%, transparent);
-  box-shadow: 0 8px 20px rgb(0 0 0 / 26%);
+  box-shadow: var(--shadow-2);
 }
 
 .lab-hero-grid {
@@ -701,7 +697,7 @@
 .lab-eyebrow {
   margin: 0 0 16px;
   color: var(--theme-primary);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -710,8 +706,8 @@
 .lab-hero h1 {
   margin: 0 0 20px;
   color: var(--theme-text);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: clamp(3.4rem, 8vw, 6.2rem);
+  font-family: var(--font-display);
+  font-size: var(--text-8);
   font-weight: 700;
   letter-spacing: -0.065em;
   line-height: 0.94;
@@ -721,7 +717,7 @@
   max-width: 46rem;
   margin: 0 0 20px;
   color: var(--theme-muted-text);
-  font-size: 1.06rem;
+  font-size: var(--text-3);
   line-height: 1.7;
 }
 
@@ -730,38 +726,6 @@
   flex-wrap: wrap;
   gap: 9px;
 }
-
-.lab-button {
-  display: inline-flex;
-  min-height: 46px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 0 20px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 180ms ease, filter 180ms ease, background-color 180ms ease, border-color 180ms ease;
-}
-
-.lab-button:hover { transform: translateY(-1px); }
-.lab-button:disabled { opacity: 0.55; cursor: progress; transform: none; }
-
-.lab-button-primary {
-  background: var(--theme-primary);
-  color: var(--theme-on-primary);
-}
-
-.lab-button-secondary {
-  border-color: color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-  background: color-mix(in srgb, var(--theme-card-bg) 72%, transparent);
-  color: var(--theme-text);
-}
-
-.lab-button-secondary:hover { border-color: color-mix(in srgb, var(--theme-text) 32%, transparent); }
 
 .lab-workspace-wide {
   /* Published under a name so a strip that bleeds to the page edge can measure the gutter it is
@@ -788,7 +752,7 @@
   justify-content: space-between;
   gap: 8px;
   color: #93a6bb;
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -797,7 +761,7 @@
 .lab-live-label em {
   overflow: hidden;
   color: #7f93a7;
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-style: normal;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -823,7 +787,6 @@
 
 /* Mobile preview page */
 
-.lab-button:focus-visible,
 .lab-back-link:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--theme-primary) 65%, #ffffff);
   outline-offset: 3px;
@@ -836,7 +799,7 @@
 
 @media (max-width: 1079.98px) {
   .lab-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .lab-hero h1 { font-size: clamp(3.2rem, 10vw, 5.4rem); }
+  .lab-hero h1 { font-size: var(--text-8); }
   .lab-workspace-grid { grid-template-columns: minmax(0, 1fr); }
   .lab-description-grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -844,10 +807,10 @@
 @media (max-width: 680px) {
   .lab-project-grid { grid-template-columns: minmax(0, 1fr); gap: clamp(14px, var(--portfolio-card-gap, 18px), 26px); }
   .lab-hero { padding: 28px 0 18px; }
-  .lab-back-link { margin-bottom: 20px; font-size: 0.78rem; }
+  .lab-back-link { margin-bottom: 20px; font-size: var(--text-1); }
   .lab-hero h1 { margin-bottom: 14px; }
-  .lab-hero-summary { font-size: 0.95rem; line-height: 1.62; }
-  .lab-hero-actions .lab-button { flex: 1 1 150px; }
+  .lab-hero-summary { font-size: var(--text-3); line-height: 1.62; }
+  .lab-hero-actions .ui-button { flex: 1 1 150px; }
   .lab-section { padding: 28px 0; }
 }
 
@@ -877,8 +840,7 @@
   }
 
   .lab-project-card,
-  .lab-card-image,
-  .lab-button { transition-duration: 0.01ms !important; }
+  .lab-card-image { transition-duration: 0.01ms !important; }
 
   .lab-card-media::before { opacity: 0; animation: none; }
 

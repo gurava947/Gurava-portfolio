@@ -80,13 +80,13 @@ export default function NameGame({ copy, names, projects }) {
         <div className="folio-actions">
           {(state === "playing" || state === "paused") && (
             <>
-              <button type="button" className="folio-button" onClick={() => { game.current?.pause(state === "playing"); canvasRef.current?.focus({ preventScroll: true }); }}>
+              <button type="button" className="ui-button" onClick={() => { game.current?.pause(state === "playing"); canvasRef.current?.focus({ preventScroll: true }); }}>
                 {state === "playing" ? copy.pause : copy.resume}
               </button>
-              <button type="button" className="folio-button" onClick={stop}>{copy.stop}</button>
+              <button type="button" className="ui-button" onClick={stop}>{copy.stop}</button>
             </>
           )}
-          {(!open || over) && <button type="button" className="folio-button is-primary" onClick={start}>{over ? copy.again : copy.start}</button>}
+          {(!open || over) && <button type="button" className="ui-button is-primary" onClick={start}>{over ? copy.again : copy.start}</button>}
         </div>
       </div>
       <p className="visually-hidden" role="status">{over ? line : ""}</p>

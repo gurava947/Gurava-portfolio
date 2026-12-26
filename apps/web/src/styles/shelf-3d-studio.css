@@ -3,7 +3,7 @@
 .shelf-3d-note {
   margin: -2px 0 0;
   color: var(--theme-muted-text);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   line-height: 1.5;
 }
 
@@ -22,13 +22,13 @@
   min-width: 0;
   padding: 6px;
   border: 1px solid color-mix(in srgb, var(--theme-text) 10%, transparent);
-  border-radius: 13px;
+  border-radius: var(--radius-3);
   background: color-mix(in srgb, var(--theme-card-bg) 84%, var(--theme-text) 4%);
   color: var(--theme-card-text);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+  transition: transform var(--time-1) ease, border-color var(--time-1) ease, background-color var(--time-1) ease, box-shadow var(--time-1) ease;
 }
 
 .shelf-3d-preset:hover {
@@ -57,8 +57,8 @@
 
 .shelf-3d-preset-copy strong {
   color: var(--theme-card-text);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: 0.75rem;
+  font-family: var(--font-display);
+  font-size: var(--text-1);
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -68,7 +68,7 @@
   min-height: 2.5em;
   overflow: hidden;
   color: var(--theme-muted-text);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 600;
   line-height: 1.25;
   -webkit-box-orient: vertical;
@@ -86,10 +86,10 @@
   border-radius: 50%;
   background: var(--theme-primary);
   color: var(--theme-card-bg);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 900;
   line-height: 1;
-  box-shadow: 0 2px 8px rgb(10 20 15 / 28%);
+  box-shadow: var(--shadow-1);
 }
 
 /* A miniature of the arrangement each preset gives the shelf */
@@ -101,7 +101,7 @@
   gap: 3px;
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: 9px;
+  border-radius: var(--radius-2);
   background:
     radial-gradient(120% 120% at 85% 0%, rgb(109 92 232 / 22%), transparent 60%),
     linear-gradient(150deg, #101a27, #0b141d);
@@ -112,7 +112,7 @@
   display: block;
   min-height: 0;
   border: 1px solid rgb(255 255 255 / 18%);
-  border-radius: 3px;
+  border-radius: var(--radius-round);
   background:
     linear-gradient(180deg, rgb(255 255 255 / 14%), transparent 52%),
     color-mix(in srgb, var(--theme-primary) 26%, #16202e);
@@ -160,17 +160,17 @@
   min-width: 0;
   padding: 8px 10px;
   border: 1px solid color-mix(in srgb, var(--theme-text) 10%, transparent);
-  border-radius: 12px;
+  border-radius: var(--radius-3);
   background: color-mix(in srgb, var(--theme-card-bg) 82%, var(--theme-text) 4%);
   text-align: left;
   cursor: pointer;
-  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+  transition: border-color var(--time-1) ease, background-color var(--time-1) ease, box-shadow var(--time-1) ease;
 }
 
 .shelf-3d-model strong {
   color: var(--theme-card-text);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: 0.75rem;
+  font-family: var(--font-display);
+  font-size: var(--text-1);
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -179,7 +179,7 @@
   display: -webkit-box;
   overflow: hidden;
   color: var(--theme-muted-text);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 600;
   line-height: 1.3;
   -webkit-box-orient: vertical;
@@ -215,7 +215,7 @@
   min-width: 0;
   padding: 10px 10px 12px;
   border: 1px solid color-mix(in srgb, var(--theme-text) 9%, transparent);
-  border-radius: 14px;
+  border-radius: var(--radius-3);
   background:
     radial-gradient(100% 90% at 100% 0%, color-mix(in srgb, var(--theme-primary) 5%, transparent), transparent 58%),
     color-mix(in srgb, var(--theme-card-bg) 92%, var(--theme-text) 2%);
@@ -231,7 +231,7 @@
 
 .shelf-3d-preview-head > span {
   color: var(--theme-muted-text);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -239,7 +239,7 @@
 
 .shelf-3d-preview-head > strong {
   color: color-mix(in srgb, var(--theme-primary) 40%, var(--theme-card-text));
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -249,15 +249,15 @@
   min-height: 26px;
   padding: 0 9px;
   border: 1px solid color-mix(in srgb, var(--theme-text) 12%, transparent);
-  border-radius: 8px;
+  border-radius: var(--radius-2);
   background: color-mix(in srgb, var(--theme-text) 4%, transparent);
   color: var(--theme-muted-text);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   font-weight: 750;
   letter-spacing: 0.04em;
   cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  transition: background-color var(--time-1) ease, border-color var(--time-1) ease, color var(--time-1) ease;
 }
 
 .shelf-3d-replay:hover {
@@ -281,7 +281,7 @@
 .shelf-3d-preview-note {
   margin: 0;
   color: var(--theme-muted-text);
-  font-size: 0.75rem;
+  font-size: var(--text-1);
   line-height: 1.45;
 }
 

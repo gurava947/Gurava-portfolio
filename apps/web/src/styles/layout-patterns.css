@@ -419,8 +419,8 @@
 
 .layout-preview-title {
   color: var(--theme-text);
-  font-family: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
-  font-size: 1.1rem;
+  font-family: var(--font-display);
+  font-size: var(--text-4);
   font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1.02;

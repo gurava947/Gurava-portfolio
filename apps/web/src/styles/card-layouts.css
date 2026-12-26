@@ -27,7 +27,7 @@
 }
 
 .lab-project-grid.is-card-mosaic > .lab-project-card:first-child .lab-card-heading h3 {
-  font-size: calc(1.82rem * var(--portfolio-card-font-scale, 1));
+  font-size: calc(var(--text-6) * var(--portfolio-card-font-scale, 1));
   letter-spacing: -0.05em;
 }
 
@@ -63,7 +63,7 @@
 
   .lab-project-grid.is-card-mosaic:has(> .lab-project-card:first-child:nth-last-child(3n):not(:nth-last-child(3))) > .lab-project-card:nth-child(4) .lab-card-heading h3,
   .lab-project-grid.is-card-mosaic:has(> .lab-project-card:first-child:nth-last-child(3n):not(:nth-last-child(3))) > .lab-project-card:last-child .lab-card-heading h3 {
-    font-size: calc(1.55rem * var(--portfolio-card-font-scale, 1));
+    font-size: calc(var(--text-5) * var(--portfolio-card-font-scale, 1));
     letter-spacing: -0.045em;
   }
 
@@ -125,7 +125,7 @@
   }
 
   .lab-project-grid.is-card-mosaic > .lab-project-card:first-child .lab-card-heading h3 {
-    font-size: calc(1.42rem * var(--portfolio-card-font-scale, 1));
+    font-size: calc(var(--text-5) * var(--portfolio-card-font-scale, 1));
   }
 
   .lab-project-grid.is-card-mosaic > .lab-project-card:last-child:nth-child(even) {
@@ -174,8 +174,8 @@
 .lab-project-card[data-card-layout="editorial"]::after {
   grid-area: index;
   color: color-mix(in srgb, var(--lab-card-accent) 72%, var(--theme-muted-text));
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.75rem;
+  font-family: var(--font-code);
+  font-size: var(--text-1);
   font-weight: 600;
   letter-spacing: 0.08em;
   line-height: 1;
@@ -187,7 +187,7 @@
   width: 148px;
   height: 112px;
   margin: 0;
-  border-radius: 3px;
+  border-radius: var(--radius-round);
 }
 
 .lab-project-card[data-card-layout="editorial"] .lab-card-body {
@@ -203,8 +203,8 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: calc(0.75rem * var(--portfolio-card-font-scale, 1));
+  font-family: var(--font-code);
+  font-size: calc(var(--text-1) * var(--portfolio-card-font-scale, 1));
   font-weight: 500;
   letter-spacing: 0.08em;
 }
@@ -227,7 +227,7 @@
 
 .lab-project-card[data-card-layout="editorial"] .lab-card-heading h3 {
   font-family: Georgia, 'Times New Roman', 'DM Serif Display', serif;
-  font-size: calc(1.5rem * var(--portfolio-card-font-scale, 1));
+  font-size: calc(var(--text-5) * var(--portfolio-card-font-scale, 1));
   font-weight: 400;
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -238,11 +238,11 @@
   text-decoration-color: transparent;
   text-decoration-thickness: 1px;
   text-underline-offset: 5px;
-  transition: text-decoration-color 260ms ease, color 260ms ease;
+  transition: text-decoration-color var(--time-2) ease, color var(--time-2) ease;
 }
 
 .lab-project-card[data-card-layout="editorial"] .lab-card-description {
-  font-size: calc(0.8rem * var(--portfolio-card-font-scale, 1));
+  font-size: calc(var(--text-1) * var(--portfolio-card-font-scale, 1));
   line-height: 1.55;
   -webkit-line-clamp: 2;
 }
@@ -251,8 +251,8 @@
   padding: 0;
   border: 0;
   background: transparent;
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: calc(0.75rem * var(--portfolio-card-font-scale, 1));
+  font-family: var(--font-code);
+  font-size: calc(var(--text-1) * var(--portfolio-card-font-scale, 1));
   font-weight: 500;
   letter-spacing: 0.03em;
 }
@@ -269,7 +269,7 @@
 
 .lab-project-card[data-card-layout="editorial"] .lab-card-footnote {
   padding-top: 8px;
-  font-size: calc(0.75rem * var(--portfolio-card-font-scale, 1));
+  font-size: calc(var(--text-1) * var(--portfolio-card-font-scale, 1));
   letter-spacing: 0.02em;
 }
 
@@ -349,7 +349,7 @@
   }
 
   .lab-project-card[data-card-layout="editorial"] .lab-card-heading h3 {
-    font-size: calc(1.34rem * var(--portfolio-card-font-scale, 1));
+    font-size: calc(var(--text-5) * var(--portfolio-card-font-scale, 1));
   }
 }
 
@@ -417,12 +417,12 @@
 }
 
 .lab-project-card[data-card-layout="poster"] .lab-card-heading h3 {
-  font-size: calc(1.56rem * var(--portfolio-card-font-scale, 1));
+  font-size: calc(var(--text-5) * var(--portfolio-card-font-scale, 1));
   letter-spacing: -0.045em;
   line-height: 1.04;
   text-wrap: balance;
   text-shadow: 0 2px 18px rgb(0 0 0 / 38%);
-  transition: letter-spacing var(--portfolio-card-transition-duration, 340ms) ease, color 240ms ease;
+  transition: letter-spacing var(--portfolio-card-transition-duration, var(--time-2)) ease, color var(--time-1) ease;
 }
 
 .lab-project-card[data-card-layout="poster"] .lab-card-description {
@@ -441,7 +441,7 @@
 .lab-project-card[data-card-layout="poster"] .lab-card-footnote {
   border-top-color: rgb(255 255 255 / 18%);
   color: rgb(247 250 246 / 64%);
-  font-size: calc(0.75rem * var(--portfolio-card-font-scale, 1));
+  font-size: calc(var(--text-1) * var(--portfolio-card-font-scale, 1));
 }
 
 .lab-project-card[data-card-layout="poster"] .lab-card-open-cue {

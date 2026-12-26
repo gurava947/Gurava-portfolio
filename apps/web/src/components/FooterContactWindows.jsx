@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Icon from "@portfolio/ui/Icon";
 import MaterialSymbol from "@portfolio/ui/MaterialSymbol";
 
 function FloatingContactWindow({
@@ -87,29 +88,22 @@ function FloatingContactWindow({
       >
         <div className="footer-contact-window-heading">
           <span className="footer-contact-window-icon"><MaterialSymbol name={item.icon} /></span>
-          <div>
-            <h2 id={titleId}>{item.label}</h2>
-            <p>Contact window</p>
-          </div>
+          <h2 id={titleId}>{item.label}</h2>
         </div>
         <div className="footer-contact-window-controls">
-          <button type="button" aria-label={`Minimize ${item.label} window`} onClick={() => onMinimize(item.id)}>
-            <MaterialSymbol name="remove" />
+          <button type="button" className="ui-round is-small" aria-label={`Minimize ${item.label} window`} onClick={() => onMinimize(item.id)}>
+            <Icon name="minus" size={18} />
           </button>
-          <button type="button" aria-label={`Close ${item.label} window`} onClick={closeAndRestoreFocus}>
-            <MaterialSymbol name="close" />
+          <button type="button" className="ui-round is-small" aria-label={`Close ${item.label} window`} onClick={closeAndRestoreFocus}>
+            <Icon name="close" size={18} />
           </button>
         </div>
       </header>
 
       <div className="footer-contact-window-body">
-        <p className="footer-contact-window-eyebrow">Stay connected</p>
-        <div className="footer-contact-window-preview">
-          <span>{item.label}</span>
-          <strong>{item.value}</strong>
-        </div>
+        <p className="footer-contact-window-value">{item.value}</p>
         <a
-          className="footer-contact-window-action"
+          className="ui-button is-primary"
           href={item.href}
           target={item.external ? "_blank" : undefined}
           rel={item.external ? "noopener noreferrer" : undefined}
@@ -119,10 +113,10 @@ function FloatingContactWindow({
             onNavigate(event, item.href);
           }}
         >
-          <span>{item.actionLabel}</span>
-          <MaterialSymbol name={item.external ? "open_in_new" : "arrow_forward"} />
+          {item.actionLabel}
+          <Icon name={item.external ? "out" : "right"} />
         </a>
-        <p className="footer-contact-window-hint">Drag the top bar to move this window · Esc to close</p>
+        <p className="footer-contact-window-hint">Drag the top to move this window. Esc closes it.</p>
       </div>
     </section>
   );
@@ -180,12 +174,12 @@ export default function FooterContactWindows({
         <div className="footer-contact-minimized" aria-label="Minimized contact windows">
           {minimizedItems.map((item) => (
             <div className="footer-contact-minimized-item" key={item.id}>
-              <button type="button" aria-label={`Restore ${item.label} window`} onClick={() => onOpen(item.id)}>
+              <button type="button" className="ui-button is-small" aria-label={`Restore ${item.label} window`} onClick={() => onOpen(item.id)}>
                 <MaterialSymbol name={item.icon} />
                 <span>{item.label}</span>
               </button>
-              <button type="button" aria-label={`Close ${item.label} window`} onClick={() => onClose(item.id)}>
-                <MaterialSymbol name="close" />
+              <button type="button" className="ui-round" aria-label={`Close ${item.label} window`} onClick={() => onClose(item.id)}>
+                <Icon name="close" size={18} />
               </button>
             </div>
           ))}

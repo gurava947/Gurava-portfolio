@@ -14,17 +14,18 @@ body,
   overflow-x: clip;
 }
 
-/* Keep native scrolling while hiding scrollbar tracks/thumbs at every viewport size. */
-*,
-*::before,
-*::after {
-  scrollbar-width: none;
+/* The page has a thin scroll bar in the colours of the site, so a visitor sees how long it is. Strips and
+   small panes inside it have none: their buttons and cut-off edge already say that there is more. */
+html {
+  scrollbar-color: color-mix(in srgb, var(--theme-text) 34%, transparent) transparent;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
 }
 
-*::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-  display: none;
+body *,
+body *::before,
+body *::after {
+  scrollbar-width: none;
 }
 
 body {

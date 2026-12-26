@@ -33,14 +33,7 @@
   to { transform: translate3d(2%, 2%, 0) scale(1.06); }
 }
 
-.portfolio-footer {
-  color: var(--theme-text);
-  background-color: transparent;
-}
-
-.section-note,
-.portfolio-nav-link,
-.preview-toolbar-label {
+.section-note {
   color: var(--theme-muted-text);
 }
 
@@ -51,30 +44,8 @@
   color: var(--theme-text);
 }
 
-.portfolio-brand,
-.portfolio-brand:hover {
-  color: var(--theme-text);
-}
-
-.portfolio-footer {
-  border-top: 1px solid color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
-  color: var(--theme-muted-text);
-}
-
-.footer-brand,
-.theme-toggle {
-  color: var(--theme-muted-text);
-}
-
-.brand-dot,
 .hero-title span {
   color: var(--theme-accent);
-}
-
-.nav-contact {
-  border-color: var(--theme-primary);
-  background: var(--theme-primary);
-  color: var(--theme-on-primary);
 }
 
 /* The universal selector does not reach pseudo-elements, so a `*`-only rule left every

@@ -7,6 +7,7 @@
     "./styles/*": "./styles/*",
     "./loaderSettings": "./src/loaderSettings.js",
     "./motion": "./src/motion.js",
+    "./slidingPill": "./src/slidingPill.js",
     "./toast": "./src/toast.js",
     "./*": "./src/*.jsx"
   },

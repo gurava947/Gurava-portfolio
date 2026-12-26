@@ -402,31 +402,19 @@
 
 /* ---------- 3D brand mark ---------- */
 
-.brand-mark {
-  transform-style: preserve-3d;
-  perspective: 320px;
-}
-
 :root[data-logo-3d="true"] .brand-mark {
-  transition: transform 260ms cubic-bezier(0.2, 0.75, 0.3, 1), box-shadow 260ms ease;
+  background: radial-gradient(circle at 32% 24%, color-mix(in srgb, var(--theme-primary) 62%, #ffffff), var(--theme-primary) 46%, color-mix(in srgb, var(--theme-primary) 62%, #000000) 100%);
+  box-shadow: 0 8px 16px color-mix(in srgb, var(--theme-primary) 34%, transparent), inset 0 1px 0 rgb(255 255 255 / 60%), inset 0 -8px 12px -8px rgb(0 0 0 / 42%);
+  transform-style: preserve-3d;
+  transition: transform var(--time-2) var(--ease-out);
 }
 
 :root[data-logo-3d="true"] .brand-mark > span {
-  text-shadow: 0 1px 0 rgb(255 255 255 / 45%), 0 3px 6px rgb(60 6 30 / 45%);
   transform: translateZ(14px);
 }
 
 :root[data-logo-3d="true"] .brand-mark:hover {
-  transform: translateY(-2px) rotateX(14deg) rotateY(-14deg) scale(1.05);
-  box-shadow:
-    0 18px 34px rgba(190, 24, 93, 0.38),
-    -8px 12px 0 -4px rgba(159, 18, 57, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
-}
-
-:root[data-logo-3d="true"] .brand-mark::before {
-  border-color: rgb(255 255 255 / 55%);
-  box-shadow: inset 0 -10px 18px -12px rgb(255 255 255 / 90%);
+  transform: perspective(320px) rotateX(16deg) rotateY(-18deg) scale(1.06);
 }
 
 /* ---------- Dark cinematic direction ---------- */
