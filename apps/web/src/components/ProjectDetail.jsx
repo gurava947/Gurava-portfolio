@@ -334,7 +334,7 @@ export default function ProjectDetail({
   const previewDevices = devices?.[fullProject.deviceSet] || devices?.static || [];
 
   return (
-    <main className="lab-main">
+    <main id="main" className="lab-main">
       <PageHead
         className="lab-detail-hero"
         gridClassName="lab-hero-grid"

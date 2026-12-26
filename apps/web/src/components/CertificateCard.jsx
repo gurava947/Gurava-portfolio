@@ -11,7 +11,7 @@ function metricValue(value) {
 // One list for every card without results, so the hover preview is not built again on each render.
 const NO_RESULTS = [];
 
-export default function CertificateCard({ certificate, copy = { openLabel: "Open certificate" }, onNavigate, fx = {}, preview = false, headingLevel = 3 }) {
+export default function CertificateCard({ certificate, copy = { openLabel: "Open certificate" }, onNavigate, fx = {}, preview = false, headingLevel = 3, first = false }) {
   const image = (certificate.assets || []).find(({ role }) => role === "certificate");
   const performance = Array.isArray(certificate.performance) ? certificate.performance : NO_RESULTS;
   const metrics = ["grade", "percentage", "score"]
@@ -45,7 +45,7 @@ export default function CertificateCard({ certificate, copy = { openLabel: "Open
     <>
       <div className="lab-certificate-media">
         {image ? (
-          <img src={image.thumbnail_url || image.url} alt={image.alt_text || `${certificate.courseTitle} certificate`} loading="lazy" decoding="async" />
+          <img src={image.thumbnail_url || image.url} alt={image.alt_text || `${certificate.courseTitle} certificate`} loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} decoding="async" />
         ) : (
           <span className="lab-certificate-media-fallback" aria-hidden="true">{certificate.courseTitle.slice(0, 1)}</span>
         )}

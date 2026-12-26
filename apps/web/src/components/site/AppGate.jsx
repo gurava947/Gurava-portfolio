@@ -5,7 +5,7 @@ import Skeleton from "@portfolio/ui/Skeleton";
 export default function AppGate({ error, onRetry, loader = {} }) {
   if (error) {
     return (
-      <main className="page-wait">
+      <main id="main" className="page-wait">
         <div className="lab-workspace-wide">
           <h1>The projects did not load</h1>
           <p role="alert">{error}</p>
@@ -16,7 +16,7 @@ export default function AppGate({ error, onRetry, loader = {} }) {
   }
   const signIsOff = loader.enabled === false && loader.labels === false;
   return (
-    <main className="page-wait" aria-busy="true">
+    <main id="main" className="page-wait" aria-busy="true">
       <div className="lab-workspace-wide">
         <Skeleton label={signIsOff ? "Loading the projects" : ""} lines={[55, 90, 70]} cards={6} />
         <LoadSpinner settings={loader} label="Loading the projects" size="lg" />

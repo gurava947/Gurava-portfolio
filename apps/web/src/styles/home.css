@@ -871,7 +871,7 @@
   position: fixed;
   z-index: 40;
   top: 50%;
-  right: 14px;
+  right: 2px;
   display: none;
   translate: 0 -50%;
 }
@@ -902,7 +902,7 @@
 .section-handle a {
   position: relative;
   display: flex;
-  min-width: 32px;
+  min-width: 26px;
   height: 32px;
   align-items: center;
   justify-content: flex-end;
@@ -1002,7 +1002,8 @@
   margin: 18px 0 26px;
   color: var(--theme-text);
   font-family: var(--font-display);
-  font-size: var(--text-7);
+  /* On a phone the address has to fit on one line. */
+  font-size: min(var(--text-7), 6.2vw);
   font-weight: 600;
   letter-spacing: -0.035em;
   overflow-wrap: anywhere;
@@ -1070,6 +1071,10 @@
 @media (max-width: 767.98px) {
   .folio-hero .home-hero-title {
     font-size: var(--text-8);
+  }
+
+  .skill-globe span {
+    font-size: var(--text-2);
   }
 
   .folio-contact-card {

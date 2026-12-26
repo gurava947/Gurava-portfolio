@@ -55,6 +55,8 @@
 .home-hero.is-lights {
   display: grid;
   min-height: calc(100svh - var(--header-height));
+  /* Only sideways: on a low screen the tall letters reach past the top of the section. */
+  overflow: clip visible;
   padding: clamp(14px, 2.6svh, 34px) 0 clamp(30px, 3.6vw, 52px);
   background: none;
 }
@@ -181,17 +183,18 @@
   color: var(--theme-text);
 }
 
-/* All discs stand on the same line, because the water is there: the lights are mirrored under it. */
+/* All discs stand on the same line, because the water is there: the lights are mirrored under it.
+   The buttons share a second row, so a label of two lines does not lift its disc. */
 .library-map-discs {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 0 clamp(16px, 4vw, 60px);
-  align-items: end;
 }
 
 .library-disc {
   display: grid;
-  gap: 0;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
   justify-items: center;
 }
 
@@ -199,6 +202,7 @@
   position: relative;
   width: 100%;
   height: clamp(280px, 32vw, 460px);
+  align-self: end;
 }
 
 .library-disc[data-size="small"] .library-disc-lights {
@@ -207,6 +211,7 @@
 
 .library-disc .ui-button {
   position: relative;
+  align-self: start;
   margin-top: clamp(70px, 9vw, 130px);
 }
 

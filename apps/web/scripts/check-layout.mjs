@@ -179,8 +179,8 @@ function inspect({ within, touch }) {
     const stack = document.elementsFromPoint(x, y);
     const places = [stack.indexOf(one.el), stack.indexOf(two.el)].sort((a, b) => a - b);
     if (places[0] < 0) return false;
-    return stack.slice(places[0], places[1]).some((el) => {
-      const style = getComputedStyle(el);
+    // The glass of a menu is drawn by its ::before.
+    return stack.slice(places[0], places[1]).flatMap((el) => [getComputedStyle(el), getComputedStyle(el, "::before")]).some((style) => {
       const alpha = Number(style.backgroundColor.match(/[,/]\s*([\d.]+)\)$/)?.[1] ?? (style.backgroundColor === "transparent" ? 0 : 1));
       return alpha > 0.85 || /blur/.test(style.backdropFilter);
     });
@@ -458,7 +458,7 @@ async function settingsPage(screen) {
           range.selectNodeContents(node);
           return range.getBoundingClientRect();
         };
-        const crossed = [...panel.querySelectorAll("fieldset.ui-row")].filter((row) => {
+        const crossed = [...panel.querySelectorAll("fieldset.ui-row:not(:has(> .visually-hidden))")].filter((row) => {
           const label = box(row.querySelector("legend"));
           return [...row.querySelectorAll("button")].map((button) => button.getBoundingClientRect())
             .some((button) => label.width > 2 && label.right > button.left + 1 && label.left < button.right - 1

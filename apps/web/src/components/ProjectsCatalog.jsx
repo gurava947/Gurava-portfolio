@@ -126,7 +126,7 @@ export default function ProjectsCatalog({ catalog, routeSearch = "", onNavigate,
   ];
 
   return (
-    <main className="lab-main lab-catalog-main">
+    <main id="main" className="lab-main lab-catalog-main">
       <PageHead
         className="lab-catalog-hero"
         gridClassName="lab-catalog-hero-grid"

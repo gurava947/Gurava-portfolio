@@ -13,7 +13,7 @@ import { CARD_STYLE_PRESETS, getActiveCardPresetId, getCardPresetChanges } from 
 import { SITE_SETTINGS } from "./design";
 import { ANIMATION_IDS, MOTION_LEVELS, PALETTES, RANGES } from "./experience";
 import { RAIL_LAYOUTS, RAIL_LIMITS, RAIL_ORIENTATIONS } from "./featureRail";
-import { LAYOUT_AREAS, LAYOUT_PATTERNS, getLayoutPatternsForArea, getPatternAreas } from "./layoutPatterns";
+import { DEFAULT_LAYOUT_SETTINGS, LAYOUT_AREAS, LAYOUT_PATTERNS, getLayoutPatternsForArea, getPatternAreas } from "./layoutPatterns";
 import {
   SHELF_3D_DENSITIES, SHELF_3D_LAYOUT_PRESETS, SHELF_3D_LIMITS, SHELF_3D_MODELS, getShelf3dDensity, getShelf3dLayoutPreset,
 } from "./shelf3d";
@@ -39,6 +39,9 @@ const colour = (path, label, extra) => ({ kind: "colour", path, label, empty: "t
 const fold = (label, note, rows, extra) => ({ kind: "fold", label, note, rows, ...extra });
 // One tap that sets several values. `sets` names them, `active` finds which option they add up to.
 const preset = (id, label, options, extra) => ({ kind: "preset", id, label, options, ...extra });
+
+// One layout wherever it fits. The other places go back to the standard one, or two layouts could be on at once.
+const layoutEverywhere = (id) => ({ ...DEFAULT_LAYOUT_SETTINGS, ...Object.fromEntries(getPatternAreas(id).map((area) => [area, id])) });
 
 /* ---------- Conditions ---------- */
 
@@ -414,10 +417,10 @@ const PAGES = {
       title: "Layouts",
       rows: [
         preset("layoutEverywhere", "The same everywhere it fits", LAYOUT_PATTERNS.map(({ id, label, note }) => ({
-          id, label, note, changes: { layout: Object.fromEntries(getPatternAreas(id).map((area) => [area, id])) },
+          id, label, note, changes: { layout: layoutEverywhere(id) },
         })), {
           look: "pattern",
-          active: ({ layout }) => LAYOUT_PATTERNS.find(({ id }) => getPatternAreas(id).every((area) => layout[area] === id))?.id || "",
+          active: ({ layout }) => LAYOUT_PATTERNS.find(({ id }) => Object.entries(layoutEverywhere(id)).every(([area, value]) => layout[area] === value))?.id || "",
         }),
         ...LAYOUT_AREAS.map((area) => fold(area.label, AREA_NOTES[area.id], [
           choice(`layout.${area.id}`, area.label, getLayoutPatternsForArea(area.id), { look: "pattern", hideLabel: true }),

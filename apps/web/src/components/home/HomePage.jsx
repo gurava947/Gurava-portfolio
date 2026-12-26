@@ -87,7 +87,7 @@ export default function HomePage({
   };
 
   return (
-    <main>
+    <main id="main">
       <SectionHandle sections={sections} />
       <HomeHero
         copy={PORTFOLIO.hero}

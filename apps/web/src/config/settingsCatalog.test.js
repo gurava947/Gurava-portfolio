@@ -61,6 +61,14 @@ describe("settings catalogue", () => {
     });
   });
 
+  it("shows the layout picked last, whichever was on before", () => {
+    const row = ROWS.find(({ id }) => id === "layoutEverywhere");
+    row.options.forEach((before) => row.options.forEach((option) => {
+      const next = withChanges(withChanges(DEFAULT_THEME_SETTINGS, before.changes), option.changes);
+      expect(row.active(next), `${option.id} after ${before.id}`).toBe(option.id);
+    }));
+  });
+
   it("can always reach a row that depends on another value", () => {
     const paths = new Set(ROWS.map(({ path }) => path));
     const check = (row) => {

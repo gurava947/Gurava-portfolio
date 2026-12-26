@@ -14,4 +14,10 @@ describe("CertificatesIndex", () => {
     list.forEach((certificate) => expect(screen.getByRole("heading", { level: 2, name: certificate.courseTitle })).toBeInTheDocument());
     expect(document.body.textContent).not.toMatch(/as supplied/i);
   });
+
+  it("loads the first picture at once and the others when they come near", () => {
+    render(<CertificatesIndex certificates={list} copy={site.certificatesPage} onNavigate={() => {}} />);
+    const loading = screen.getAllByRole("img").map((image) => image.getAttribute("loading"));
+    expect(loading).toEqual(["eager", ...Array(list.length - 1).fill("lazy")]);
+  });
 });

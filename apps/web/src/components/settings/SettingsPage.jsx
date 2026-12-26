@@ -46,7 +46,7 @@ export default function SettingsPage({ site, catalog, theme, projects, previewPr
   };
 
   return (
-    <main className="settings-page">
+    <main id="main" className="settings-page">
       <PageHead
         title={site.profile.cardStudio?.title || "Design settings"}
         lead="Every change shows at once and stays in this browser. To make a design the one all visitors see, copy it."

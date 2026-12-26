@@ -197,6 +197,11 @@
   background: color-mix(in srgb, var(--theme-text) 8%, transparent);
 }
 
+.ui-segments small {
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
 /* The pill. slidingPill.js moves it from the item that was chosen before. */
 [data-chosen="true"] {
   position: relative;

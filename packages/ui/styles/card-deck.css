@@ -226,12 +226,11 @@
   .ui-deck-waiting {
     position: static;
     display: flex;
-    overflow-x: auto;
     width: auto;
     height: auto;
+    flex-wrap: wrap;
     gap: 8px;
     padding: 0 clamp(20px, 4vw, 34px) 22px;
-    overscroll-behavior-x: contain;
   }
 
   .ui-deck-stage .ui-deck-waiting {
@@ -250,7 +249,7 @@
     height: auto;
     min-height: 44px;
     justify-content: center;
-    padding: 8px 18px;
+    padding: 8px 16px;
     border-radius: var(--radius-round);
     box-shadow: none;
   }

@@ -25,7 +25,7 @@ export default function MissingPage({
     [projects, query],
   );
   return (
-    <main className="lab-main">
+    <main id="main" className="lab-main">
       <PageHead
         className="missing-page"
         title={title}

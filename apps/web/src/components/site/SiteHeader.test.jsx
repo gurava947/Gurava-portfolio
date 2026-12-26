@@ -29,7 +29,7 @@ describe("SiteHeader", () => {
   });
 
   it("starts with a link that takes a keyboard past the menu to the page", () => {
-    const { container } = render(<>{header()}<main>The page</main></>);
+    const { container } = render(<>{header()}<main id="main">The page</main></>);
     const skip = screen.getByRole("link", { name: "Skip to content" });
     expect(container.querySelector("a, button")).toBe(skip);
     fireEvent.click(skip);

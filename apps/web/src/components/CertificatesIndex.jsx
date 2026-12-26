@@ -3,7 +3,7 @@ import PageHead from "./site/PageHead";
 
 export default function CertificatesIndex({ certificates, copy, onNavigate, cardEffects = {} }) {
   return (
-    <main className="lab-main lab-certificates-index">
+    <main id="main" className="lab-main lab-certificates-index">
       <PageHead
         className="lab-certificates-hero"
         gridClassName="lab-certificates-hero-grid"
@@ -17,7 +17,7 @@ export default function CertificatesIndex({ certificates, copy, onNavigate, card
       <section className="lab-section lab-certificates-section" aria-label={copy.title}>
         <div className="lab-workspace-wide">
           <div className="lab-certificate-grid">
-            {certificates.map((certificate) => (
+            {certificates.map((certificate, index) => (
               <CertificateCard
                 key={certificate.slug}
                 certificate={certificate}
@@ -25,6 +25,7 @@ export default function CertificatesIndex({ certificates, copy, onNavigate, card
                 onNavigate={onNavigate}
                 fx={cardEffects}
                 headingLevel={2}
+                first={index === 0}
               />
             ))}
           </div>

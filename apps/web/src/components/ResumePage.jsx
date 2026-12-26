@@ -165,7 +165,7 @@ export default function ResumePage({
   };
 
   return (
-    <main className="resume-page" id="top" data-layout={sectionLayout} data-surface={surface}>
+    <main className="resume-page" id="main" data-layout={sectionLayout} data-surface={surface}>
       <PageHead
         className="resume-hero"
         title={RESUME_CONTENT.name}

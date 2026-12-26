@@ -69,7 +69,7 @@ function useShortcuts(onNavigate) {
   }, []);
 }
 
-// Every page has one <main>. It takes the focus itself, so the address keeps no "#main".
+// Every page has one <main id="main">. It takes the focus itself, so the address keeps no "#main".
 function goToContent(event) {
   const main = document.querySelector("main");
   if (!main) return;

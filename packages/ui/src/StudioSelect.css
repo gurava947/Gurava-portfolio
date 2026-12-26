@@ -5,13 +5,10 @@
 }
 
 .studio-select-label {
-  padding-left: 2px;
-  color: var(--theme-muted-text);
-  font-size: var(--text-1);
-  font-weight: 800;
-  letter-spacing: 0.075em;
+  color: var(--theme-text);
+  font-size: var(--text-2);
+  font-weight: 650;
   line-height: 1.2;
-  text-transform: uppercase;
 }
 
 .studio-select-control {

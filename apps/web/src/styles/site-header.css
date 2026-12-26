@@ -29,6 +29,8 @@
   top: 8px;
   left: 8px;
   pointer-events: auto;
+  /* On screen the moment it has the focus. */
+  transition: none;
 }
 
 .site-header .skip-link:not(:focus) {

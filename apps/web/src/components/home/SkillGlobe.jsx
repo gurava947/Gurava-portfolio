@@ -73,7 +73,7 @@ export default function SkillGlobe({ groups, activeGroup, onPick }) {
         const depth = Math.round(near * 50);
         if (depth === shown[index]) return;
         shown[index] = depth;
-        item.style.setProperty("--near", (0.25 + (depth / 50) * 0.75).toFixed(3));
+        item.style.setProperty("--near", (0.08 + (depth / 50) ** 2 * 0.92).toFixed(3));
         item.style.zIndex = String(depth);
       });
     };

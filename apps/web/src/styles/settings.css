@@ -603,6 +603,12 @@
   background: var(--theme-background);
 }
 
+/* The scene fills this box. Behind a page it fills the window instead. */
+.settings-scene > .three-3d-stage {
+  position: absolute;
+  z-index: 0;
+}
+
 .settings-scene > .ui-note {
   padding: var(--space-4);
 }
@@ -737,6 +743,17 @@
 
 .settings-dock :is(.settings-tiles, .settings-tiles.is-design) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Room for the list of sections to stay beside a short section. */
+@media (min-width: 1200px) {
+  .settings-panel {
+    min-height: max(620px, 100svh);
+  }
+}
+
+.settings-page code {
+  color: inherit;
 }
 
 /* ---------- Smaller screens ---------- */

@@ -338,7 +338,7 @@ function KeyTopics({ data, copy }) {
 
 export default function CertificateShowcase({ data, copy, onBack }) {
   return (
-    <main className="certificate-showcase" aria-labelledby="certificate-showcase-title">
+    <main id="main" className="certificate-showcase" aria-labelledby="certificate-showcase-title">
       <div className="container certificate-container">
         <CertificateHeader data={data} copy={copy} onBack={onBack} />
         <PerformanceReport data={data} copy={copy} />
