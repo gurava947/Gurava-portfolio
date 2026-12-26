@@ -1,7 +1,9 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { resolveThree3dPalette } from "../../config/three3d";
 import { useAnimation } from "../../hooks/useAnimation";
-import Three3DStage from "../Three3DStage";
+import { useFirstUse } from "../../hooks/useFirstUse";
+
+const Three3DStage = lazy(() => import("../Three3DStage"));
 
 const isSmall = () => typeof window !== "undefined" && Boolean(window.matchMedia?.("(max-width: 767.98px)")?.matches);
 
@@ -11,11 +13,12 @@ export default function SiteStage({ settings, projects }) {
   const enabled = useAnimation("webgl");
   const morph = useAnimation("morph");
   const particles = useAnimation("particle");
+  const used = useFirstUse();
   const [small] = useState(isSmall);
   const { form, hero, lights } = settings.experience;
   const resting = { orb: "sphere", lights: "halo" }[hero] || "core";
   // With the project lights on, the sculpture is only for the sections that give it a place of its own.
-  // On a phone those are drawn on the page already (ParticleForm.jsx), so the 3D engine stays unloaded.
+  // On a phone the lights draw those already, so the 3D engine stays unloaded.
   const shared = lights !== "off" && particles && form === "auto" && settings.three3d.style === "sculpture";
   const palette = useMemo(() => resolveThree3dPalette(settings.three3d, {
     primary: settings.primary,
@@ -24,17 +27,18 @@ export default function SiteStage({ settings, projects }) {
     mode: settings.mode,
   }), [settings.three3d, settings.primary, settings.secondary, settings.accent, settings.mode]);
 
-  if (!enabled || (shared && small)) return null;
+  if (!enabled || !used || (shared && small)) return null;
   return (
-    <Three3DStage
-      settings={settings.three3d}
-      projects={projects}
-      palette={palette}
-      reducedMotion={settings.reducedMotion}
-      form={form === "auto" && !morph ? resting : form}
-      restBetween={shared}
-      observeSurfaces
-      waitForUse
-    />
+    <Suspense fallback={null}>
+      <Three3DStage
+        settings={settings.three3d}
+        projects={projects}
+        palette={palette}
+        reducedMotion={settings.reducedMotion}
+        form={form === "auto" && !morph ? resting : form}
+        restBetween={shared}
+        observeSurfaces
+      />
+    </Suspense>
   );
 }

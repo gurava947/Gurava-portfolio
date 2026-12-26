@@ -10,40 +10,6 @@ import { setStageForms } from "../utils/stageForms";
 const SURFACE_ROOT_MARGIN = "-45% 0px -45% 0px";
 const SURFACE_RESCAN_MS = 400;
 
-/* The first sign that somebody is using the page. The site-level stage waits for one, so the engine's
-   150KB never competes with the first paint. */
-const FIRST_USE_EVENTS = ["pointermove", "pointerdown", "touchstart", "wheel", "scroll", "keydown"];
-const QUIET_MS = 900;
-
-function useFirstUse(waiting) {
-  const [used, setUsed] = useState(!waiting);
-  useEffect(() => {
-    if (used) return undefined;
-    // Data saver on, or a device with very little memory: the page is complete without the stage.
-    if (navigator.connection?.saveData || navigator.deviceMemory < 2) return undefined;
-    /* Starting the engine is the longest piece of work on the page. It waits for a pause, so the tap or
-       the scroll that woke it is answered first. The project lights draw the shapes until then. */
-    let pause = 0;
-    let idle = 0;
-    const start = () => setUsed(true);
-    const whenQuiet = () => {
-      window.clearTimeout(pause);
-      window.cancelIdleCallback?.(idle);
-      pause = window.setTimeout(() => {
-        if (window.requestIdleCallback) idle = window.requestIdleCallback(start, { timeout: 2000 });
-        else start();
-      }, QUIET_MS);
-    };
-    FIRST_USE_EVENTS.forEach((name) => window.addEventListener(name, whenQuiet, { passive: true }));
-    return () => {
-      window.clearTimeout(pause);
-      window.cancelIdleCallback?.(idle);
-      FIRST_USE_EVENTS.forEach((name) => window.removeEventListener(name, whenQuiet));
-    };
-  }, [used]);
-  return used;
-}
-
 /* The React host for the 3D stage.
 
    Its whole job is to keep the engine out of the page until a style is asked for. While the setting
@@ -59,7 +25,6 @@ export default function Three3DStage({
   className = "",
   observeSurfaces = false,
   surface = null,
-  waitForUse = false,
   form = "auto",
   restBetween = false,
 }) {
@@ -70,8 +35,7 @@ export default function Three3DStage({
      observation and the stats poll — can wait for it instead of racing the dynamic import. */
   const [readyAt, setReadyAt] = useState(0);
   const normalized = normalizeThree3d(settings);
-  const used = useFirstUse(waitForUse);
-  const active = normalized.style !== "off" && used;
+  const active = normalized.style !== "off";
   const latest = useRef(null);
   latest.current = { settings: normalized, projects, palette, reducedMotion, onStats, form, restBetween };
 

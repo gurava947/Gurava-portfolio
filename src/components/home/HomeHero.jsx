@@ -1,7 +1,6 @@
 import { Fragment, lazy, Suspense, useContext } from "react";
 import { ExperienceContext } from "../../hooks/useAnimation";
 import HeroWords from "../HeroWords";
-import ParticleForm from "../motion/ParticleForm";
 import CountUp from "./CountUp";
 import ExternalLink from "./ExternalLink";
 import Typewriter from "./Typewriter";
@@ -10,6 +9,7 @@ import Typewriter from "./Typewriter";
 const HeroFlow = lazy(() => import("./HeroFlow"));
 const HeroStack = lazy(() => import("./HeroStack"));
 const HeroShelves = lazy(() => import("./HeroShelves"));
+const ParticleForm = lazy(() => import("../motion/ParticleForm"));
 
 function HeroTitle({ name: [firstName, lastName] }) {
   return (
@@ -105,7 +105,7 @@ function OrbHero({ copy, links, counts, onNavigate }) {
       <div className="container hero-orb-layout">
         <div className="hero-orb-stage">
           <div className="hero-orb" data-three3d-anchor>
-            <ParticleForm form="sphere" />
+            <Suspense fallback={null}><ParticleForm form="sphere" /></Suspense>
           </div>
           <div className="hero-orb-name">
             <p className="folio-role folio-enter" style={{ "--step": 0 }}>{copy.role}</p>
