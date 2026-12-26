@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  --theme-primary: #6d5ce8;
+  --theme-primary: #6a58e4;
   --theme-secondary: #0891b2;
   --theme-accent: #db2777;
   --theme-background: #f1f5fb;
@@ -18,7 +18,7 @@
   --theme-transition: 240ms ease;
   --theme-card-bg: #ffffff;
   --theme-card-text: #18231d;
-  --theme-card-muted: #66725d;
+  --theme-card-muted: #5e6a55;
   --theme-card-border: #dfe8d9;
   --theme-card-chip-bg: #f4f7ef;
   --theme-card-image-bg: #e9eddf;
@@ -55,7 +55,7 @@
   --theme-on-primary: #ffffff;
   --theme-card-bg: #ffffff;
   --theme-card-text: #18231d;
-  --theme-card-muted: #66725d;
+  --theme-card-muted: #5e6a55;
   --theme-card-border: #dfe8d9;
   --theme-card-chip-bg: #f4f7ef;
   --theme-card-image-bg: #e9eddf;

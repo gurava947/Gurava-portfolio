@@ -31,6 +31,8 @@ const SCREENS = [
 ];
 const PHONE = SCREENS[2];
 const DESKTOP = SCREENS[9];
+// The search on the projects page, in this version and in the one before it.
+const SEARCH = '#catalog-search, main input[role="combobox"]';
 // A phone with "Desktop site" switched on lays the page out about 980px wide.
 const DESKTOP_SITE = { name: "phone asking for the desktop site", width: 980, height: 1960, touch: true };
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -371,7 +373,7 @@ async function journey(screen, slow) {
   await step("search narrows the projects", async () => {
     const count = () => page.locator(".lab-project-card").count();
     const all = await count();
-    await page.locator("#catalog-search").fill("calculator");
+    await page.locator(SEARCH).fill("calculator");
     await page.waitForTimeout(700);
     const some = await count();
     expect(some > 0 && some < all, `${all} cards became ${some}`);
@@ -381,7 +383,7 @@ async function journey(screen, slow) {
     await page.waitForURL("**/projects/*", { timeout: 5000 });
     await page.locator("main h1").first().waitFor({ timeout: 8000 });
     await page.goBack();
-    await page.locator("#catalog-search").waitFor({ timeout: 8000 });
+    await page.locator(SEARCH).waitFor({ timeout: 8000 });
   });
   await step("a certificate opens", async () => {
     await press(nav("/certificates"));
@@ -396,9 +398,9 @@ async function journey(screen, slow) {
     await page.locator("main h1").first().waitFor({ timeout: 8000 });
   });
   await step("a palette can be changed in Settings and undone", async () => {
-    await page.goto(`${origin}/settings`, { waitUntil: "load" });
+    await page.goto(`${origin}/settings?section=colour`, { waitUntil: "load" });
     const primary = () => page.evaluate(() => document.documentElement.style.getPropertyValue("--theme-primary"));
-    await page.locator(".design-panels").waitFor({ state: "attached", timeout: 8000 });
+    await page.locator(".settings-panel, .design-panels").first().waitFor({ state: "attached", timeout: 8000 });
     await page.evaluate(() => document.querySelectorAll("details").forEach((details) => { details.open = true; }));
     const palette = page.getByRole("button", { name: "Emerald" }).first();
     await palette.waitFor({ timeout: 8000 });
@@ -416,141 +418,120 @@ async function journey(screen, slow) {
   await context.close();
 }
 
-// Opens each Settings section, looks for one that moves by itself or slides under the menu, and presses
-// every choice to see that it is taken.
+// Opens each Settings section, looks for one that moves by itself, slides under the menu or puts a label under
+// its options, and presses every choice to see that it is taken.
 async function settingsPage(screen) {
   say(`\n## Settings on ${screen.name}`);
   const { context, page, errors } = await open(screen, { path: "/settings", reducedMotion: "no-preference" });
   const press = (locator) => (screen.touch ? locator.tap({ timeout: 4000 }) : locator.click({ timeout: 4000 }));
-  await page.locator(".card-studio-nav-chip").first().waitFor({ timeout: 15000 });
+  const links = page.locator(".settings-list a");
+  await page.locator("main h1").first().waitFor({ timeout: 15000 });
+  if (!(await links.count())) {
+    say("  this version has the older Settings page, which this check does not read");
+    await context.close();
+    return;
+  }
 
-  const names = await page.locator(".card-studio-nav-chip").evaluateAll((chips) => chips.map((chip) => chip.dataset.section));
-  for (const name of names) {
-    const chip = page.locator(`.card-studio-nav-chip[data-section="${name}"]`);
+  let pressed = 0;
+  for (let index = 0; index < await links.count(); index += 1) {
+    const name = (await links.nth(index).innerText()).trim();
     try {
-      await press(chip);
-      await page.locator(`.card-studio-nav-chip[data-section="${name}"][aria-current]`).waitFor({ timeout: 3000 });
-      await page.waitForTimeout(900);
+      await press(links.nth(index));
+      await page.locator(".settings-panel h2", { hasText: name }).waitFor({ timeout: 4000 });
+      await page.waitForTimeout(1200);
       const seen = await page.evaluate(async () => {
+        const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+        const panel = document.querySelector(".settings-panel-rows");
+        panel.querySelectorAll("details").forEach((details) => { details.open = true; });
+        await wait(700);
         window.scrollBy(0, 260);
-        await new Promise((done) => setTimeout(done, 400));
-        const panel = [...document.querySelectorAll(".card-studio-controls > *")].find((node) => node.offsetHeight);
+        await wait(400);
         const heights = new Set();
         for (let turn = 0; turn < 20; turn += 1) {
           heights.add(Math.round(panel.getBoundingClientRect().height));
-          await new Promise((done) => setTimeout(done, 60));
+          await wait(60);
         }
-        const header = document.querySelector(".site-header").getBoundingClientRect();
-        const nav = document.querySelector(".card-studio-nav").getBoundingClientRect();
-        const crossed = [...panel.querySelectorAll(".card-studio-quick-row")].filter((row) => {
-          const [label, control] = [...row.children].map((node) => {
-            const range = document.createRange();
-            range.selectNodeContents(node);
-            return range.getBoundingClientRect();
-          });
-          return control && label.width && label.right > control.left + 1 && label.bottom > control.top + 1;
-        }).map((row) => row.firstElementChild.textContent);
-        return { heights: [...heights], hidden: Math.round(header.bottom - 8 - nav.top), crossed, height: panel.offsetHeight };
+        const header = document.querySelector(".site-bar").getBoundingClientRect();
+        const list = document.querySelector(".settings-list").getBoundingClientRect();
+        const box = (node) => {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          return range.getBoundingClientRect();
+        };
+        const crossed = [...panel.querySelectorAll("fieldset.ui-row")].filter((row) => {
+          const label = box(row.querySelector("legend"));
+          return [...row.querySelectorAll("button")].map((button) => button.getBoundingClientRect())
+            .some((button) => label.width > 2 && label.right > button.left + 1 && label.left < button.right - 1
+              && label.bottom > button.top + 1 && label.top < button.bottom - 1);
+        }).map((row) => row.querySelector("legend").textContent);
+        const under = list.height && list.top < header.bottom && list.left < header.right ? header.bottom - list.top : 0;
+        return { heights: [...heights], under: Math.round(under), crossed, height: panel.offsetHeight };
       });
       say(`  ${name}: ${seen.height}px tall`);
       if (seen.heights.length > 2) fail(`${screen.name} Settings, ${name}: its height keeps changing: ${seen.heights.join(", ")}`);
-      if (seen.hidden > 2) fail(`${screen.name} Settings, ${name}: the section buttons are ${seen.hidden}px under the menu`);
+      if (seen.under > 2) fail(`${screen.name} Settings, ${name}: the section list is ${seen.under}px under the menu`);
       if (seen.crossed.length) fail(`${screen.name} Settings, ${name}: labels under their options: ${seen.crossed.join(", ")}`);
+
+      const tried = await page.evaluate(async () => {
+        const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+        const stored = () => localStorage.getItem("portfolio-theme-settings");
+        const until = async (test) => {
+          for (let turn = 0; turn < 60; turn += 1) {
+            if (test()) return true;
+            await wait(50);
+          }
+          return false;
+        };
+        const panel = document.querySelector(".settings-panel-rows");
+        const bad = [];
+        let count = 0;
+        const titles = () => [...panel.querySelectorAll("fieldset.ui-row > legend")].map((legend) => legend.textContent);
+        const rowOf = (title) => [...panel.querySelectorAll("fieldset.ui-row")].find((row) => row.querySelector("legend").textContent === title);
+        const choices = (title) => [...(rowOf(title)?.querySelectorAll("button[aria-pressed]") || [])];
+        const chosen = (button) => button?.getAttribute("aria-pressed") === "true";
+        for (const title of titles()) {
+          const first = choices(title).findIndex(chosen);
+          for (let place = 0; place < choices(title).length; place += 1) {
+            if (chosen(choices(title)[place])) continue;
+            const before = stored();
+            const label = choices(title)[place].textContent.trim();
+            choices(title)[place].click();
+            count += 1;
+            if (!(await until(() => chosen(choices(title)[place]) && stored() !== before))) bad.push(`${title}: ${label.slice(0, 40)}`);
+          }
+          // As it was, because one row can decide which others are shown.
+          if (first >= 0) choices(title)[first]?.click();
+          await wait(120);
+        }
+        for (const input of panel.querySelectorAll('input[type="range"], input[role="switch"]')) {
+          if (!input.isConnected) continue;
+          const before = stored();
+          const name = input.getAttribute("aria-label") || input.closest("label")?.textContent || input.id;
+          if (input.type === "range") {
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, input.value === input.max ? input.min : input.max);
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          } else {
+            input.click();
+          }
+          count += 1;
+          if (!(await until(() => stored() !== before))) bad.push(name);
+        }
+        return { count, bad };
+      });
+      pressed += tried.count;
+      if (tried.bad.length) fail(`${screen.name} Settings, ${name}: not taken: ${tried.bad.join(" | ")}`);
     } catch (error) {
       fail(`${screen.name} Settings, ${name}: ${String(error.message).split("\n")[0]}`);
     }
   }
+  say(`  ${pressed} choices pressed`);
 
-  // Every choice: pressed the way a visitor would press it, and read back.
-  const tried = await page.evaluate(async () => {
-    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-    const until = async (test) => {
-      for (let turn = 0; turn < 60; turn += 1) {
-        if (test()) return true;
-        await wait(50);
-      }
-      return false;
-    };
-    const stored = () => localStorage.getItem("portfolio-theme-settings");
-    const bad = [];
-    let count = 0;
-    document.querySelectorAll(".design-panels details").forEach((details) => { details.open = true; });
-    await wait(300);
-    const allRows = () => [...document.querySelectorAll(".design-panels fieldset.ui-row")];
-    const titleOf = (row) => row.querySelector("legend").textContent;
-    for (const listed of allRows()) {
-      const title = titleOf(listed);
-      // A row that another one hid and brought back is a new element.
-      const row = listed.isConnected ? listed : allRows().find((node) => titleOf(node) === title);
-      if (!row) {
-        bad.push(`${title}: the row did not come back`);
-        continue;
-      }
-      const labels = [...row.querySelectorAll("button[aria-pressed]")].map((button) => button.textContent.trim());
-      const first = row.querySelector('button[aria-pressed="true"]')?.textContent.trim();
-      for (const label of labels) {
-        const button = () => [...row.querySelectorAll("button[aria-pressed]")].find((node) => node.textContent.trim() === label);
-        if (!button() || button().getAttribute("aria-pressed") === "true") continue;
-        const before = stored();
-        button().click();
-        count += 1;
-        const taken = await until(() => button()?.getAttribute("aria-pressed") === "true" && stored() !== before);
-        if (!taken) bad.push(`${title}: ${label}`);
-      }
-      // As it was, because one row can decide which others are shown.
-      [...row.querySelectorAll("button[aria-pressed]")].find((node) => node.textContent.trim() === first)?.click();
-      await wait(120);
-    }
-    for (const input of document.querySelectorAll('.design-panels input[type="range"]')) {
-      const before = stored();
-      const next = input.value === input.max ? input.min : input.max;
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, next);
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      count += 1;
-      if (!(await until(() => stored() !== before))) bad.push(`slider ${input.id}`);
-    }
-    for (const input of document.querySelectorAll('.design-panels input[role="switch"]')) {
-      const before = stored();
-      input.click();
-      count += 1;
-      if (!(await until(() => stored() !== before))) bad.push(`switch ${input.closest("label").textContent}`);
-    }
-    return { count, bad };
-  });
-  say(`  ${tried.count} choices for the whole site pressed, ${tried.bad.length} not taken`);
-  if (tried.bad.length) fail(`${screen.name} Settings: not taken: ${tried.bad.join(" | ")}`);
-
-  let pressed = 0;
-  for (const name of names) {
-    const result = await page.evaluate(async (section) => {
-      const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-      document.querySelector(`.card-studio-nav-chip[data-section="${section}"]`).click();
-      await wait(500);
-      const panel = [...document.querySelectorAll(".card-studio-controls > *")].find((node) => node.offsetHeight);
-      const bad = [];
-      let count = 0;
-      const groups = [...panel.querySelectorAll('[role="group"]')];
-      for (const group of groups) {
-        const labels = [...group.querySelectorAll("button[aria-pressed]")].map((button) => button.textContent.trim());
-        for (const label of labels) {
-          const button = () => [...group.querySelectorAll("button[aria-pressed]")].find((node) => node.textContent.trim().replace(/\W+$/, "") === label.replace(/\W+$/, ""));
-          if (!button() || button().disabled || button().getAttribute("aria-pressed") === "true") continue;
-          button().click();
-          count += 1;
-          let taken = false;
-          for (let turn = 0; turn < 40 && !taken; turn += 1) {
-            await wait(40);
-            taken = button()?.getAttribute("aria-pressed") === "true";
-          }
-          if (!taken) bad.push(`${group.getAttribute("aria-label")}: ${label.slice(0, 40)}`);
-        }
-      }
-      return { count, bad };
-    }, name);
-    pressed += result.count;
-    if (result.bad.length) fail(`${screen.name} Settings, ${name}: not taken: ${result.bad.join(" | ")}`);
-  }
-  say(`  ${pressed} choices for cards and pages pressed`);
+  // What was chosen is still there after a reload.
+  const stored = () => page.evaluate(() => localStorage.getItem("portfolio-theme-settings"));
+  const before = await stored();
+  await page.reload({ waitUntil: "load" });
+  await links.first().waitFor({ timeout: 8000 });
+  if ((await stored()) !== before) fail(`${screen.name} Settings: a reload changed the stored design`);
   [...new Set(errors)].forEach((error) => fail(`${screen.name} Settings: ${error}`));
   await context.close();
 }

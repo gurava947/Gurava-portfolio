@@ -18,7 +18,7 @@ import { DEFAULT_THREE_3D, normalizeThree3d } from "./three3d";
 // The colours of the "Signature" palette, which the stylesheets are written with.
 export const MODE_COLORS = {
   dark: { primary: "#f2b441", secondary: "#7fd6cf", accent: "#f0906f", background: "#0a1519" },
-  light: { primary: "#6d5ce8", secondary: "#0891b2", accent: "#db2777", background: "#f1f5fb" },
+  light: { primary: "#6a58e4", secondary: "#0891b2", accent: "#db2777", background: "#f1f5fb" },
 };
 const CARD_COLORS = {
   dark: { paper: "#202822", text: "#eef2e8" },

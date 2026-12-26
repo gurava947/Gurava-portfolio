@@ -69,6 +69,15 @@ function useShortcuts(onNavigate) {
   }, []);
 }
 
+// Every page has one <main>. It takes the focus itself, so the address keeps no "#main".
+function goToContent(event) {
+  const main = document.querySelector("main");
+  if (!main) return;
+  event.preventDefault();
+  main.tabIndex = -1;
+  main.focus();
+}
+
 function ThemeSwitch({ mode, onChange, copy }) {
   // The switch moves on the next frame. The page follows in a transition, because repainting every
   // colour takes a slow phone a few hundred milliseconds.
@@ -131,6 +140,7 @@ export default function SiteHeader({ active = "", site, profile, collections, co
 
   return (
     <header className={`site-header${profileOpen ? scrollState.replace(" is-tucked", "") : scrollState}`} ref={header}>
+      <a className="skip-link ui-button is-primary" href="#main" onClick={goToContent}>Skip to content</a>
       <div className="site-bar">
         <div className="site-identity">
           <button

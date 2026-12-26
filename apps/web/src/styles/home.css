@@ -5,10 +5,12 @@
 .portfolio-home {
   --folio-accent-text: color-mix(in srgb, var(--theme-primary) 62%, var(--theme-text));
   --folio-line: color-mix(in srgb, var(--theme-text) 14%, transparent);
-  --folio-glass: color-mix(in srgb, var(--theme-card-bg) var(--exp-glass-fill, 66%), transparent);
+  /* Dark words need a paler pane than light ones, so light mode lets less of the scene through. */
+  --folio-glass: color-mix(in srgb, var(--theme-card-bg) calc(40% + var(--exp-glass-fill, 66%) * 0.6), transparent);
 }
 
 .theme-dark.portfolio-home {
+  --folio-glass: color-mix(in srgb, var(--theme-card-bg) var(--exp-glass-fill, 66%), transparent);
   --folio-accent-text: var(--theme-primary);
 }
 

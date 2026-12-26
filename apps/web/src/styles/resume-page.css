@@ -352,6 +352,7 @@
   .site-look-layer,
   .three-3d-stage,
   :is(.backdrop-colour, .backdrop-beam, .backdrop-grain, .scroll-progress),
+  :is(.project-lights, .light-label, .settings-dock, .toast-host),
   .lights-rule,
   .page-back,
   .resume-actions,

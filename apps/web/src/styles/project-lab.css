@@ -470,7 +470,7 @@
 
 .lab-card-category {
   background: color-mix(in srgb, var(--lab-card-accent) 14%, transparent);
-  color: color-mix(in srgb, var(--lab-card-accent) 78%, currentColor);
+  color: color-mix(in srgb, var(--lab-card-accent) 62%, currentColor);
 }
 
 .lab-card-heading h3 {
@@ -549,22 +549,22 @@
   }
 
   .lab-project-card:hover .lab-card-open-cue {
-    border-color: var(--lab-card-accent);
-    background: var(--lab-card-accent);
-    color: #ffffff;
+    border-color: var(--chosen);
+    background: var(--chosen);
+    color: var(--on-chosen);
     transform: translateX(3px);
   }
 }
 
 .lab-project-card:focus-within {
   box-shadow:
-    var(--portfolio-card-hover-shadow, 0 18px 40px rgb(24 35 29 / 15%)), 0 0 0 3px color-mix(in srgb, var(--lab-card-accent) 40%, transparent);
+    var(--portfolio-card-hover-shadow, 0 18px 40px rgb(24 35 29 / 15%)), 0 0 0 3px var(--focus-ring);
 }
 
 .lab-project-card:focus-within .lab-card-open-cue {
-  border-color: var(--lab-card-accent);
-  background: var(--lab-card-accent);
-  color: #ffffff;
+  border-color: var(--chosen);
+  background: var(--chosen);
+  color: var(--on-chosen);
 }
 
 .lab-card-link:focus-visible {

@@ -26,7 +26,7 @@ export const PALETTES = {
   signature: {
     label: "Signature",
     dark: { primary: "#f2b441", secondary: "#7fd6cf", accent: "#f0906f", background: "#0a1519" },
-    light: { primary: "#6d5ce8", secondary: "#0891b2", accent: "#db2777", background: "#f1f5fb" },
+    light: { primary: "#6a58e4", secondary: "#0891b2", accent: "#db2777", background: "#f1f5fb" },
   },
   indigo: {
     label: "Indigo beam",
@@ -197,14 +197,17 @@ export function resolvePalette(experience, mode) {
   const ink = dark ? "#ffffff" : "#000000";
   const paper = dark ? "#000000" : "#ffffff";
   const background = untilReadable(picked.background, dark ? "#aabfc0" : "#526176", paper, 5.5);
-  const primary = untilReadable(picked.primary, background, ink, 4.6);
+  const cardBackground = dark ? mixHex(background, "#ffffff", 0.07) : "#ffffff";
+  // A coloured word stands on the page and on cards, so it is measured on the lighter of the two in dark mode.
+  const behind = dark ? cardBackground : background;
+  const primary = untilReadable(picked.primary, behind, ink, dark ? 5.4 : 4.6);
   return {
     primary,
-    secondary: untilReadable(picked.secondary, background, ink, 4.6),
-    accent: untilReadable(picked.accent, background, ink, 4.6),
+    secondary: untilReadable(picked.secondary, behind, ink, 4.6),
+    accent: untilReadable(picked.accent, behind, ink, 4.6),
     background,
     onPrimary: contrastRatio("#ffffff", primary) >= 4.5 ? "#ffffff" : "#100d06",
-    cardBackground: dark ? mixHex(background, "#ffffff", 0.07) : "#ffffff",
+    cardBackground,
     cardChip: mixHex(background, dark ? "#ffffff" : "#000000", dark ? 0.12 : 0.03),
     cardBorder: mixHex(background, dark ? "#ffffff" : "#000000", dark ? 0.2 : 0.1),
   };
@@ -240,7 +243,7 @@ export function getExperienceVariables(value) {
     "--exp-grain": String(settings.grain / 100),
     "--exp-space": String(SPACE[settings.space]),
     "--exp-corners": `${settings.corners}px`,
-    "--exp-glass-fill": `${Math.round(96 - settings.glass * 0.5)}%`,
+    "--exp-glass-fill": `${Math.round(96 - settings.glass * 0.4)}%`,
     "--exp-glass-blur": `${Math.round(settings.glass * 0.24)}px`,
     "--exp-text-size": `${settings.textSize}%`,
   };

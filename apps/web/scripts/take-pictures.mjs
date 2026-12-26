@@ -8,6 +8,7 @@ import { chromium } from "playwright-core";
 
 const origin = process.argv[2] || "http://127.0.0.1:4180";
 const PHONE = { name: "phone", width: 390, height: 844, touch: true };
+const TABLET = { name: "tablet", width: 768, height: 1024, touch: true };
 const DESKTOP = { name: "desktop", width: 1440, height: 900 };
 
 // Each stop is the part of the page to bring to the middle of the screen; "top" is the page as it opens.
@@ -24,7 +25,13 @@ const STOPS = [
   [DESKTOP, "/resume", ["top"]],
   [PHONE, "/certificates/programming-foundations-with-python", ["top"]],
   [PHONE, "/settings", ["top"]],
+  [PHONE, "/settings?section=colour", ["top", ".settings-panel-rows"]],
   [DESKTOP, "/settings", ["top"]],
+  [DESKTOP, "/settings?section=light", ["top"]],
+  [DESKTOP, "/settings?section=cards", ["top", ".settings-panel-rows"]],
+  [TABLET, "/", ["top", "#projects"]],
+  [TABLET, "/projects", ["top"]],
+  [TABLET, "/settings?section=type", ["top"]],
   [PHONE, "/no-such-page", ["top"]],
 ];
 

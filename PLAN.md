@@ -74,7 +74,7 @@ Written 2026-12-26 on `main` at `a0a7e16`. Approved the same day with "Ok to sta
 | P-30 | `/preview.html` | Runs one React project inside P-18 | Empty page with the project | None found | No change. It must stay separate from the site's styles | Kept as it is |
 | P-31 | `/playground/` | Python editor inside P-17 | Ready-built app with its own theme | Built elsewhere, so its look can only be set to light or dark | No change inside. New frame around it | Kept as it is |
 | P-32 | `/api/health`, `/portfolio`, `/projects`, `/projects/:id`, `/categories`, `/settings` (read and write) | Local server with a database | JSON | Used only when run on your computer. The live site does not call it | Moves to `apps/api`, same addresses | Done (moved in Phase 2) |
-| P-33 | Printed resume and PDF | Paper version | Print styles and a PDF file | None found | Keep. Check both after the resume changes | To do |
+| P-33 | Printed resume and PDF | Paper version | Print styles and a PDF file | None found | Keep. Check both after the resume changes | Done |
 
 ## 2. Features
 
@@ -141,7 +141,7 @@ Written 2026-12-26 on `main` at `a0a7e16`. Approved the same day with "Ok to sta
 | F-57 | Home page texts and links in one file | `data/portfolio.js` | Works | Keep. New texts go here too | Done |
 | F-58 | Local server: seven addresses, database, write protection, request limits | `backend/` (25 files) | Works, 26 tests pass | Moves to `apps/api` | Done (moved in Phase 2) |
 | F-59 | Builds the project list, pictures and records from the sources | `scripts/build-catalog.mjs`, `catalog/`, `python-projects/` | Works | Moves to `packages/catalog` | Done (moved in Phase 2) |
-| F-60 | Checks on every pull request: tests, speed limits, security, layout, taps, pictures | `.github/workflows/`, `scripts/` | Works. There is no lint check | Add lint. Add a check that every setting survives a reload | To do |
+| F-60 | Checks on every pull request: tests, speed limits, security, layout, taps, pictures | `.github/workflows/`, `scripts/` | Works. There is no lint check | Add lint. Add a check that every setting survives a reload | Done |
 | F-61 | Search engine and sharing data | `index.html`, `public/robots.txt`, `public/sitemap.xml`, `public/llms.txt`, `public/og-image.png` | Works | Keep | Kept as it is |
 
 ## 3. Settings

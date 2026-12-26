@@ -173,7 +173,7 @@
 
 .lab-project-card[data-card-layout="editorial"]::after {
   grid-area: index;
-  color: color-mix(in srgb, var(--lab-card-accent) 72%, var(--theme-muted-text));
+  color: color-mix(in srgb, var(--lab-card-accent) 62%, var(--theme-text));
   font-family: var(--font-code);
   font-size: var(--text-1);
   font-weight: 600;
@@ -209,7 +209,7 @@
 }
 
 .lab-project-card[data-card-layout="editorial"] .lab-card-category {
-  color: color-mix(in srgb, var(--lab-card-accent) 80%, currentColor);
+  color: color-mix(in srgb, var(--lab-card-accent) 62%, currentColor);
 }
 
 .lab-project-card[data-card-layout="editorial"] .lab-card-heading h3 {

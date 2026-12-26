@@ -28,6 +28,15 @@ describe("SiteHeader", () => {
     expect(links.filter((link) => link.getAttribute("aria-current") === "page")).toEqual([links[0]]);
   });
 
+  it("starts with a link that takes a keyboard past the menu to the page", () => {
+    const { container } = render(<>{header()}<main>The page</main></>);
+    const skip = screen.getByRole("link", { name: "Skip to content" });
+    expect(container.querySelector("a, button")).toBe(skip);
+    fireEvent.click(skip);
+    expect(screen.getByRole("main")).toHaveFocus();
+    expect(window.location.hash).toBe("");
+  });
+
   it("opens a page with its keyboard shortcut, but not while someone is typing", () => {
     const onNavigate = vi.fn();
     render(<>{header({ onNavigate })}<input aria-label="Search" /></>);

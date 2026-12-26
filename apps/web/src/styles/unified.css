@@ -50,7 +50,7 @@
 .load-spinner {
   --spinner-size: 28px;
   --spinner-stroke: 2.5px;
-  --spinner-tone: var(--theme-primary, #6d5ce8);
+  --spinner-tone: var(--theme-primary, #6a58e4);
   display: inline-flex;
   flex-direction: column;
   align-items: center;

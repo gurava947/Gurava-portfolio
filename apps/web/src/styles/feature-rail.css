@@ -28,7 +28,7 @@
 }
 
 .feature-rail-scroller:focus-visible {
-  outline: 2px solid var(--theme-primary, #6d5ce8);
+  outline: 2px solid var(--theme-primary, #6a58e4);
   outline-offset: 4px;
   border-radius: var(--radius-3);
 }
@@ -106,7 +106,7 @@
 
 .feature-rail.is-grid .feature-rail-scroller {
   display: grid;
-  grid-template-columns: var(--rail-grid, repeat(auto-fill, minmax(300px, 1fr)));
+  grid-template-columns: var(--rail-grid, repeat(auto-fill, minmax(min(300px, 100%), 1fr)));
   overflow: visible;
   scroll-snap-type: none;
 }
@@ -192,11 +192,11 @@
 
 .feature-rail-dot[aria-current="true"]::before {
   width: 22px;
-  background: var(--theme-primary, #6d5ce8);
+  background: var(--theme-primary, #6a58e4);
 }
 
 .feature-rail-dot:focus-visible {
-  outline: 2px solid var(--theme-primary, #6d5ce8);
+  outline: 2px solid var(--theme-primary, #6a58e4);
   outline-offset: 3px;
 }
 

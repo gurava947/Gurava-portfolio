@@ -22,6 +22,23 @@
   pointer-events: none;
 }
 
+/* Only a keyboard finds this: it waits above the screen until the first Tab. */
+.site-header .skip-link {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  left: 8px;
+  pointer-events: auto;
+}
+
+.site-header .skip-link:not(:focus) {
+  transform: translate3d(0, -200%, 0);
+}
+
+main:focus {
+  outline: none;
+}
+
 .site-bar {
   position: relative;
   display: flex;

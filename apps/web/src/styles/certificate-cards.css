@@ -216,8 +216,8 @@
 
 .lab-certificate-seal {
   background:
-    radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--theme-primary) 92%, #ffffff), color-mix(in srgb, var(--theme-primary) 68%, #0b1310));
-  color: #ffffff;
+    radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--theme-primary) 92%, #ffffff), color-mix(in srgb, var(--theme-primary) 84%, #0b1310));
+  color: var(--theme-on-primary);
   box-shadow: 0 8px 20px color-mix(in srgb, var(--theme-primary) 34%, transparent);
 }
 

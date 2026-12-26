@@ -29,7 +29,7 @@ a:focus-visible,
 summary:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--theme-primary, #6d5ce8) 70%, var(--theme-text, #172033));
+  outline: 3px solid color-mix(in srgb, var(--theme-primary, #6a58e4) 70%, var(--theme-text, #172033));
   outline-offset: 3px;
 }
 
