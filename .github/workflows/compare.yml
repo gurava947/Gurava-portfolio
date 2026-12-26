@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         version: [before, after]
-        check: [mobile speed, desktop speed, layout]
+        check: [mobile speed, desktop speed, layout, smoothness]
     env:
       # The runner has Chrome installed already.
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
@@ -55,7 +55,7 @@ jobs:
           curl --silent --retry 20 --retry-connrefused --retry-delay 1 --output /dev/null http://127.0.0.1:4180/
 
       - name: Measure speed
-        if: matrix.check != 'layout'
+        if: endsWith(matrix.check, 'speed')
         working-directory: tools
         run: |
           urls=""
@@ -73,3 +73,11 @@ jobs:
           npm install --no-save --no-package-lock --ignore-scripts --prefix .checks playwright-core@1 axe-core@4
           mv .checks/node_modules node_modules
           node scripts/check-layout.mjs http://127.0.0.1:4180
+
+      - name: Measure frames while scrolling
+        if: matrix.check == 'smoothness'
+        working-directory: tools
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --prefix .checks playwright-core@1
+          mv .checks/node_modules node_modules
+          node scripts/measure-frames.mjs http://127.0.0.1:4180

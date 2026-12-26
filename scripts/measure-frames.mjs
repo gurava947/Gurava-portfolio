@@ -1,0 +1,152 @@
+// Scrolls a running build the way a visitor would and reports how long each frame takes to make.
+//
+//   npm install --no-save playwright-core@1
+//   node scripts/serve-dist.mjs dist 4180 &
+//   node scripts/measure-frames.mjs http://127.0.0.1:4180
+//
+// A test browser shows 60 frames a second at most, so a 90, 120 or 144 Hz screen cannot be seen in it.
+// Two things can be measured instead: how many frames a second the page reaches with that limit taken
+// off, and how much work one frame takes. A frame has 11.1 ms at 90 Hz, 8.3 at 120 and 6.9 at 144.
+
+import { appendFileSync } from "node:fs";
+import { chromium } from "playwright-core";
+
+const origin = process.argv[2] || "http://127.0.0.1:4180";
+const RATES = [60, 90, 120, 144];
+const PHONE = { name: "phone", width: 390, height: 844, touch: true };
+const DESKTOP = { name: "desktop", width: 1440, height: 900 };
+const CASES = [
+  { screen: PHONE, path: "/", slow: 1 },
+  { screen: PHONE, path: "/", slow: 4 },
+  { screen: PHONE, path: "/projects", slow: 1 },
+  { screen: DESKTOP, path: "/", slow: 1 },
+];
+const UNLIMITED = ["--disable-frame-rate-limit", "--disable-gpu-vsync"];
+const MEASURED_MS = 4000;
+// Main-thread steps of one frame, then the work of the other threads.
+const STEPS = ["FireAnimationFrame", "UpdateLayoutTree", "Layout", "PrePaint", "Paint", "Layerize", "Commit", "RasterTask", "GPUTask"];
+
+const lines = [];
+const say = (text) => {
+  lines.push(text);
+  console.log(text);
+};
+
+async function open(browser, { screen, path, slow }) {
+  const context = await browser.newContext({
+    viewport: { width: screen.width, height: screen.height },
+    hasTouch: Boolean(screen.touch),
+    isMobile: Boolean(screen.touch),
+    deviceScaleFactor: screen.touch ? 2 : 1,
+    reducedMotion: "no-preference",
+  });
+  // The opening plays once per visit and covers the page while it does.
+  await context.addInitScript(() => {
+    try { sessionStorage.setItem("portfolio-intro-seen", "1"); } catch { /* Storage is off. */ }
+  });
+  const page = await context.newPage();
+  const session = await context.newCDPSession(page);
+  if (slow > 1) await session.send("Emulation.setCPUThrottlingRate", { rate: slow });
+  await page.goto(origin + path, { waitUntil: "load" });
+  await page.waitForSelector("main h1, main h2", { timeout: 20000 });
+  await page.waitForTimeout(1500);
+  return { context, page, session };
+}
+
+// Four seconds of steady scrolling, after a first short one that wakes up whatever waits for use.
+async function scroll({ page, session }, screen) {
+  const speed = 1000;
+  const gesture = (distance) => session.send("Input.synthesizeScrollGesture", {
+    x: Math.round(screen.width / 2),
+    y: Math.round(screen.height / 2),
+    yDistance: -distance,
+    speed,
+    preventFling: true,
+    gestureSourceType: screen.touch ? "touch" : "mouse",
+  });
+  await gesture(300);
+  await page.waitForTimeout(2500);
+  await page.evaluate(() => {
+    window.frameTimes = [];
+    let last = 0;
+    const tick = (now) => {
+      if (last) window.frameTimes.push(now - last);
+      last = now;
+      window.frameLoop = requestAnimationFrame(tick);
+    };
+    window.frameLoop = requestAnimationFrame(tick);
+  });
+  await gesture((speed * MEASURED_MS) / 1000);
+  return page.evaluate(() => {
+    cancelAnimationFrame(window.frameLoop);
+    return window.frameTimes;
+  });
+}
+
+const nameOf = ({ screen, path, slow }) => `${screen.name} ${path}${slow > 1 ? `, processor ${slow}x slower` : ""}`;
+
+async function reach() {
+  say("\n## Frames a second with the browser's own limit taken off");
+  say(`| page | frames a second | ${RATES.map((rate) => `fit ${rate} Hz`).join(" | ")} | 95th percentile | slowest |`);
+  say(`|---|---|${RATES.map(() => "---|").join("")}---|---|`);
+  const browser = await chromium.launch({ channel: "chrome", args: UNLIMITED });
+  for (const item of CASES) {
+    const opened = await open(browser, item);
+    const times = (await scroll(opened, item.screen)).sort((a, b) => a - b);
+    const total = times.reduce((sum, value) => sum + value, 0);
+    const fit = RATES.map((rate) => `${Math.round((times.filter((value) => value <= 1000 / rate + 0.3).length / times.length) * 100)}%`);
+    say(`| ${nameOf(item)} | ${(times.length / (total / 1000)).toFixed(0)} | ${fit.join(" | ")} | ${times[Math.floor(times.length * 0.95)].toFixed(1)} ms | ${times.at(-1).toFixed(0)} ms |`);
+    await opened.context.close();
+  }
+  await browser.close();
+}
+
+async function work() {
+  say("\n## Work in one frame, in ms (the first number is everything on the page's main thread)");
+  say(`| page | frames | main thread | ${STEPS.join(" | ")} |`);
+  say(`|---|---|---|${STEPS.map(() => "---|").join("")}`);
+  const scripts = [];
+  const browser = await chromium.launch({ channel: "chrome" });
+  for (const item of CASES) {
+    const opened = await open(browser, item);
+    await opened.session.send("Profiler.enable");
+    await browser.startTracing(opened.page, { categories: ["devtools.timeline", "disabled-by-default-devtools.timeline", "toplevel"] });
+    await opened.session.send("Profiler.start");
+    const times = await scroll(opened, item.screen);
+    const { profile } = await opened.session.send("Profiler.stop");
+    const { traceEvents } = JSON.parse((await browser.stopTracing()).toString());
+    // The recording also holds the short first scroll and the pause after it, so only its end counts.
+    const lastFrame = traceEvents.reduce((latest, event) => (event.name === "FireAnimationFrame" ? Math.max(latest, event.ts) : latest), 0);
+    const from = lastFrame - times.reduce((sum, value) => sum + value, 0) * 1000;
+    const main = new Set(traceEvents
+      .filter((event) => event.name === "thread_name" && event.args?.name === "CrRendererMain")
+      .map((event) => `${event.pid}:${event.tid}`));
+    const spent = new Map();
+    traceEvents.forEach((event) => {
+      if (event.ph !== "X" || event.ts < from) return;
+      const name = event.name === "RunTask" && main.has(`${event.pid}:${event.tid}`) ? "main" : event.name;
+      spent.set(name, (spent.get(name) || 0) + event.dur / 1000);
+    });
+    const each = (name) => ((spent.get(name) || 0) / times.length).toFixed(2);
+    say(`| ${nameOf(item)} | ${times.length} | ${each("main")} | ${STEPS.map(each).join(" | ")} |`);
+
+    const nodes = new Map(profile.nodes.map((node) => [node.id, node.callFrame]));
+    const self = new Map();
+    profile.samples.forEach((id, index) => {
+      const { functionName, url, lineNumber, columnNumber } = nodes.get(id);
+      if (!url.startsWith("http")) return;
+      const key = `${url.split("/").at(-1)} ${functionName || "(unnamed)"} ${lineNumber + 1}:${columnNumber}`;
+      self.set(key, (self.get(key) || 0) + profile.timeDeltas[index] / 1000);
+    });
+    const top = [...self].sort((a, b) => b[1] - a[1]).slice(0, 8);
+    scripts.push(`${nameOf(item)}: ${top.map(([key, ms]) => `${key} ${ms.toFixed(0)} ms`).join("; ")}`);
+    await opened.context.close();
+  }
+  await browser.close();
+  say("\nMost script time over the whole recording:");
+  scripts.forEach((line) => say(`- ${line}`));
+}
+
+await reach();
+await work();
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n`);
