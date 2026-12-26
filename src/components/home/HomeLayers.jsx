@@ -1,8 +1,9 @@
-import { useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ExperienceContext, useAnimation } from "../../hooks/useAnimation";
 import { readStageForms, subscribeStageForms } from "../../utils/stageForms";
-import ParticleForm from "../motion/ParticleForm";
 import SplitWords from "./SplitWords";
+
+const ParticleForm = lazy(() => import("../motion/ParticleForm"));
 
 // The layers of an app, one card each, with a particle shape beside them that turns into each layer in
 // turn. While the section is pinned, scrolling moves through the cards: the invisible marks are spread
@@ -41,7 +42,7 @@ export default function HomeLayers({ copy }) {
       <div className="layer-tour-view">
         <div className="container layer-tour-grid">
           <div className="layer-tour-shape" data-three3d-anchor data-lights={lit && !inScene ? "form" : undefined} data-lights-text={layers[active].form}>
-            {!lit && <ParticleForm form={layers[active].form} count={900} />}
+            {!lit && <Suspense fallback={null}><ParticleForm form={layers[active].form} count={900} /></Suspense>}
           </div>
           <div className="layer-tour-main">
             <header className="folio-heading">

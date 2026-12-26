@@ -11,6 +11,28 @@
   background: var(--nav-fill);
 }
 
+/* The lights move behind the menu, so a blur there is made again on every frame. A phone, and any device
+   that runs short of time (lights/engine.js), gets a nearly solid menu instead. */
+:root[data-glass="flat"] .portfolio-nav.is-matched {
+  --nav-fill: color-mix(in srgb, var(--theme-card-bg) 95%, transparent);
+}
+
+:root[data-glass="flat"] .navbar.portfolio-nav.is-matched > .container.portfolio-nav-inner {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (max-width: 767.98px) {
+  :root:not([data-exp-palette="classic"]) .portfolio-nav.is-matched {
+    --nav-fill: color-mix(in srgb, var(--theme-card-bg) 95%, transparent);
+  }
+
+  :root:not([data-exp-palette="classic"]) .navbar.portfolio-nav.is-matched > .container.portfolio-nav-inner {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 :root:not([data-exp-palette="classic"]) .navbar.portfolio-nav.is-matched > .container.portfolio-nav-inner::before {
   background: linear-gradient(120deg, color-mix(in srgb, var(--theme-primary) 60%, transparent), transparent 34%, transparent 66%, color-mix(in srgb, var(--theme-accent) 50%, transparent));
 }

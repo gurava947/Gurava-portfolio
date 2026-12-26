@@ -5,7 +5,7 @@ import {
   MAX_INSTANCES,
   MAX_PIXEL_RATIO,
   STAGE_PAGE_INK,
-  THREE_3D_GOVERNOR,
+  THREE_3D_LEVELS,
   THREE_3D_LIMITS,
   THREE_3D_STYLES,
   THREE_3D_STYLE_OPTIONS,
@@ -315,21 +315,20 @@ describe("the guarded stage palette", () => {
 });
 
 describe("the frame-rate governor", () => {
-  it("asks for a frame budget derived from the display, not assumed", () => {
-    // Two frames at the measured refresh period, so a 60Hz screen starts degrading at ~33ms and a
-    // 120Hz screen at ~17ms, and neither is allowed to ask for less than a frame's worth of slack.
-    // Over a quarter late on every frame is where scrolling starts to look rough.
-    expect(THREE_3D_GOVERNOR.targetMultiplier).toBe(1.25);
-    expect(THREE_3D_GOVERNOR.minTargetFrameMs).toBeCloseTo(1000 / 60, 1);
-    expect(THREE_3D_GOVERNOR.maxTargetFrameMs).toBe(33);
+  it("starts from everything and gives up a little more at each level", () => {
+    expect(THREE_3D_LEVELS[0]).toEqual({ density: 1, pixels: 1, every: 1 });
+    THREE_3D_LEVELS.slice(1).forEach((level, index) => {
+      const before = THREE_3D_LEVELS[index];
+      const work = ({ density, pixels, every }) => (density * pixels * pixels) / every;
+      expect(work(level)).toBeLessThan(work(before));
+    });
   });
 
   it("leaves the stage somewhere it can still read as a stage", () => {
-    expect(THREE_3D_GOVERNOR.floor).toBeGreaterThan(0.3);
-    expect(THREE_3D_GOVERNOR.floor).toBeLessThan(1);
-    expect(THREE_3D_GOVERNOR.ceiling).toBe(1);
-    expect(THREE_3D_GOVERNOR.step).toBeGreaterThan(0);
-    expect(THREE_3D_GOVERNOR.settleMs).toBeGreaterThan(0);
+    const last = THREE_3D_LEVELS.at(-1);
+    expect(last.density).toBeGreaterThan(0.3);
+    expect(last.pixels).toBeGreaterThanOrEqual(0.75);
+    expect(last.every).toBeLessThanOrEqual(3);
   });
 
   it("is on by default and off is a setting, not a missing value", () => {

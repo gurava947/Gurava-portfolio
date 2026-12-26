@@ -25,7 +25,6 @@ import { LoadSpinner } from "./components/LoadSpinner";
 import ProjectCard from "./components/ProjectCard";
 import GlassFolderCard from "./components/ui/GlassFolderCard";
 import CollectionCredits from "./components/ui/CollectionCredits";
-import FooterContactWindows from "./components/FooterContactWindows";
 import LibraryMap from "./components/home/LibraryMap";
 import NameGame from "./components/home/NameGame";
 import Backdrop from "./components/motion/Backdrop";
@@ -61,6 +60,7 @@ const ExperienceStudio = lazy(() => import("./components/design/ExperienceStudio
 const DesignDock = lazy(() => import("./components/design/DesignDock"));
 const CardStudio = lazy(() => import("./components/CardStudio"));
 const HomeCertificates = lazy(() => import("./components/home/HomeCertificates"));
+const FooterContactWindows = lazy(() => import("./components/FooterContactWindows"));
 const ProfilePopover = lazy(() => import("./components/ProfilePopover"));
 
 function RouteFallback({ loader }) {
@@ -265,15 +265,19 @@ function SiteFooter({ site, onNavigate }) {
         <a className="back-to-top" href="/settings" onClick={(event) => onNavigate(event, "/settings")}>Design settings</a>
         <button type="button" className="back-to-top" onClick={scrollToTop}>{copy.backToTop}</button>
       </div>
-      <FooterContactWindows
-        items={contactWindowItems}
-        openIds={openContactIds}
-        minimizedIds={minimizedContactIds}
-        onOpen={openContact}
-        onClose={closeContact}
-        onMinimize={minimizeContact}
-        onNavigate={onNavigate}
-      />
+      {openContactIds.length > 0 && (
+        <Suspense fallback={null}>
+          <FooterContactWindows
+            items={contactWindowItems}
+            openIds={openContactIds}
+            minimizedIds={minimizedContactIds}
+            onOpen={openContact}
+            onClose={closeContact}
+            onMinimize={minimizeContact}
+            onNavigate={onNavigate}
+          />
+        </Suspense>
+      )}
     </footer>
   );
 }

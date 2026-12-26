@@ -216,29 +216,3 @@ describe("Three3DStage", () => {
     expect(surfaceSeen).toEqual([]);
   });
 });
-
-describe("Three3DStage while it waits for the first use", () => {
-  it("starts in the first pause after a scroll or a tap, not during it", async () => {
-    vi.useFakeTimers();
-    try {
-      const { container } = render(
-        <Three3DStage settings={stageSettings({ style: "sculpture" })} projects={projects} palette={palette} waitForUse />,
-      );
-      await vi.advanceTimersByTimeAsync(5000);
-      expect(container.querySelector("canvas")).toBeNull();
-
-      window.dispatchEvent(new Event("scroll"));
-      await vi.advanceTimersByTimeAsync(700);
-      window.dispatchEvent(new Event("pointerdown"));
-      await vi.advanceTimersByTimeAsync(700);
-      expect(container.querySelector("canvas")).toBeNull();
-
-      await act(async () => { await vi.advanceTimersByTimeAsync(400); });
-      expect(container.querySelector("canvas")).not.toBeNull();
-      // Moves the pretend clock on by itself.
-      await act(async () => { await vi.waitFor(() => expect(createStage).toHaveBeenCalledTimes(1)); });
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-});

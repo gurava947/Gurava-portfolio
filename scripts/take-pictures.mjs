@@ -15,6 +15,7 @@ const HOME = ["top", "#stack", "#about .folio-about-text", ".kinetic", ".folio-s
 const STOPS = [
   [PHONE, "/", HOME],
   [DESKTOP, "/", HOME],
+  [{ ...PHONE, name: "phone-light", light: true }, "/", ["top", "#stack", ".library-map-discs", ".game-field"]],
   [PHONE, "/projects", ["top", ".lab-catalog-summary"]],
   [DESKTOP, "/projects", ["top"]],
   [PHONE, "/projects/python-three-hashes", ["top"]],
@@ -103,6 +104,7 @@ for (const [screen, path, stops] of STOPS) {
   const label = `${screen.name}${path === "/" ? "-home" : path.replace(/\W+/g, "-")}`;
   report(page, label);
   await page.goto(origin + path, { waitUntil: "load" });
+  if (screen.light) await page.getByRole("button", { name: /light/i }).first().click();
   await page.waitForTimeout(4500);
   for (const [index, stop] of stops.entries()) {
     if (stop !== "top") {

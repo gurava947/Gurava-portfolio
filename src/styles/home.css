@@ -30,6 +30,13 @@
   .folio-glass {
     backdrop-filter: blur(var(--exp-glass-blur, 14px)) saturate(130%);
   }
+
+  /* So does any device that turns out to be short of time (lights/engine.js). The game box stays as it is:
+     the lights behind it write the name. */
+  :root[data-glass="flat"] .folio-glass:not(.game-field) {
+    background: color-mix(in srgb, var(--theme-card-bg) 90%, transparent);
+    backdrop-filter: none;
+  }
 }
 
 /* A soft light that follows the pointer across a card. */
@@ -825,8 +832,8 @@
   color: var(--folio-accent-text);
 }
 
-/* The practice library sits on the same ground as the sections above it. */
-.theme-dark.portfolio-home :is(.home-collections-section, .home-featured-section) {
+/* The practice library sits on the same ground as the sections above it, or it would cover the lights. */
+.portfolio-home:is(.theme-dark, .theme-light) :is(.home-collections-section, .home-featured-section) {
   background: transparent;
 }
 

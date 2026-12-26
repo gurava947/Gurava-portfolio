@@ -3,9 +3,15 @@
 // formations they fly. Every light is a small mass on a spring, stepped by real elapsed time, so the
 // movement has the same speed on a 60 Hz and a 120 Hz screen.
 
-import { buildFormation, mixOrder } from "./formations";
+import { createFrameGovernor } from "../utils/frameGovernor";
+import { buildFormation, isReady, mixOrder } from "./formations";
+import { createPainter, PER_SPOT } from "./painter";
 
-const MOST_PIXELS = 2;
+// Pixels per CSS pixel. The picture gets coarser when the screen has to wait for it (frameGovernor.js).
+// The lights are soft, so more than one and a half pixels cost time without looking any sharper.
+const SHARPNESS = [1.5, 1.25, 1];
+// One level further, the cards and the menu also stop blurring what moves behind them (lights.css).
+const PLAIN_GLASS_AFTER_MS = 1500;
 const STEP = 1 / 90;
 const CALM_INTERVAL = 30;
 const SCAN_INTERVAL = 350;
@@ -14,22 +20,6 @@ const NEAR = 24;
 const LENS = 900;
 
 const TONES = { python: 0, responsive: 1, static: 2 };
-
-// A soft disc with a bright middle. Drawing a picture is much cheaper than drawing a gradient each time.
-function paintLight(color, dark) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 64;
-  canvas.height = 64;
-  const context = canvas.getContext("2d");
-  const glow = context.createRadialGradient(32, 32, 0, 32, 32, 32);
-  glow.addColorStop(0, dark ? "#ffffff" : color);
-  glow.addColorStop(0.17, color);
-  glow.addColorStop(0.26, `color-mix(in srgb, ${color} ${dark ? 42 : 20}%, transparent)`);
-  glow.addColorStop(1, "transparent");
-  context.fillStyle = glow;
-  context.fillRect(0, 0, 64, 64);
-  return canvas;
-}
 
 function readBox(node) {
   const box = node.getBoundingClientRect();
@@ -56,9 +46,9 @@ function describe(node, box, members, projects) {
 }
 
 export function createLights({ canvas, projects, readColors, picked, onHover, amount = 1, pace = 1 }) {
-  const context = canvas.getContext("2d");
   const count = projects.length;
-  if (!context || !count) return null;
+  const painter = count ? createPainter(canvas) : null;
+  if (!painter) return null;
 
   const x = new Float32Array(count);
   const y = new Float32Array(count);
@@ -70,26 +60,24 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
   const seed = Array.from({ length: count }, (_, i) => (0.5 + i * 0.6180339887498949) % 1);
   const depth = Array.from({ length: count }, (_, i) => 0.25 + ((0.5 + i * 0.7548776662466927) % 1) * 0.75);
   const tone = projects.map((project) => TONES[project.collection] ?? 0);
+  // What the painter gets: the lights that can be seen, one after another.
+  const spots = new Float32Array(count * PER_SPOT);
 
   let width = 0;
   let height = 0;
-  let ratio = 1;
-  let sharpest = MOST_PIXELS;
-  let sprites = [];
-  let dark = true;
   let nodes = [];
   let active = null;
   let formation = null;
   let key = "";
   let frame = 0;
+  let turned = 0;
   let last = 0;
-  let drawn = 0;
   let scanned = 0;
   let scrolled = window.scrollY;
   let busyUntil = 0;
-  let slow = 0;
   let hovered = -1;
   let litNode = null;
+  let plainer = 0;
   const pointer = { x: -999, y: -999, on: false, mouse: false };
   const root = document.documentElement;
 
@@ -107,6 +95,20 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
     onHover?.(next < 0 ? null : { project: projects[next], x: x[next], y: y[next] });
   };
 
+  const fit = () => {
+    const ratio = Math.min(SHARPNESS[governor.level] || SHARPNESS.at(-1), window.devicePixelRatio || 1);
+    // A new size empties the canvas, so it is drawn again now, also when the lights are at rest.
+    if (painter.resize(width, height, ratio)) last = 0;
+  };
+  const governor = createFrameGovernor({
+    levels: SHARPNESS.length + 1,
+    onChange: (level) => {
+      fit();
+      window.clearTimeout(plainer);
+      if (level === SHARPNESS.length) plainer = window.setTimeout(() => root.setAttribute("data-glass", "flat"), PLAIN_GLASS_AFTER_MS);
+    },
+  });
+
   const resize = (event) => {
     // A phone's address bar slides away while the page scrolls. That is not worth a new canvas.
     if (event && window.innerWidth === width && Math.abs(window.innerHeight - height) < 160) return;
@@ -114,17 +116,13 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
     height = window.innerHeight;
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
-    ratio = Math.min(sharpest, window.devicePixelRatio || 1);
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
+    fit();
     key = "";
     busyUntil = performance.now() + 600;
   };
 
   const recolor = () => {
-    const colors = readColors();
-    dark = colors.dark;
-    sprites = colors.tones.map((color) => paintLight(color, dark));
+    painter.recolor(readColors());
     busyUntil = performance.now() + 100;
   };
 
@@ -159,10 +157,11 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
       });
     }
     const text = next?.node.dataset.lightsText || "";
-    const nextKey = next ? `${next.node.dataset.lights}|${Math.round(next.box.width)}|${Math.round(next.box.height)}|${text}|${members.length}` : "";
-    if (next?.node === active && nextKey === key) return;
-    const moved = next?.node !== active || !formation;
-    active = next?.node || null;
+    const nextKey = next ? `${next.node.dataset.lights}|${Math.round(next.box.width)}|${Math.round(next.box.height)}|${text}|${members.length}|${isReady(next.node.dataset.lights)}` : "";
+    const node = next?.node || null;
+    if (node === active && nextKey === key) return;
+    const moved = node !== active || !formation;
+    active = node;
     key = nextKey;
     if (moved) setLit(null);
     slot.fill(-1);
@@ -187,22 +186,14 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
 
   const step = (now) => {
     frame = window.requestAnimationFrame(step);
-    if (now < busyUntil || pointer.on || now - drawn >= CALM_INTERVAL) draw(now);
+    if (turned) governor.sample(now - turned);
+    turned = now;
+    if (now < busyUntil || pointer.on || now - last >= CALM_INTERVAL) draw(now);
   };
 
   const draw = (now) => {
     const elapsed = last ? Math.min(0.05, (now - last) / 1000) : STEP;
-    // Three quarters of a second of slow frames, and the picture gets coarser instead of slower.
-    if (last && now < busyUntil) {
-      slow = now - last > 24 ? slow + 1 : Math.max(0, slow - 1);
-      if (slow > 30 && ratio > 1) {
-        sharpest = ratio > 1.5 ? 1.5 : 1;
-        slow = 0;
-        resize();
-      }
-    }
     last = now;
-    drawn = now;
 
     const at = window.scrollY;
     const moved = at - scrolled;
@@ -220,21 +211,18 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
     const time = now / 1000;
     const { spin = 0, sway = false, tilt = 0, cx = 0, cy = 0, wind = false } = formation || {};
     // A shape with a front only looks from side to side.
-    const turned = sway ? Math.sin(time * spin * 1.6) * 0.42 : time * spin;
-    const cos = Math.cos(turned);
-    const sin = Math.sin(turned);
+    const angle = sway ? Math.sin(time * spin * 1.6) * 0.42 : time * spin;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
     const tiltCos = Math.cos(tilt);
     const tiltSin = Math.sin(tilt);
     const steps = Math.max(1, Math.round(elapsed / STEP));
     const delta = elapsed / steps / pace;
     const tall = height + 160;
+    let seen = 0;
     let off = 0;
     let nearest = -1;
     let closest = NEAR;
-
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.clearRect(0, 0, width, height);
-    context.globalCompositeOperation = dark ? "lighter" : "source-over";
 
     for (let i = 0; i < count; i += 1) {
       const place = slot[i];
@@ -311,15 +299,22 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
 
       const shine = alpha[i] * (0.86 + 0.14 * Math.sin(time * 1.4 + seed[i] * 60));
       const reach = size[i] * (i === hovered ? 13 : 6);
-      context.globalAlpha = shine;
-      context.drawImage(sprites[tone[i]], x[i] - reach, y[i] - reach, reach * 2, reach * 2);
+      if (shine < 0.01 || y[i] < -reach || y[i] > height + reach || x[i] < -reach || x[i] > width + reach) continue;
+      const to = seen * PER_SPOT;
+      spots[to] = x[i];
+      spots[to + 1] = y[i];
+      spots[to + 2] = reach;
+      spots[to + 3] = shine;
+      spots[to + 4] = tone[i];
+      seen += 1;
     }
-    context.globalAlpha = 1;
+    painter.paint(spots, seen);
 
     const settled = off / Math.ceil(count / 8);
     if (box && settled < 26 && active.dataset.lights === "name") setLit(active);
     if (pointer.mouse) hover(nearest);
-    if (settled > 6) busyUntil = Math.max(busyUntil, now + 120);
+    // A shape that keeps moving is drawn on every frame the screen shows. The sky at rest is not.
+    if (settled > 6 || spin || wind) busyUntil = Math.max(busyUntil, now + 120);
   };
 
   const onMove = (event) => {
@@ -383,6 +378,9 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
     },
     dispose() {
       window.cancelAnimationFrame(frame);
+      window.clearTimeout(plainer);
+      painter.dispose();
+      root.removeAttribute("data-glass");
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onMove);
