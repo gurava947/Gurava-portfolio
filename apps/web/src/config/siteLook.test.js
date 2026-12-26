@@ -62,8 +62,8 @@ describe("normalizeSiteLook", () => {
 
   // The brief asked for roughly ten choices in each of the two expressive groups, so pin the
   // counts down: adding an option is a deliberate act, silently losing one is not.
-  it("ships at least ten headline motions and twelve backgrounds", () => {
-    expect(HERO_TEXT_STYLES).toHaveLength(10);
+  it("ships eleven headline motions and twelve backgrounds", () => {
+    expect(HERO_TEXT_STYLES).toHaveLength(11);
     expect(BACKGROUND_PATTERNS).toHaveLength(12);
     expect(HEADLINE_STYLES.length).toBeGreaterThanOrEqual(6);
     expect(LOOK_GRADIENTS.map(({ id }) => id)).toContain("theme");

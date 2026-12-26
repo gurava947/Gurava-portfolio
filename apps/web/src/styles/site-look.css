@@ -11,7 +11,7 @@
 /* ---------- Gradient stops ---------- */
 
 /* Three stops, mixed from the visitor's own theme by default. The attribute is matched anywhere,
- * not only on <html>, so the studio's preview stage can carry a draft gradient without applying it
+ * not only on <html>, so the sample in Settings can carry a draft gradient without applying it
  * to the live page. */
 :root {
   --look-wash-a: var(--theme-primary);
@@ -395,7 +395,6 @@
 
 /* ---------- Surfaces the look washes ---------- */
 
-.lab-eyebrow,
 .certificate-eyebrow {
   color: color-mix(in srgb, var(--look-wash-a) 78%, var(--theme-muted-text));
 }

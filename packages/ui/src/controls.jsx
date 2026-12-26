@@ -40,28 +40,30 @@ export function Segments({ label, hint, options, value, onChange, hideLabel = fa
   );
 }
 
-// A number. `steps` are the values people usually want, as { label, value }, one tap each.
-export function Slider({ label, value, range, unit = "", steps, onChange }) {
+// A number. `steps` are the values people usually want, as { label, value }, one tap each. `show` writes the
+// value in words where a number with a unit would say too little.
+export function Slider({ label, hint, value, range, unit = "", show = (number) => `${number}${unit}`, steps, onChange }) {
   const id = useId();
-  const track = useSlidingPill(value);
+  const [shown, change] = useInstant(value, onChange);
+  const track = useSlidingPill(shown);
   return (
     <div className="ui-slider">
-      <label htmlFor={id}>{label}</label>
-      <span aria-hidden="true">{value}{unit}</span>
+      <label htmlFor={id}>{label}{hint && <small>{hint}</small>}</label>
+      <span aria-hidden="true">{show(shown)}</span>
       <input
         id={id}
         type="range"
         min={range.min}
         max={range.max}
         step={range.step}
-        value={value}
-        aria-valuetext={`${value}${unit}`}
-        onChange={(event) => onChange(Number(event.target.value))}
+        value={shown}
+        aria-valuetext={show(shown)}
+        onChange={(event) => change(Number(event.target.value))}
       />
       {steps && (
         <div className="ui-segments" role="group" aria-label={`${label}, usual values`} ref={track}>
           {steps.map((step) => (
-            <button key={step.value} type="button" aria-pressed={step.value === value} data-chosen={step.value === value} onClick={() => onChange(step.value)}>
+            <button key={step.value} type="button" aria-pressed={step.value === shown} data-chosen={step.value === shown} onClick={() => change(step.value)}>
               {step.label}
             </button>
           ))}

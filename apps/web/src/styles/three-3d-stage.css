@@ -1,4 +1,4 @@
-/* The 3D stage behind every page. Separate from the Studio's sheet, which only the settings page loads. */
+/* The 3D stage behind every page. Loaded with the stage, so pages without it do not pay for it. */
 
 .three-3d-stage {
   position: fixed;

@@ -134,6 +134,34 @@
   }
 }
 
+.lab-project-card[data-card-fx="shine"]::after {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 32%, rgb(255 255 255 / 34%) 47%, color-mix(in srgb, var(--theme-primary) 26%, transparent) 53%, transparent 67%);
+  background-position: 190% 0;
+  background-size: 260% 100%;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: background-position var(--time-4) var(--ease-out), opacity var(--time-1) ease;
+}
+
+.lab-project-card[data-card-fx="shine"]:hover::after,
+.lab-project-card[data-card-fx="shine"]:focus-within::after {
+  background-position: -70% 0;
+  opacity: calc(var(--fx-glow, 0.8) * 0.8);
+}
+
+/* A finger has no hover, so the light rests on the card. */
+@media (hover: none) {
+  .lab-project-card[data-card-fx="shine"]::after {
+    background-position: 42% 0;
+    opacity: calc(var(--fx-glow, 0.8) * 0.4);
+  }
+}
+
 @keyframes fx-halo-spin {
   to { --fx-angle: 360deg; }
 }
@@ -291,6 +319,15 @@
   .lab-project-card[data-card-fx="halo"]::after {
     animation: none !important;
   }
+
+  .lab-project-card[data-card-fx="shine"]::after {
+    transition: none !important;
+  }
+}
+
+:root[data-reduced-motion="true"] .lab-project-card[data-card-fx="shine"]::after,
+:root[data-animation="none"] .lab-project-card[data-card-fx="shine"]::after {
+  transition: none !important;
 }
 
 :root[data-reduced-motion="true"] .lab-project-card[data-card-fx],
@@ -315,43 +352,10 @@
   transform: none !important;
 }
 
-.fx-studio-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.fx-studio-sample-label {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  color: var(--theme-muted-text);
-  font-size: var(--text-1);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.fx-studio-sample-label strong {
-  overflow: hidden;
-  color: var(--theme-text);
-  font-size: var(--text-1);
-  letter-spacing: 0;
-  text-overflow: ellipsis;
-  text-transform: none;
-  white-space: nowrap;
-}
-
 .fx-preview-label {
   color: var(--theme-muted-text);
   font-size: 0.6rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-}
-
-@media (max-width: 719.98px) {
-  .fx-studio-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }

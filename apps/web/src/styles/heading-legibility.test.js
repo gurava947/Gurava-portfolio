@@ -124,7 +124,6 @@ describe("headline legibility", () => {
   it("rests the mask reveal outside the word box so no letter is shaved", () => {
     for (const [file, name] of [
       ["src/styles/site-look.css", "hero-word-mask"],
-      ["src/styles/site-look-studio.css", "look-demo-mask"],
     ]) {
       const body = keyframeBody(file, name);
       expect(body, `${name} must still exist in ${file}`).toBeTruthy();
@@ -217,25 +216,18 @@ describe("lines keep their own height", () => {
   });
 });
 
-// The fourth way text disappears is a card placed in a box narrower than the layout it is written
-// for. The Layout studio previews three cards side by side, so each tile is ~205px at 768px; the
-// editorial card reserves a fixed 148-168px column for its print beside the words, which in a tile
-// that narrow left the title 15px of gutter. Measured in Chrome it wrapped one word per line, 22
-// lines tall, and pushed the description past the bottom of the card.
-describe("preview tiles fit the cards they show", () => {
-  const preview = scopedRules(readFileSync("src/styles/settings-studio.css", "utf8"));
+// The fourth way text disappears is a card placed in a box narrower than the layout it is written for. The
+// sample beside the settings is about 380px wide. The editorial card keeps a fixed 148px column for its picture
+// next to the words, so there it has to stack.
+describe("the sample fits the cards it shows", () => {
+  const sample = scopedRules(readFileSync("src/styles/settings.css", "utf8"))
+    .filter((rule) => rule.selector.startsWith('.settings-cards .lab-project-card[data-card-layout="editorial"]'));
 
-  it("stacks the editorial preview instead of reserving a fixed print column", () => {
-    const editorial = preview.filter((rule) => rule.selector === '.layout-preview-cards .lab-project-card[data-card-layout="editorial"]');
-    expect(editorial.length, "the editorial preview needs exactly one restack rule").toBe(1);
-    const columns = editorial[0].declarations.get("grid-template-columns");
-    expect(columns, "a fixed px track is what steals the title's width").toBe("minmax(0, 1fr)");
-  });
-
-  it("lets that preview's print take the tile instead of a fixed width", () => {
-    const media = preview.filter((rule) => rule.selector.endsWith('.layout-preview-cards .lab-project-card[data-card-layout="editorial"] .lab-card-media'));
-    expect(media.length).toBe(1);
-    expect(media[0].declarations.get("width")).toBe("100%");
+  it("stacks the editorial card instead of keeping a fixed picture column", () => {
+    const [card, media] = sample;
+    expect(card.declarations.get("grid-template-columns")).toBe("minmax(0, 1fr)");
+    expect(media.selector).toContain(".lab-card-media");
+    expect(media.declarations.get("width")).toBe("100%");
   });
 });
 

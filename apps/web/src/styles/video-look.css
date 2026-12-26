@@ -39,6 +39,33 @@
   font-weight: 400;
 }
 
+/* Words of different sizes on one line, the last one slanted. */
+:root[data-exp-type="mixed"] .folio-hero .home-hero-title {
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+
+:root[data-exp-type="mixed"] .folio-hero .hero-title-accent {
+  display: inline-block;
+  font-size: 0.72em;
+  font-weight: 700;
+  transform: skewX(-9deg);
+}
+
+:root[data-exp-type="mixed"] .folio-heading h2 {
+  font-weight: 500;
+}
+
+:root[data-exp-type="mixed"] .folio-heading .folio-word:nth-of-type(even) {
+  font-size: 0.72em;
+}
+
+:root[data-exp-type="mixed"] .folio-heading .folio-word:last-of-type {
+  font-size: 1.12em;
+  font-style: oblique 9deg;
+  font-weight: 700;
+}
+
 /* ---------- Light behind the page ---------- */
 
 .backdrop-beam {

@@ -9,11 +9,7 @@
  *      permanent film so they read as "a passage", and every treated block answers the pointer
  *      with a highlighter sweep so plain text never feels inert.
 
- * Both carriers are written as bare attribute selectors, never `:root[...]`, because the Card
- * Studio preview stage sets the same attributes on a plain <div> to preview a draft. The studio's
- * option tiles go one step further and carry the attribute on the demo title *itself*: the page
- * rules below only reach `.section-title` / `.lab-hero h1`, so six tiles can sit side by side
- * showing six different treatments while <html> is set to whichever one is applied. And every
+ * Both carriers are written as bare attribute selectors, so a part of a page can carry one too. Every
  * rule animates `opacity`, `transform` or `background-size` only — nothing changes width, padding
  * or margin on hover, because a reflowing paragraph under the cursor is what makes text feel jumpy.
  */
@@ -31,14 +27,12 @@
 }
 
 /* Underline: a rule that draws itself once and brightens on hover. */
-[data-look-heading="underline"] :is(.section-title, .lab-hero h1, .lab-section-heading h2),
-.look-studio-demo-title[data-look-heading="underline"] {
+[data-look-heading="underline"] :is(.section-title, .lab-hero h1, .lab-section-heading h2) {
   position: relative;
   padding-bottom: 0.26em;
 }
 
-[data-look-heading="underline"] :is(.section-title, .lab-hero h1, .lab-section-heading h2)::after,
-.look-studio-demo-title[data-look-heading="underline"]::after {
+[data-look-heading="underline"] :is(.section-title, .lab-hero h1, .lab-section-heading h2)::after {
   position: absolute;
   bottom: 0;
   left: 0;
@@ -54,15 +48,13 @@
   transition: width var(--time-2) var(--ease-out), filter var(--time-1) ease;
 }
 
-[data-look-heading="underline"] :is(.section-title, .lab-hero h1, .lab-section-heading h2):hover::after,
-.look-studio-demo-title[data-look-heading="underline"]:hover::after {
+[data-look-heading="underline"] :is(.section-title, .lab-hero h1, .lab-section-heading h2):hover::after {
   width: 100%;
   filter: saturate(1.35) brightness(1.08);
 }
 
 /* Marker: a soft swipe sitting behind the whole heading block. */
-[data-look-heading="marker"] :is(.section-title, .lab-hero h1, .lab-section-heading h2),
-.look-studio-demo-title[data-look-heading="marker"] {
+[data-look-heading="marker"] :is(.section-title, .lab-hero h1, .lab-section-heading h2) {
   padding-inline: 0.34em;
   border-radius: 0.28em;
   background-image: linear-gradient(94deg,
@@ -73,8 +65,7 @@
   box-decoration-break: clone;
 }
 
-[data-look-heading="marker"] :is(.section-title, .lab-hero h1, .lab-section-heading h2):hover,
-.look-studio-demo-title[data-look-heading="marker"]:hover {
+[data-look-heading="marker"] :is(.section-title, .lab-hero h1, .lab-section-heading h2):hover {
   background-image: linear-gradient(94deg,
     color-mix(in srgb, var(--look-wash-a, var(--theme-primary)) 40%, transparent),
     color-mix(in srgb, var(--look-wash-b, var(--theme-primary)) 20%, transparent) 58%,
@@ -82,8 +73,7 @@
 }
 
 /* Gradient fill: the heading is painted with the same three stops as the page wash. */
-[data-look-heading="gradient"] :is(.section-title, .lab-hero h1, .lab-section-heading h2),
-.look-studio-demo-title[data-look-heading="gradient"] {
+[data-look-heading="gradient"] :is(.section-title, .lab-hero h1, .lab-section-heading h2) {
   background-image: linear-gradient(96deg,
     var(--look-wash-a, var(--theme-primary)) 4%,
     var(--look-wash-b, var(--theme-primary)) 48%,
@@ -99,8 +89,7 @@
  * only the fill taken away, the headline painted nothing at all and the title vanished. So a span
  * that has to opt out of the inherited colour also carries the same gradient and clips it to its
  * own text — the sweep restarts per word, which is what makes it survive the word split. */
-[data-look-heading="gradient"] :is(.section-title, .lab-hero h1, .lab-section-heading h2) :is(span, .hero-word),
-.look-studio-demo-title[data-look-heading="gradient"] :is(span, .hero-word) {
+[data-look-heading="gradient"] :is(.section-title, .lab-hero h1, .lab-section-heading h2) :is(span, .hero-word) {
   background-image: linear-gradient(96deg,
     var(--look-wash-a, var(--theme-primary)) 4%,
     var(--look-wash-b, var(--theme-primary)) 48%,
@@ -112,16 +101,14 @@
 }
 
 /* Glow: a breathing halo behind the letters. */
-[data-look-heading="glow"] :is(.section-title, .lab-hero h1, .lab-section-heading h2),
-.look-studio-demo-title[data-look-heading="glow"] {
+[data-look-heading="glow"] :is(.section-title, .lab-hero h1, .lab-section-heading h2) {
   text-shadow:
     0 0 18px color-mix(in srgb, var(--look-wash-a, var(--theme-primary)) 42%, transparent),
     0 0 42px color-mix(in srgb, var(--look-wash-c, var(--theme-primary)) 24%, transparent);
   animation: look-heading-glow 4200ms ease-in-out infinite;
 }
 
-[data-look-heading="glow"] :is(.section-title, .lab-hero h1, .lab-section-heading h2):hover,
-.look-studio-demo-title[data-look-heading="glow"]:hover {
+[data-look-heading="glow"] :is(.section-title, .lab-hero h1, .lab-section-heading h2):hover {
   animation-play-state: paused;
   text-shadow:
     0 0 22px color-mix(in srgb, var(--look-wash-a, var(--theme-primary)) 62%, transparent),
@@ -129,21 +116,18 @@
 }
 
 /* Etched: a pressed edge — a light lip under the letters, or a dark one on a dark page. */
-[data-look-heading="etched"] :is(.section-title, .lab-hero h1, .lab-section-heading h2),
-.look-studio-demo-title[data-look-heading="etched"] {
+[data-look-heading="etched"] :is(.section-title, .lab-hero h1, .lab-section-heading h2) {
   text-shadow: 0 1px 0 color-mix(in srgb, var(--theme-card-bg) 92%, white), 0 2px 10px rgb(12 20 30 / 16%);
   transition: text-shadow var(--time-2) ease;
 }
 
-[data-look-heading="etched"] :is(.section-title, .lab-hero h1, .lab-section-heading h2):hover,
-.look-studio-demo-title[data-look-heading="etched"]:hover {
+[data-look-heading="etched"] :is(.section-title, .lab-hero h1, .lab-section-heading h2):hover {
   text-shadow: 0 1px 0 color-mix(in srgb, var(--theme-card-bg) 92%, white),
     0 0 20px color-mix(in srgb, var(--look-wash-a, var(--theme-primary)) 34%, transparent);
 }
 
 /* The theme class sits on the page wrapper, which is a descendant of the carrier. */
-[data-look-heading="etched"] .theme-dark :is(.section-title, .lab-hero h1, .lab-section-heading h2),
-.theme-dark .look-studio-demo-title[data-look-heading="etched"] {
+[data-look-heading="etched"] .theme-dark :is(.section-title, .lab-hero h1, .lab-section-heading h2) {
   text-shadow: 0 1px 0 rgb(0 0 0 / 62%), 0 -1px 0 rgb(255 255 255 / 8%);
 }
 
@@ -155,120 +139,11 @@
   to { transform: none; }
 }
 
-/* The sweep is a background-size animation, so the box itself never moves. */
-[data-look-text-fx="true"] :is(
-  .section-note,
-  .lab-section-note,
-  .home-hero-description,
-  .lab-hero-summary,
-  .lab-lead,
-  .lab-brief-note,
-  .lab-tests-note,
-  .lab-catalog-footnote,
-  .look-studio-note,
-  .look-studio-demo-note,
-  .collection-folder-copy p
-) {
-  padding-inline: 8px;
-  margin-inline: -8px;
-  border-radius: var(--radius-2);
-  background-image: linear-gradient(104deg,
-    color-mix(in srgb, var(--look-wash-a, var(--theme-primary)) 24%, transparent),
-    color-mix(in srgb, var(--look-wash-c, var(--theme-primary)) 15%, transparent));
-  background-repeat: no-repeat;
-  background-position: 0 92%;
-  background-size: 0% 1.32em;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  transition: background-size var(--time-2) var(--ease-out), color var(--time-1) ease;
-}
-
-/* Prose blocks keep a film of their own so a paragraph reads as a passage, not as floating text. */
-[data-look-text-fx="true"] :is(
-  .section-note,
-  .lab-section-note,
-  .home-hero-description,
-  .lab-hero-summary,
-  .lab-lead,
-  .lab-brief-note,
-  .lab-tests-note,
-  .look-studio-demo-note
-) {
-  padding: 9px 12px;
-  margin-block: 4px;
-  margin-inline: 0;
-  border-inline-start: 2px solid color-mix(in srgb, var(--look-wash-a, var(--theme-primary)) 46%, transparent);
-  border-radius: 0 var(--radius-3) var(--radius-3) 0;
-  /* A wash tint rather than a card tint: on a section that already sits on the card colour, a
-   * card-coloured film is invisible, which is what made this layer read as "nothing happened". */
-  background-color: color-mix(in srgb, var(--look-wash-a, var(--theme-primary)) 7%, transparent);
-}
-
 /* The section note is right-aligned against the heading column, so a left rule would float away
  * from the text it belongs to. */
 [data-look-text-fx="true"] .home-section-heading .section-note {
   border-inline-start: 0;
   border-radius: var(--radius-3);
-}
-
-[data-look-text-fx="true"] .theme-dark :is(
-  .section-note,
-  .lab-section-note,
-  .home-hero-description,
-  .lab-hero-summary,
-  .lab-lead,
-  .lab-brief-note,
-  .lab-tests-note,
-  .look-studio-demo-note
-) {
-  background-color: rgb(255 255 255 / 4%);
-}
-
-[data-look-text-fx="true"] :is(
-  .section-note,
-  .lab-section-note,
-  .home-hero-description,
-  .lab-hero-summary,
-  .lab-lead,
-  .lab-brief-note,
-  .lab-tests-note,
-  .lab-catalog-footnote,
-  .look-studio-note,
-  .look-studio-demo-note,
-  .collection-folder-copy p
-):hover {
-  background-size: 100% 100%;
-  color: var(--theme-text);
-}
-
-[data-look-text-fx="true"] :is(
-  .section-note,
-  .lab-section-note,
-  .home-hero-description,
-  .lab-hero-summary,
-  .lab-lead,
-  .lab-brief-note,
-  .lab-tests-note,
-  .lab-catalog-footnote,
-  .look-studio-note,
-  .look-studio-demo-note,
-  .collection-folder-copy p
-):active {
-  background-size: 100% 100%;
-  background-image: linear-gradient(104deg,
-    color-mix(in srgb, var(--look-wash-a, var(--theme-primary)) 36%, transparent),
-    color-mix(in srgb, var(--look-wash-b, var(--theme-primary)) 24%, transparent));
-}
-
-/* Eyebrows answer too: they are the smallest text on a section, so they get tracking rather than
- * a highlight box. */
-[data-look-text-fx="true"] :is(.eyebrow, .lab-eyebrow) {
-  transition: letter-spacing var(--time-2) var(--ease-out), color var(--time-1) ease;
-}
-
-[data-look-text-fx="true"] :is(.eyebrow, .lab-eyebrow):hover {
-  letter-spacing: 0.2em;
-  color: var(--theme-primary);
 }
 
 /* Entrance: one rise per block. `both` keeps the final state, so a block whose animation never
@@ -297,21 +172,8 @@
   }
 }
 
-/* Studio previews are small, so the same treatments are trimmed to fit a 320px stage. */
-.look-studio-demo-title {
-  margin: 0;
-  color: var(--theme-text);
-  font-family: var(--font-display);
-  font-size: var(--text-5);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1.1;
-}
-
 /* ---------- 3. Motion opt-outs ---------- */
 
-:root[data-reduced-motion="true"] :is(.section-title, .lab-hero h1, .lab-section-heading h2, .look-studio-demo-title)::after,
-:root[data-reduced-motion="true"] :is(.section-title, .lab-hero h1, .lab-section-heading h2, .look-studio-demo-title),
 :root[data-reduced-motion="true"] :is(
   .section-note,
   .lab-section-note,
@@ -326,8 +188,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.section-title, .lab-hero h1, .lab-section-heading h2, .look-studio-demo-title)::after,
-  :is(.section-title, .lab-hero h1, .lab-section-heading h2, .look-studio-demo-title),
   :is(.section-note, .lab-section-note, .home-hero-description, .lab-hero-summary, .lab-lead, .lab-brief-note, .lab-tests-note, .collection-folder-copy p) {
     animation: none;
   }

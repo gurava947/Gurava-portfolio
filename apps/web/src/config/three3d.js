@@ -172,7 +172,7 @@ export const DEFAULT_THREE_3D_SURFACE_PRESENCE = Object.freeze(
 );
 
 /* The three stops of the stage's colour ramp. Empty means "take the theme's", which is what shipped
-   before this control existed, so an untouched store still renders the palette the Look studio picks. */
+   before this control existed, so an untouched store still renders the palette that is chosen. */
 export const THREE_3D_COLOR_KEYS = Object.freeze(["primary", "secondary", "accent"]);
 export const DEFAULT_THREE_3D_COLORS = Object.freeze({ primary: "", secondary: "", accent: "" });
 
@@ -380,25 +380,16 @@ export function resolveThree3dPalette(value = {}, themePalette = {}) {
   return { ...palette, coverage, adjusted };
 }
 
-/* What the worst user colour would do to the copy, reported to one decimal. The panel uses this to
-   show the consequence of a choice before it is applied, and it is the same arithmetic the guard
-   enforces, so the number and the behaviour cannot drift apart. */
-export function describeThree3dLegibility(value = {}, themePalette = {}) {
+/* The scene is dimmed behind text when the visitor asks for it, and also when any of its colours would
+   take the page's text under the readable limit. A bright scene can do that even with the theme's own
+   colours, so all three are measured. */
+export function needsScrim(value = {}, themePalette = {}) {
   const settings = normalizeThree3d(value);
-  const mode = themePalette.mode === "dark" ? "dark" : "light";
-  const ink = STAGE_PAGE_INK[mode];
-  const coverage = (settings.brightness / 100) * STAGE_WASH_ALPHA[mode];
-  const picked = THREE_3D_COLOR_KEYS.filter((key) => settings.colors[key]);
-  if (!picked.length) return null;
-  const resolved = resolveThree3dPalette(settings, { ...themePalette, mode });
-  const ratios = picked
-    .map((key) => contrastRatio(blendOver(resolved[key], ink.background, coverage), ink.text))
-    .filter((ratio) => Number.isFinite(ratio));
-  return {
-    coverage,
-    worstRatio: ratios.length ? Math.min(...ratios) : null,
-    adjusted: resolved.adjusted,
-  };
+  if (settings.scrim) return true;
+  const palette = resolveThree3dPalette(settings, themePalette);
+  const ink = STAGE_PAGE_INK[palette.mode];
+  return THREE_3D_COLOR_KEYS.some((key) => palette[key]
+    && contrastRatio(blendOver(palette[key], ink.background, palette.coverage), ink.text) < STAGE_MIN_CONTRAST);
 }
 
 export const THREE_3D_ATTRIBUTE_NAMES = Object.freeze([
@@ -429,7 +420,7 @@ export function getThree3dVariables(value = {}) {
   if (!isThree3dActive(settings)) return {};
   // Brightness is the one control that must not cost a rebuild, so it is published as a custom
   // property for the stylesheet to put on the canvas — the compositor applies it, the scene keeps its
-  // buffers. The fallback in three-3d-studio.css is the same 0.6 this default maps to, so a stage that
+  // buffers. The fallback in three-3d-stage.css is the same 0.6 this default maps to, so a stage that
   // never had its property written still reads the shipped value.
   return { "--three3d-brightness": `${settings.brightness / 100}` };
 }

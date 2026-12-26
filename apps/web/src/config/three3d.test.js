@@ -12,11 +12,11 @@ import {
   THREE_3D_SURFACES,
   THREE_3D_VARIABLE_NAMES,
   describeThree3d,
-  describeThree3dLegibility,
   getThree3dAttributes,
   getThree3dScene,
   getThree3dStyle,
   getThree3dSurfaceFactor,
+  needsScrim,
   getThree3dVariables,
   isThree3dActive,
   normalizeThree3d,
@@ -296,15 +296,11 @@ describe("the guarded stage palette", () => {
     expect(resolved.adjusted).toEqual([]);
   });
 
-  it("reports legibility only for the stops the visitor picked", () => {
-    expect(describeThree3dLegibility(DEFAULT_THREE_3D, dark)).toBeNull();
-    const report = describeThree3dLegibility(
-      { ...DEFAULT_THREE_3D, colors: { ...DEFAULT_THREE_3D.colors, primary: "#000000" } },
-      light,
-    );
-    expect(report.adjusted).toEqual(["primary"]);
-    expect(report.worstRatio).toBeGreaterThanOrEqual(4.5);
-    expect(report.coverage).toBeCloseTo(resolveThree3dPalette(DEFAULT_THREE_3D, light).coverage);
+  it("dims the scene behind text when its colours would make the text hard to read", () => {
+    const bright = { ...DEFAULT_THREE_3D, brightness: 100, scrim: false };
+    expect(needsScrim(bright, { mode: "light", primary: "#172033", secondary: "#22d3ee", accent: "#f8fafc" })).toBe(true);
+    expect(needsScrim(bright, { mode: "light", primary: "#dbeafe", secondary: "#e0f2fe", accent: "#f8fafc" })).toBe(false);
+    expect(needsScrim({ ...bright, scrim: true }, { mode: "light", primary: "#dbeafe" })).toBe(true);
   });
 
   it("treats a guarded pick and its corrected colour as different settings", () => {

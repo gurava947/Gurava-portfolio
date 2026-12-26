@@ -3,7 +3,7 @@
    Every value here has a default that matches the shipped stylesheet exactly, and
    getShelf3dStyles() only emits a custom property when the user has moved away from that default.
    The CSS keeps its own responsive measures as the var() fallback, so a visitor who never opened
-   the Studio sees the shelf pixel-for-pixel as before. */
+   Settings sees the shelf pixel-for-pixel as before. */
 
 export const SHELF_3D_LAYOUT_PRESETS = [
   {
@@ -62,6 +62,12 @@ export const SHELF_3D_MODELS = [
     label: "Single frame",
     note: "One centred print, no rear panes at all.",
     values: { tilt: 4, lift: 2, depth: 0, panes: false },
+  },
+  {
+    id: "orbit",
+    label: "Orbit",
+    note: "Three prints on a ring that turns when you point at it.",
+    values: { tilt: 6, lift: 3, depth: 44, panes: true },
   },
 ];
 
@@ -193,5 +199,7 @@ export function getShelf3dAttributes(value = {}) {
   if (!settings.panes) attributes["data-shelf-3d-panes"] = "off";
   if (!settings.reflection) attributes["data-shelf-3d-reflection"] = "off";
   if (!settings.stack) attributes["data-shelf-3d-stack"] = "off";
+  // The other models are numbers alone. This one also places the prints differently.
+  if (settings.model === "orbit") attributes["data-shelf-3d-model"] = "orbit";
   return attributes;
 }

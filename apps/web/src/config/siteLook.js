@@ -1,6 +1,6 @@
 // Visitor-specific "Look" settings: overall style direction, hero title animation,
 // background pattern, the gradient the whole page is washed in, and the 3D brand mark.
-// Like the other studio groups this stays in the browser only — it is presentation, so it
+// Like the other settings this stays in the browser only — it is presentation, so it
 // never goes to the settings API.
 
 export const LOOK_PRESETS = [
@@ -16,7 +16,7 @@ export const LOOK_PRESETS = [
   },
 ];
 
-// Ten headline motions. Everything here animates `transform`, `opacity`, `clip-path` or a
+// Eleven headline motions. Everything here animates `transform`, `opacity`, `clip-path` or a
 // background position only — no layout property — because the hero title reflows the whole page.
 export const HERO_TEXT_STYLES = [
   { id: "static", label: "Static", note: "No entrance motion on the title." },
@@ -29,6 +29,7 @@ export const HERO_TEXT_STYLES = [
   { id: "slide", label: "Slide", note: "Words glide in from the right and settle." },
   { id: "pop", label: "Pop", note: "Words spring in with a small overshoot." },
   { id: "neon", label: "Neon pulse", note: "The title keeps breathing a soft glow." },
+  { id: "decode", label: "Decode", note: "Signs settle into the letters of the name." },
 ];
 
 // Twelve background fields, all painted on one fixed layer behind the page. Anything that needs
@@ -70,7 +71,7 @@ export const FEATURED_STYLES = [
 
 // Which way a card strip runs is no longer here. It sat in this group as "shuffle direction", apart
 // from every number that actually sizes a rail, and shipped pointing downward — so the home rail and
-// the "More from" rail stacked one card per screen while the rail studio said nothing about it. It
+// the "More from" rail stacked one card per screen while the rail settings said nothing about it. It
 // lives with the rail now: see RAIL_ORIENTATIONS in config/featureRail.js. A stored `axis` key from
 // before the move is simply ignored on load, and the rail group's own default takes over.
 
@@ -98,7 +99,7 @@ const HEADLINE_IDS = new Set(HEADLINE_STYLES.map(({ id }) => id));
 
 // Saved settings from before this group existed have no `look` key, so normalizeSiteLook
 // hands them the shipped default below: the hero animates and the grid shows on first
-// load after this upgrade. Visitors can switch any of it off in Card Studio -> Site look.
+// load after this upgrade. Visitors can switch any of it off in Settings.
 export const DEFAULT_SITE_LOOK = Object.freeze({
   preset: "practice",
   heroText: "rise",
@@ -175,6 +176,7 @@ const HERO_TEXT_PACING = {
   slide: { stagger: 60, duration: 560 },
   pop: { stagger: 55, duration: 520 },
   neon: { stagger: 0, duration: 3200 },
+  decode: { stagger: 0, duration: 0 },
 };
 
 export function getSiteLookVariables(look) {

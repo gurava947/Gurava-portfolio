@@ -25,7 +25,6 @@
     "three": "^0.180.0"
   },
   "devDependencies": {
-    "@fontsource/material-symbols-rounded": "^5.3.9",
     "@portfolio/catalog": "*",
     "@portfolio/config": "*",
     "@testing-library/dom": "^10.4.2",

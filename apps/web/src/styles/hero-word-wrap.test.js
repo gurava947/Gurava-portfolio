@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// Each headline word is its own inline-block span so the Look studio can stagger it. With
+// Each headline word is its own inline-block span so that a choice in Settings can stagger it. With
 // `white-space: pre` a span could not break internally, so a word wider than its column — measured
 // in Chrome at 320px, "Denominations" needs 327px while the headline box is 296px — hung past the
 // h1 and `.lab-detail-hero { overflow: hidden }` cut it off. `pre-wrap` allows the break, and
@@ -9,7 +9,6 @@ import { describe, expect, it } from "vitest";
 // break-word is excluded from min-content sizing, so the span kept sizing itself to the whole word.
 
 const BASE = readFileSync("src/styles/site-look.css", "utf8");
-const STUDIO = readFileSync("src/styles/site-look-studio.css", "utf8");
 const DETAIL = readFileSync("src/styles/project-page.css", "utf8");
 
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -35,17 +34,6 @@ describe("hero word wrapping", () => {
     const body = strip(BASE).match(/\.hero-word\s*\{([^{}]*)\}/)[1];
     expect(body).toMatch(/white-space:\s*pre-wrap/);
     expect(body).toMatch(/overflow-wrap:\s*anywhere/);
-  });
-
-  it("keeps the studio preview on the same wrapping rules as the real headline", () => {
-    // The stage used to restate `white-space: pre` on `.hero-word` at higher specificity, so the
-    // miniature disagreed with the page it previews. Any restatement is a divergence waiting to
-    // happen again, so the base rule is the only place these two properties may appear.
-    const offenders = rules(STUDIO)
-      .filter((rule) => rule.selector.includes("hero-word"))
-      .filter((rule) => rule.properties.has("white-space") || rule.properties.has("overflow-wrap"))
-      .map((rule) => rule.selector);
-    expect(offenders).toEqual([]);
   });
 
   it("keeps the hero band clipped so the ring cannot push the page sideways", () => {

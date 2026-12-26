@@ -1,8 +1,10 @@
-import { DEFAULT_CARD_UI_SETTINGS } from "../hooks/useTheme";
+import { DEFAULT_CARD_UI_SETTINGS } from "./cardUI";
 
 const defaultSettings = () => ({ ...DEFAULT_CARD_UI_SETTINGS });
 
+// Corners of the cards' own, whatever "Round corners" says for the rest of the site.
 const roundedCorners = (radius) => ({
+  ownCorners: true,
   radius,
   topLeftRadius: radius,
   topRightRadius: radius,
@@ -112,6 +114,7 @@ export const CARD_STYLE_PRESETS = [
     label: "3D shelf",
     note: "Tilted side-scroll rail",
     motion: "Pointer tilt · snap rail",
+    tilt: 10,
     settings: {
       ...defaultSettings(),
       ...roundedCorners(26),
@@ -121,7 +124,6 @@ export const CARD_STYLE_PRESETS = [
       hoverHighlight: "medium",
       shadowDepth: "floating",
       cardGap: "spacious",
-      tiltIntensity: 10,
       transitionDuration: 360,
       mobileImageHeight: 165,
       tabletImageHeight: 195,
@@ -211,6 +213,12 @@ export const CARD_QUICK_CONTROLS = [
     },
   },
 ];
+
+// The changes a card look makes. How far cards lean is one value for the whole site, so a look that needs its
+// own sets it there.
+export function getCardPresetChanges({ settings, tilt }) {
+  return { cardUI: settings, ...(tilt ? { experience: { tilt } } : {}) };
+}
 
 export function getActiveCardPresetId(settings) {
   const match = CARD_STYLE_PRESETS.find((preset) => (

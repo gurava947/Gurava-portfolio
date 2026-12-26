@@ -75,7 +75,6 @@ What keeps the pages fast:
 
 - `apps/web/scripts/prerender.mjs` runs after `vite build` and writes a finished HTML file for each main page. `apps/web/src/boot.js` starts the scripts after the first paint, and `apps/web/src/startPage.jsx` hands the page to React.
 - The main stylesheet holds only what the shared parts of the site use. Styles for one page, one hero or the settings live in their own file and are imported by the component that needs them.
-- `packages/ui/styles/fonts/icons.woff2` holds only the icons in `icon-names.json`. After adding a name there, run `apps/web/scripts/make-icon-font.py`.
 - The 3D scene loads after the first scroll or tap, starts lighter on phones with 4 GB of memory or less, and draws less when frames run late. It does not load with reduced motion, data saver or under 2 GB.
 
 `.github/workflows/compare.yml` measures every pull request against the version it would replace: Lighthouse on a phone and a desktop, then `apps/web/scripts/check-layout.mjs` at 12 screen sizes (cut or overlapping text, small controls, scrolling, a visit through the site, keyboard, reduced motion, axe). Both versions run on the same kind of machine. The numbers are at the end of each job's log.

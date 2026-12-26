@@ -206,12 +206,29 @@ const FORMS = {
     const [x, y] = [(along - 0.5) * 7.6 - Math.sin(turn) * 1.5, (1 - Math.cos(turn)) * 1.9 - 1.9];
     return [x, y, (v(i) - 0.5) * 2.6 + (along - 0.5) * 3];
   },
+  // A sheet of crossing threads, pulled into a curve like a net in the wind.
+  net(i) {
+    const threads = 22;
+    const across = i % 2 === 0;
+    const thread = ((Math.floor(i / 2) % threads) + 0.5) / threads;
+    const [s, t] = across ? [u(i), thread] : [thread, u(i)];
+    const x = (s - 0.5) * 9;
+    const y = (t - 0.5) * 6.4;
+    return [x, y + Math.sin(s * TAU * 0.8) * 0.9, Math.cos((s - 0.5) * Math.PI) * 2.4 + Math.sin(t * TAU * 0.9 + s * 3) * 0.7 - 1.4];
+  },
+  // Rings spreading over still water, highest near the middle.
+  water(i) {
+    const radius = 5.2 * Math.sqrt(0.02 + 0.98 * v(i));
+    const angle = TAU * u(i);
+    const height = Math.cos(radius * 3.4) * 0.95 * Math.exp(-radius * 0.28);
+    return [Math.cos(angle) * radius, height, Math.sin(angle) * radius];
+  },
 };
 
 export const FORM_IDS = Object.keys(FORMS);
 
 // Drawings with a front. They sway towards the reader; everything else can turn all the way round.
-const FACING = new Set(["brackets", "bubble", "infinity", "chart", "halo"]);
+const FACING = new Set(["brackets", "bubble", "infinity", "chart", "halo", "net"]);
 export const isFacing = (id) => FACING.has(id);
 
 // Half the height of the tallest form. Whoever draws one scales it to fit from this.

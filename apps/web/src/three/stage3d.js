@@ -3,7 +3,7 @@
    This module is the only place `three` and `gsap` are imported, and it is reached exclusively
    through `import("../three/stage3d")` from Three3DStage — which never renders a canvas, and so never
    runs that import, while the style is `off`. That is what keeps about 150KB of engine out of what a
-   visitor who never opened the Studio downloads, and it is why the script byte budget in
+   visitor who never opened Settings downloads, and it is why the script byte budget in
    lighthouserc.cjs survives this feature.
 
    Three performance rules hold throughout:

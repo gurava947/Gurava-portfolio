@@ -96,15 +96,15 @@ export const CHOICES = {
   game: ["on", "off"],
   results: ["scores", "cards"],
   projects: ["deck", "stack"],
-  reveal: ["stand", "swing", "rise", "unfold"],
+  reveal: ["stand", "swing", "rise", "unfold", "grow"],
   pointer: ["glow", "ring", "none"],
-  page: ["depth", "slide", "wipe", "fade"],
+  page: ["depth", "slide", "wipe", "iris", "fade"],
   light: ["pools", "beam", "none"],
-  type: ["signature", "duo", "accent", "editorial", "mono", "clean"],
+  type: ["signature", "duo", "accent", "mixed", "editorial", "mono", "clean"],
   space: ["compact", "regular", "roomy"],
   form: [
     "auto", "halo", "sphere", "core", "layers", "wave", "knot", "helix", "orbit",
-    "brackets", "cube", "bubble", "database", "infinity", "chart", "hourglass", "loop",
+    "brackets", "cube", "bubble", "database", "infinity", "chart", "hourglass", "loop", "net", "water",
   ],
 };
 
@@ -177,7 +177,7 @@ export function mixHex(from, to, amount) {
 }
 
 // Moves a colour toward `target` until it reads against `against`, so no choice can hide the text.
-function untilReadable(color, against, target, minimum) {
+export function untilReadable(color, against, target, minimum) {
   for (let step = 0; step <= 20; step += 1) {
     const candidate = mixHex(color, target, step / 20);
     if (contrastRatio(candidate, against) >= minimum) return candidate;

@@ -1,4 +1,4 @@
-export const LOADER_STYLES = ["ring", "dots", "bar"];
+export const LOADER_STYLES = ["ring", "dots", "bar", "shapes"];
 export const LOADER_SPEEDS = ["calm", "normal", "fast"];
 
 export const DEFAULT_LOADER_SETTINGS = {

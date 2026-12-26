@@ -1,6 +1,6 @@
 /* Unified catalog: home shelves, project cards, catalog controls, detail previews and certificates. */
 
-/* The page colour comes from <body>, and the Card Studio "Look" paints its wash and pattern on
+/* The page colour comes from <body>, and the look chosen in Settings paints its wash and pattern on
  * the fixed .site-look-layer, which sits between that body colour and the content. Painting an
  * opaque background on the page wrappers here would bury that layer, which is why these three
  * stay transparent — see src/styles/site-look.css. */
@@ -122,6 +122,26 @@
   animation: load-spinner-slide var(--loader-bar-duration) ease-in-out infinite;
 }
 
+/* The outline of a page: a title, two lines and a picture, filled in one after another. */
+.load-spinner-shapes {
+  display: grid;
+  width: calc(var(--spinner-size) * 2.4);
+  height: calc(var(--spinner-size) * 1.2);
+  gap: calc(var(--spinner-size) * 0.16);
+  grid-template: 1.5fr 1fr 1fr / 1.6fr 1fr;
+}
+
+.load-spinner-shapes i {
+  border-radius: calc(var(--spinner-size) * 0.14);
+  background: var(--spinner-tone);
+  animation: load-spinner-shape var(--loader-bar-duration) ease-in-out infinite;
+}
+
+.load-spinner-shapes i:nth-child(1) { grid-area: 1 / 1; }
+.load-spinner-shapes i:nth-child(2) { grid-area: 2 / 1; animation-delay: calc(var(--loader-bar-duration) * 0.12); }
+.load-spinner-shapes i:nth-child(3) { width: 70%; grid-area: 3 / 1; animation-delay: calc(var(--loader-bar-duration) * 0.24); }
+.load-spinner-shapes i:nth-child(4) { grid-area: 1 / 2 / 4 / 3; animation-delay: calc(var(--loader-bar-duration) * 0.36); }
+
 .load-spinner-label {
   display: block;
   max-width: 28rem;
@@ -162,25 +182,14 @@
   40% { opacity: 1; transform: translateY(-32%); }
 }
 
+@keyframes load-spinner-shape {
+  0%, 100% { opacity: 0.22; }
+  45% { opacity: 0.85; }
+}
+
 @keyframes load-spinner-slide {
   from { transform: translateX(-110%); }
   to { transform: translateX(345%); }
-}
-
-.back-to-top {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: none;
-  transition: color var(--time-1) ease;
-}
-
-.back-to-top:hover {
-  color: var(--theme-primary);
 }
 
 /* Home hero */
@@ -311,15 +320,6 @@
   font-size: var(--text-5);
   font-weight: 800;
   letter-spacing: -0.03em;
-}
-
-/* Credit band — the cards themselves live in components/ui/CollectionCredits.css and the
-   footer chrome that houses them lives in styles/footer-credits.css. Only the accent word of
-   the closing heading is styled here, because it is shared with the section headings. */
-
-.home-credits-accent {
-  color: color-mix(in srgb, var(--look-wash-a, var(--theme-primary)) 82%, var(--theme-text));
-  font-style: normal;
 }
 
 .home-collection-grid {
@@ -544,24 +544,6 @@
   align-items: end;
 }
 
-.lab-catalog-label {
-  padding-left: 3px;
-  color: var(--theme-muted-text);
-  font-size: var(--text-1);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-
-.lab-catalog-option-label {
-  min-width: 0;
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .lab-catalog-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 22px;
@@ -675,6 +657,7 @@
 @media (prefers-reduced-motion: reduce) {
   .load-spinner-ring,
   .load-spinner-dots i,
+  .load-spinner-shapes i,
   .load-spinner-track > span {
     animation: none;
   }

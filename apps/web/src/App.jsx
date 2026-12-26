@@ -3,7 +3,6 @@ import "@portfolio/ui/styles/tokens.css";
 import "@portfolio/ui/styles/theme.css";
 import "@portfolio/ui/styles/controls.css";
 import "./App.css";
-import "@portfolio/ui/styles/material-symbols.css";
 import "./styles/portfolio-effects.css";
 import "./styles/project-lab.css";
 import "./styles/unified.css";
@@ -31,7 +30,6 @@ import { playgroundThemeDrivesSite } from "./config/themeSync";
 import { ExperienceContext } from "./hooks/useAnimation";
 import { useCatalog } from "./hooks/useCatalog";
 import { useProjectDetail } from "./hooks/useProjectDetail";
-import { useResumeLayout } from "./hooks/useResumeLayout";
 import { useRoute } from "./hooks/useRoute";
 import { useTheme } from "./hooks/useTheme";
 import { attachImageFallbacks } from "./utils/imageFallback";
@@ -43,8 +41,8 @@ const ProjectsCatalog = lazy(() => import("./components/ProjectsCatalog"));
 const CertificatesIndex = lazy(() => import("./components/CertificatesIndex"));
 const CertificateShowcase = lazy(() => import("./components/CertificateShowcase"));
 const ResumePage = lazy(() => import("./components/ResumePage"));
-const SettingsPage = lazy(() => import("./components/SettingsPage"));
-const DesignDock = lazy(() => import("./components/design/DesignDock"));
+const SettingsPage = lazy(() => import("./components/settings/SettingsPage"));
+const DesignDock = lazy(() => import("./components/settings/DesignDock"));
 
 const NONE = [];
 const RELATED = 10;
@@ -78,13 +76,12 @@ function aroundProject(project, sorted) {
 export default function App() {
   const { catalog, isLoading, isStale, error, retry } = useCatalog();
   const theme = useTheme();
-  const { settings, updateSettings } = theme;
+  const { settings, change } = theme;
   const running = useMemo(
     () => (settings.reducedMotion ? { ...settings.experience, motion: "off" } : settings.experience),
     [settings.experience, settings.reducedMotion],
   );
   const { path, search, previousRoute, navigate, goBackTo } = useRoute(running);
-  const resume = useResumeLayout();
 
   const projects = catalog?.projects || NONE;
   const certificates = catalog?.certificates || NONE;
@@ -116,15 +113,6 @@ export default function App() {
 
   if (!catalog || !site) return <AppGate error={catalog ? "" : error} onRetry={retry} loader={settings.loader} />;
 
-  const design = {
-    settings,
-    onExperience: theme.updateExperienceSettings,
-    onThree3d: theme.updateThree3dSettings,
-    onLook: theme.updateSiteLookSettings,
-    onSettings: updateSettings,
-    onApply: theme.applyDesign,
-    onReset: theme.resetDesign,
-  };
   const missing = { site, onNavigate: navigate };
 
   // Each page says what it shows, which link of the menu it belongs to and which 3D scene goes behind it.
@@ -177,10 +165,10 @@ export default function App() {
             loader={settings.loader}
             siteMode={settings.mode}
             playgroundTheme={settings.playgroundTheme}
-            onPlaygroundThemeChange={(playgroundTheme) => theme.updatePlaygroundThemeSettings({ playgroundTheme })}
+            onPlaygroundThemeChange={(playgroundTheme) => change({ playgroundTheme })}
             onPlaygroundThemeSwitched={(mode) => {
               // A pinned playground keeps its own look; an unpinned one speaks for the whole site.
-              if (playgroundThemeDrivesSite(settings.playgroundTheme) && mode !== settings.mode) updateSettings({ mode });
+              if (playgroundThemeDrivesSite(settings.playgroundTheme) && mode !== settings.mode) change({ mode });
             }}
           />
         ),
@@ -219,12 +207,12 @@ export default function App() {
           routeSearch={search}
           backHref={previousRoute || "/"}
           onBack={(event) => goBackTo(event, "/")}
-          projectLayout={resume.projectLayout}
-          onProjectLayoutChange={resume.setProjectLayout}
-          projectDensity={resume.projectDensity}
-          onProjectDensityChange={resume.setProjectDensity}
-          sectionLayout={resume.layoutMode}
-          surface={resume.surface}
+          projectLayout={settings.resume.projects}
+          onProjectLayoutChange={(projects) => change({ resume: { projects } })}
+          projectDensity={settings.resume.density}
+          onProjectDensityChange={(density) => change({ resume: { density } })}
+          sectionLayout={settings.resume.layout}
+          surface={settings.resume.surface}
           onNavigate={navigate}
         />
       ),
@@ -236,13 +224,11 @@ export default function App() {
           site={site}
           catalog={catalog}
           theme={theme}
-          resume={resume}
-          design={design}
-          previewProject={withPicture[0] || projects[0] || null}
-          previewProjects={withPicture}
+          previewProjects={withPicture.length ? withPicture : projects.slice(0, 1)}
           projects={sortedProjects}
           palette={palette}
-          sharedDesign={new URLSearchParams(search).get("design")}
+          search={search}
+          onNavigate={navigate}
         />
       ),
     }),
@@ -295,7 +281,7 @@ export default function App() {
             collections={catalog.collections}
             counts={catalog.counts}
             mode={settings.mode}
-            onMode={(mode) => updateSettings({ mode })}
+            onMode={(mode) => change({ mode })}
             onNavigate={navigate}
           />
           <Suspense key={name} fallback={<RouteFallback loader={settings.loader} />}>{view}</Suspense>
@@ -304,7 +290,7 @@ export default function App() {
       )}
       {settings.dock && name !== "settings" && (
         <Suspense fallback={null}>
-          <DesignDock {...design} />
+          <DesignDock theme={theme} catalog={catalog} />
         </Suspense>
       )}
       <ToastHost />

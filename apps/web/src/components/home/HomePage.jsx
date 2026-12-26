@@ -91,6 +91,7 @@ export default function HomePage({
       <SectionHandle sections={sections} />
       <HomeHero
         copy={PORTFOLIO.hero}
+        decode={settings.look.heroText === "decode"}
         stack={PORTFOLIO.stack}
         projects={PORTFOLIO.projects}
         links={profileLinks}

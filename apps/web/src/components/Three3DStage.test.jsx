@@ -106,6 +106,19 @@ describe("Three3DStage", () => {
     expect(container.querySelector(".three-3d-scrim")).toBeNull();
   });
 
+  it("keeps the scrim where the colours would make text hard to read, whatever the switch says", async () => {
+    const { container } = render(
+      <Three3DStage
+        settings={stageSettings({ style: "vortex", scrim: false, brightness: 100 })}
+        projects={projects}
+        palette={{ mode: "light", primary: "#172033", secondary: "#172033", accent: "#172033" }}
+      />,
+    );
+
+    await waitFor(() => expect(createStage).toHaveBeenCalled());
+    expect(container.querySelector(".three-3d-scrim")).not.toBeNull();
+  });
+
   it("pushes a settings change into the live stage instead of building a second one", async () => {
     const { rerender } = render(
       <Three3DStage settings={stageSettings({ style: "helix" })} projects={projects} palette={palette} />,
@@ -147,16 +160,6 @@ describe("Three3DStage", () => {
     await waitFor(() => expect(createStage).toHaveBeenCalled());
     expect(screen.getByText("No WebGL here")).toBeInTheDocument();
     expect(container.querySelector("canvas")).toBeNull();
-  });
-
-  it("reports the live draw calls back to whoever is watching", async () => {
-    const onStats = vi.fn();
-    render(
-      <Three3DStage settings={stageSettings({ style: "lattice" })} projects={projects} palette={palette} onStats={onStats} />,
-    );
-
-    await waitFor(() => expect(onStats).toHaveBeenCalled());
-    expect(onStats).toHaveBeenCalledWith({ drawCalls: 1, instances: 720, triangles: 8640, pixelRatio: 2 });
   });
 
   it("hands the engine the surface the reader is looking at", async () => {

@@ -5,7 +5,7 @@ import PointerLight from "@portfolio/ui/PointerLight";
 
 const SPARKS = 12;
 // Places where a burst of sparks would get in the way of what the visitor is doing.
-const QUIET = "input, textarea, select, iframe, [contenteditable], .settings-page, .design-dock, dialog";
+const QUIET = "input, textarea, select, iframe, [contenteditable], .settings-page, .settings-dock, dialog";
 
 function burst(x, y, amount) {
   const holder = document.createElement("div");

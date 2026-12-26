@@ -119,11 +119,6 @@
   animation: ui-turn 800ms linear infinite;
 }
 
-:is(.ui-button, .ui-round, .ui-segments button, .ui-chip, .ui-search input, .ui-switch input, .ui-check input, .ui-slider input, .ui-dialog, .toast button):focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 3px;
-}
-
 /* ---------- Links in text ---------- */
 
 .folio-link {
@@ -264,14 +259,6 @@ button.ui-chip:hover {
   color: var(--on-chosen);
 }
 
-/* ---------- A value ---------- */
-
-.ui-sliders {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-  gap: 22px 28px;
-}
-
 .ui-slider {
   display: grid;
   min-width: 0;
@@ -284,6 +271,14 @@ button.ui-chip:hover {
 
 .ui-slider label {
   font-weight: 650;
+}
+
+.ui-slider label small {
+  display: block;
+  color: var(--theme-muted-text);
+  font-size: var(--text-2);
+  font-weight: 400;
+  line-height: 1.4;
 }
 
 .ui-slider > span {
@@ -368,45 +363,6 @@ button.ui-chip:hover {
 .ui-switch input:checked::before {
   background: var(--theme-on-primary);
   transform: translateX(22px);
-}
-
-.ui-check {
-  display: inline-flex;
-  min-height: 40px;
-  align-items: center;
-  gap: 12px;
-  color: var(--theme-text);
-  font-size: var(--text-2);
-  cursor: pointer;
-}
-
-.ui-check input {
-  display: grid;
-  width: 22px;
-  height: 22px;
-  flex: none;
-  margin: 0;
-  border: 1px solid color-mix(in srgb, var(--theme-text) 52%, transparent);
-  border-radius: var(--radius-1);
-  appearance: none;
-  background: var(--glass-control);
-  place-items: center;
-  cursor: pointer;
-}
-
-.ui-check input:checked {
-  border-color: var(--theme-primary);
-  background: var(--theme-primary);
-}
-
-.ui-check input:checked::before {
-  width: 6px;
-  height: 11px;
-  border: solid var(--theme-on-primary);
-  border-width: 0 2px 2px 0;
-  margin-top: -3px;
-  content: "";
-  rotate: 45deg;
 }
 
 /* ---------- Text fields ---------- */
@@ -777,7 +733,6 @@ button.ui-chip:hover {
   inset: 0;
   pointer-events: none;
 }
-
 
 .ui-decode:has(.ui-decode-play:not(:empty)) .ui-decode-text {
   opacity: 0;

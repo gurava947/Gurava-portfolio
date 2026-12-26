@@ -1,9 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  THEME_STORAGE_KEY,
-  useTheme,
-} from "./useTheme";
+import { getEffectVariables } from "../config/cardEffects";
+import { SITE_SETTINGS, THEME_STORAGE_KEY, followsSiteDesign, pickDesign, useTheme } from "./useTheme";
+
+const root = document.documentElement;
+const saved = () => JSON.parse(window.localStorage.getItem(THEME_STORAGE_KEY));
+const css = (name) => root.style.getPropertyValue(name);
 
 afterEach(() => {
   vi.useRealTimers();
@@ -20,7 +22,7 @@ describe("useTheme default mode", () => {
     const { result } = renderHook(() => useTheme());
     expect(result.current.settings.mode).toBe("dark");
 
-    act(() => result.current.updateSettings({ mode: "light" }));
+    act(() => result.current.change({ mode: "light" }));
     expect(renderHook(() => useTheme()).result.current.settings.mode).toBe("light");
   });
 });
@@ -41,9 +43,9 @@ describe("useTheme settings synchronization", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     act(() => {
-      result.current.updateSettings({ mode: "dark" });
-      result.current.updateSettings({ mode: "light" });
-      result.current.updateCardUISettings({ hoverScale: 1.04 });
+      result.current.change({ mode: "dark" });
+      result.current.change({ mode: "light" });
+      result.current.change({ cardUI: { hoverScale: 1.04 } });
     });
 
     await act(async () => { vi.advanceTimersByTime(249); });
@@ -73,7 +75,7 @@ describe("useTheme settings synchronization", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     act(() => {
-      result.current.updateLoaderSettings({ enabled: true, style: "dots", speed: "fast", labels: false });
+      result.current.change({ loader: { enabled: true, style: "dots", speed: "fast", labels: false } });
     });
 
     expect(document.documentElement.dataset.loaderStyle).toBe("dots");
@@ -108,7 +110,7 @@ describe("useTheme settings synchronization", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     act(() => {
-      result.current.updateCardEffectsSettings({ intensity: "strong", projects: "tilt", certificates: "foil" });
+      result.current.change({ effects: { intensity: "strong", projects: "tilt", certificates: "foil" } });
     });
 
     expect(document.documentElement.dataset.cardFxEnabled).toBe("true");
@@ -175,7 +177,7 @@ describe("useTheme settings synchronization", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     act(() => {
-      result.current.updateShelfMotionSettings({ preset: "glass", intensity: "strong", duration: 200, delay: 0 });
+      result.current.change({ motion: { preset: "glass", intensity: "strong", duration: 200, delay: 0 } });
     });
 
     expect(document.documentElement.dataset.shelfMotion).toBe("glass");
@@ -190,5 +192,119 @@ describe("useTheme settings synchronization", () => {
     expect(sentBody).not.toHaveProperty("motion");
     const saved = JSON.parse(window.localStorage.getItem(THEME_STORAGE_KEY));
     expect(saved.motion).toEqual({ preset: "glass", intensity: "strong", duration: 200, delay: 0 });
+  });
+});
+
+describe("changing a setting", () => {
+  it("changes several groups in one step, and undo takes them all back", () => {
+    const { result } = renderHook(() => useTheme());
+    act(() => result.current.change({ cardUI: { cardLayout: "poster" }, experience: { tilt: 12 } }));
+    expect(result.current.settings.cardUI.cardLayout).toBe("poster");
+    expect(result.current.settings.experience.tilt).toBe(12);
+
+    act(() => result.current.undo());
+    expect(result.current.design).toEqual(pickDesign(SITE_SETTINGS));
+    expect(result.current.canUndo).toBe(false);
+    act(() => result.current.redo());
+    expect(result.current.settings.cardUI.cardLayout).toBe("poster");
+  });
+
+  it("does not lose a change made before the last one was drawn", () => {
+    const { result } = renderHook(() => useTheme());
+    const { change } = result.current;
+    act(() => {
+      change(({ experience }) => ({ experience: { off: [...experience.off, "grain"] } }));
+      change(({ experience }) => ({ experience: { off: [...experience.off, "glow"] } }));
+      change({ three3d: { colors: { primary: "#ff0000" } } });
+      change({ three3d: { colors: { accent: "#00ff00" } } });
+    });
+    expect(result.current.settings.experience.off).toEqual(["glow", "grain"]);
+    expect(result.current.settings.three3d.colors).toEqual({ primary: "#ff0000", secondary: "", accent: "#00ff00" });
+  });
+
+  it("undoes a dragged slider in one go, and two settings one at a time", () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useTheme());
+    [20, 40, 80].forEach((glass) => act(() => result.current.change({ experience: { glass } })));
+    act(() => result.current.change({ experience: { glow: 10 } }));
+    act(() => result.current.undo());
+    expect(result.current.settings.experience).toMatchObject({ glass: 80, glow: SITE_SETTINGS.experience.glow });
+    act(() => result.current.undo());
+    expect(result.current.settings.experience.glass).toBe(SITE_SETTINGS.experience.glass);
+  });
+
+  it("can undo a reset", () => {
+    const { result } = renderHook(() => useTheme());
+    act(() => result.current.change({ experience: { palette: "rose" } }));
+    act(() => result.current.reset());
+    expect(result.current.settings.experience.palette).toBe(SITE_SETTINGS.experience.palette);
+    expect(saved().customized).toBe(false);
+    act(() => result.current.undo());
+    expect(result.current.settings.experience.palette).toBe("rose");
+    expect(saved().customized).toBe(true);
+  });
+});
+
+describe("one value in one place", () => {
+  it("gives cards the round corners of the site until they have their own", () => {
+    const { result } = renderHook(() => useTheme());
+    act(() => result.current.change({ experience: { corners: 30 } }));
+    expect(css("--portfolio-card-radius-top-left")).toBe("30px");
+
+    act(() => result.current.change({ cardUI: { ownCorners: true, topLeftRadius: 4 } }));
+    act(() => result.current.change({ experience: { corners: 10 } }));
+    expect(css("--portfolio-card-radius-top-left")).toBe("4px");
+    expect(css("--exp-corners")).toBe("10px");
+  });
+
+  it("uses one tilt for every card", () => {
+    const { result } = renderHook(() => useTheme());
+    act(() => result.current.change({ experience: { tilt: 3 } }));
+    expect(result.current.settings.cardUI.tiltIntensity).toBe(3);
+    expect(getEffectVariables(result.current.settings.effects)["--fx-tilt"]).toBe("3deg");
+    expect(saved().cardUI).not.toHaveProperty("tiltIntensity");
+    expect(saved().effects).not.toHaveProperty("tilt");
+  });
+
+  it("lets glass, shadow, motion and the moving gradient decide the values that had no control", () => {
+    const { result } = renderHook(() => useTheme());
+    expect([css("--theme-card-opacity"), css("--theme-border-opacity"), css("--theme-shadow-opacity")]).toEqual(["14%", "20%", "25%"]);
+    expect([root.dataset.animation, root.dataset.animatedBlobs]).toEqual(["smooth", "true"]);
+    act(() => result.current.change({ experience: { glass: 100, motion: "off", off: ["gradient-bg"] }, cardUI: { shadowDepth: "none" } }));
+    expect([css("--theme-card-opacity"), css("--theme-border-opacity"), css("--theme-shadow-opacity")]).toEqual(["6%", "28%", "0%"]);
+    expect([root.dataset.animation, root.dataset.animatedBlobs]).toEqual(["none", "false"]);
+  });
+
+  it("keeps a card colour that is hard to read, and shows it in a tone that can be read", () => {
+    const { result } = renderHook(() => useTheme());
+    act(() => result.current.change({ cardUI: { backgroundColor: "#ffffff", textColor: "#fafafa" } }));
+    expect(saved().cardUI).toMatchObject({ backgroundColor: "#ffffff", textColor: "#fafafa" });
+    expect(css("--portfolio-card-background")).toBe("#ffffff");
+    expect(css("--portfolio-card-custom-text-color")).toMatch(/^#[0-7]/);
+    act(() => result.current.change({ cardUI: { backgroundColor: "#000000" } }));
+    expect(css("--portfolio-card-custom-text-color")).toBe("#fafafa");
+  });
+});
+
+describe("settings saved by an earlier version", () => {
+  it("keeps card corners and tilt that were set apart", () => {
+    window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({
+      schema: 5, customized: true, mode: "dark", cardUI: { topLeftRadius: 2, tiltIntensity: 11 }, experience: SITE_SETTINGS.experience,
+    }));
+    const { settings } = renderHook(() => useTheme()).result.current;
+    expect(settings.cardUI).toMatchObject({ ownCorners: true, topLeftRadius: 2, tiltIntensity: 11 });
+    expect(settings.experience.tilt).toBe(11);
+  });
+
+  it("brings over the resume layout once, without counting it as a design of their own", () => {
+    window.localStorage.setItem("practicefolio.resume-layout-mode.v1", "tree");
+    window.localStorage.setItem("practicefolio.resume-surface.v1", "soft");
+    expect([followsSiteDesign(), followsSiteDesign({ resume: true })]).toEqual([true, false]);
+
+    const { result } = renderHook(() => useTheme());
+    expect(result.current.settings.resume).toEqual({ layout: "tree", surface: "soft", projects: "cards", density: "comfortable" });
+    expect(saved()).toMatchObject({ customized: false, resume: { layout: "tree" } });
+    expect(window.localStorage.getItem("practicefolio.resume-layout-mode.v1")).toBeNull();
+    expect(renderHook(() => useTheme()).result.current.settings.resume.layout).toBe("tree");
   });
 });

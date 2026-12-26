@@ -155,7 +155,7 @@
 /* Side-scrolling card rail */
 
 .lab-project-grid.is-card-rail {
-  /* Declared on the rail, not at :root, so the studio's own gap setting is still substituted
+  /* Declared on the rail, not at :root, so the chosen gap setting is still substituted
    * here; the caps keep the count honest, since the card basis below divides by the same value. */
   --rail-gap: clamp(8px, var(--portfolio-card-gap, 20px), 18px);
   --rail-meta-display: flex;
@@ -196,7 +196,7 @@
 }
 
 /* A wide screenshot letterboxed into a 115px tile is unreadable; cropped to the tile it reads as
- * a thumbnail. The rail overrides the studio's contain choice because the studio sets it for the
+ * a thumbnail. The rail overrides the chosen contain because Settings sets it for the
  * full-width grid, where there is room for the whole page. */
 .lab-project-grid.is-card-rail .lab-project-card[data-image-fit="contain"] .lab-card-image {
   padding: 0;
@@ -631,15 +631,6 @@
   align-items: end;
 }
 
-.lab-eyebrow {
-  margin: 0 0 16px;
-  color: var(--theme-primary);
-  font-size: var(--text-1);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .lab-hero h1 {
   margin: 0 0 20px;
   color: var(--theme-text);
@@ -676,37 +667,6 @@
 
 .lab-section { padding: 40px 0; }
 
-.lab-workspace-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 20px;
-  align-items: start;
-}
-
-.lab-live-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  color: #93a6bb;
-  font-size: var(--text-1);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.lab-live-label em {
-  overflow: hidden;
-  color: #7f93a7;
-  font-size: var(--text-1);
-  font-style: normal;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-overflow: ellipsis;
-  text-transform: none;
-  white-space: nowrap;
-}
-
 .lab-test-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
@@ -722,13 +682,11 @@
 
 @media (max-width: 1199.98px) {
   .lab-hero-grid { gap: 30px; }
-  .lab-workspace-grid { grid-template-columns: minmax(0, 1fr) 320px; }
 }
 
 @media (max-width: 1079.98px) {
   .lab-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .lab-hero h1 { font-size: var(--text-8); }
-  .lab-workspace-grid { grid-template-columns: minmax(0, 1fr); }
   .lab-description-grid { grid-template-columns: minmax(0, 1fr); }
 }
 

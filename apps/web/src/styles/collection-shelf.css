@@ -41,7 +41,7 @@
 }
 
 .collection-shelf-track {
-  /* The card studio's gap and card width reach the shelf through the root, and they slot in *behind*
+  /* The chosen gap and card width reach the shelf through the root, and they slot in *behind*
    * the shelf's own 3D numbers: `--shelf-3d-*` is written on the track itself the moment a size is
    * picked in 3D Settings, and an inline value outranks every fallback below it. Nothing picked
    * anywhere leaves the shipped `--shelf-window-width` in charge. */
@@ -84,7 +84,7 @@
 
 /* A wrapping shelf is not a sliding one. Grid and list lay every collection out at once, so the track
  * stops being a viewport, the paging chrome has nothing to page through, and the gesture that only
- * ever made sense on a scroller goes with it. The studio's preview keeps its own shape: it is there
+ * ever made sense on a scroller goes with it. The sample in Settings keeps its own shape: it is there
  * to show the 3D settings, not the rail ones. */
 html[data-fr-wrap="on"] .collection-shelf:not([data-preview="true"]) .collection-shelf-track {
   display: grid;
@@ -616,7 +616,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
 /* One 0.42 scale for the whole miniature — width, height and spacing. The label panel keeps its
  * real type because a 42%-sized headline would be unreadable, so it takes a fixed measure and the
  * artwork band gets whatever the scaled card leaves over: a taller card visibly means more print,
- * which is the thing the Studio is actually adjusting.
+ * which is the thing the settings are actually adjusting.
  *
  * The width floor is what that trade needs to stay honest: at the narrowest setting the scaled card
  * is only ~110px across, and a panel of real-size type cannot fit in it, so the label row used to
@@ -886,7 +886,7 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
 }
 
 /* 3D Settings — the grid layout, the card models and the display switches.
-   Nothing here reaches a visitor who never opened the Studio: with the shipped defaults the shelf
+   Nothing here reaches a visitor who never opened Settings: with the shipped defaults the shelf
    carries no data-shelf-3d-* attribute and no --shelf-3d-* property, so it renders through the
    rules above exactly as it always did. */
 
@@ -916,6 +916,20 @@ html[data-fr-indicators="off"] .collection-shelf-progress {
   height: calc(var(--shelf-art-height) - 22px);
   transform: translate3d(-50%, 0, 0) rotateY(var(--shelf-3d-tilt, -9deg)) rotateX(var(--shelf-3d-lift, 2deg));
 }
+
+/* Orbit: the front print in the middle, one on each side of the ring. Pointing at the shelf turns the ring. */
+.collection-shelf[data-shelf-3d-model="orbit"] .collection-shelf-art img:nth-child(-n + 3) {
+  left: 50%;
+  width: 44%;
+  transform: translate3d(calc(-50% + var(--side, 0) * 92%), calc(var(--back, 0) * -10%), calc(var(--back, 0) * 2 * var(--shelf-3d-depth, -34px))) rotateX(var(--shelf-3d-lift, 2deg)) rotateY(calc(var(--side, 0) * -44deg + var(--shelf-3d-tilt, -9deg)));
+}
+
+.collection-shelf[data-shelf-3d-model="orbit"] .collection-shelf-art img:nth-child(2) { --side: -1; --back: 1; opacity: 0.62; }
+.collection-shelf[data-shelf-3d-model="orbit"] .collection-shelf-art img:nth-child(3) { --side: 1; --back: 1; opacity: 0.62; }
+
+.collection-shelf[data-shelf-3d-model="orbit"] :is(.collection-shelf-card:hover, .collection-shelf-item:focus-within, .collection-shelf-item.is-active) .collection-shelf-art img:nth-child(1) { --side: -0.34; --back: 0.2; }
+.collection-shelf[data-shelf-3d-model="orbit"] :is(.collection-shelf-card:hover, .collection-shelf-item:focus-within, .collection-shelf-item.is-active) .collection-shelf-art img:nth-child(2) { --side: -1.1; --back: 1.5; opacity: 0.45; }
+.collection-shelf[data-shelf-3d-model="orbit"] :is(.collection-shelf-card:hover, .collection-shelf-item:focus-within, .collection-shelf-item.is-active) .collection-shelf-art img:nth-child(3) { --side: 0.72; --back: 0.4; opacity: 0.85; }
 
 .collection-shelf[data-shelf-3d-reflection="off"] .collection-shelf-reflection {
   display: none;

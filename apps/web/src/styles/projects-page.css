@@ -144,7 +144,7 @@
    actually given: portrait below 1200px, where the tile is nearly square, and preview-beside-words
    from a desktop up, where six rows leave about a hundred pixels of height to work with. */
 .lab-card-rail-shell .lab-project-grid.is-card-rail {
-  /* The card studio's numbers reach this strip through the `--fr-*` properties on the root, and only
+  /* The chosen numbers reach this strip through the `--fr-*` properties on the root, and only
    * with the ones the visitor actually moved: an untouched catalog still divides its band by the
    * per-device count and the clamped gap it shipped with. */
   --rail-gap: var(--fr-gap, clamp(8px, var(--portfolio-card-gap, 20px), 14px));
@@ -206,10 +206,10 @@ html[data-fr-drag="on"] .lab-card-rail-shell .lab-project-grid.is-card-rail {
   cursor: grab;
 }
 
-/* One studio, every strip. The rules below read the choices the theme hook puts on the root, so the
+/* One set of settings, every strip. The rules below read the choices the theme hook puts on the root, so the
  * scrolling catalogue band takes the same settings the home rail already does. Each one keeps the
  * strip's own shipped value as its fallback, and each only fires on something the visitor picked —
- * a studio nobody opened leaves this page exactly as it was built. */
+ * settings nobody changed leave this page exactly as it was built. */
 .lab-card-rail-shell .lab-project-grid.is-card-rail.is-dragging {
   cursor: grabbing;
   scroll-behavior: auto;
@@ -235,11 +235,11 @@ html[data-fr-layout="list"] .lab-card-rail-shell .lab-project-grid.is-card-rail 
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* The chrome switches are the studio's, even though this strip draws its own: the arrows, the page
+/* The chrome switches are the settings', even though this strip draws its own: the arrows, the page
  * counter and the progress bar all answer to them. `display: none` is enough to take a control out of
  * the tab order, so a visitor who switched the arrows off never tabs through an invisible button.
  *
- * The direction switch in the look studio does not reach here. This band is a two-dimensional grid
+ * The direction switch in Settings does not reach here. This band is a two-dimensional grid
  * with a paging control measured against its columns; turning it sideways would move the whole shape
  * of the catalogue page rather than one strip on it, so it keeps the axis the page was built on. */
 html[data-fr-arrows="off"] .lab-card-rail-shell .lab-card-rail-edges {

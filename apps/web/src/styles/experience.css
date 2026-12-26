@@ -171,7 +171,7 @@
     animation: exp-caret 900ms steps(2, jump-none) infinite;
   }
 
-  :root[data-anim~="gradient-text"] .hero-title .folio-gradient-text {
+  :root[data-anim~="gradient-text"] :is(.hero-title, .settings-sample) .folio-gradient-text {
     background: linear-gradient(90deg, var(--theme-primary), var(--theme-accent), var(--theme-secondary), var(--theme-primary)) 0 0 / 300% 100%;
     background-clip: text;
     color: transparent;
@@ -284,6 +284,15 @@
     animation: exp-page-wipe 520ms cubic-bezier(0.6, 0, 0.2, 1) both;
   }
 
+  /* The next page opens through a small circle that grows until it fills the screen. */
+  :root[data-anim~="page"][data-exp-page="iris"]::view-transition-old(root) {
+    animation: none;
+  }
+
+  :root[data-anim~="page"][data-exp-page="iris"]::view-transition-new(root) {
+    animation: exp-page-iris 620ms cubic-bezier(0.6, 0, 0.2, 1) both;
+  }
+
   :root[data-anim~="page"][data-exp-page="fade"]::view-transition-old(root) {
     animation: exp-fade 220ms ease reverse both;
   }
@@ -328,6 +337,11 @@
     :root[data-exp-reveal="unfold"] {
       --reveal-from: perspective(900px) rotateX(calc(var(--exp-amount, 1) * 52deg)) scale(0.96);
       --reveal-origin: 50% 0;
+    }
+
+    :root[data-exp-reveal="grow"] {
+      --reveal-from: scale(calc(1 - var(--exp-amount, 1) * 0.5));
+      --reveal-origin: 50% 50%;
     }
 
     :root[data-anim~="reveal"] .folio-reveal {
@@ -593,6 +607,11 @@
 
 @keyframes exp-page-right {
   from { opacity: 0; transform: translate3d(40%, 0, 0); }
+}
+
+@keyframes exp-page-iris {
+  from { clip-path: circle(0 at 50% 50%); }
+  to { clip-path: circle(75% at 50% 50%); }
 }
 
 @keyframes exp-page-wipe {

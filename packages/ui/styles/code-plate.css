@@ -92,20 +92,8 @@
   white-space: nowrap;
 }
 
-/* Lit by the hero frame that owns the plate, so hovering it brightens the artwork. The owner is
- * named here because a shared component cannot ask an unknown ancestor for its hover state. */
-.lab-hero-poster:hover .code-plate {
-  border-color: color-mix(in srgb, var(--look-wash-a, var(--theme-primary)) 62%, transparent);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%), 0 0 0 1px color-mix(in srgb, var(--look-wash-a, var(--theme-primary)) 22%, transparent), var(--shadow-3);
-  transform: translateY(-3px);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .code-plate {
     transition: none;
-  }
-
-  .lab-hero-poster:hover .code-plate {
-    transform: none;
   }
 }

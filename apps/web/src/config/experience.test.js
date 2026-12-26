@@ -63,7 +63,7 @@ describe("ready-made designs", () => {
       const normalized = normalizeExperience(world.experience);
       Object.entries(world.experience).forEach(([key, value]) => {
         if (key === "off") expect([...normalized.off].sort(), world.id).toEqual([...value].sort());
-        else expect(normalized[key], `${world.id} ${key}`).toBe(value);
+        else expect(normalized[key], `${world.id} ${key}`).toEqual(value);
       });
     });
   });

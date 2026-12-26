@@ -1,6 +1,6 @@
 import "../styles/three-3d-stage.css";
 import { useEffect, useRef, useState } from "react";
-import { normalizeThree3d } from "../config/three3d";
+import { needsScrim, normalizeThree3d } from "../config/three3d";
 import { setStageForms } from "../utils/stageForms";
 
 /* The band, measured from the viewport middle, that decides which surface the stage is serving. Two
@@ -20,7 +20,6 @@ export default function Three3DStage({
   projects = [],
   palette,
   reducedMotion = false,
-  onStats,
   fallback = null,
   className = "",
   observeSurfaces = false,
@@ -32,12 +31,12 @@ export default function Three3DStage({
   const stageRef = useRef(null);
   const [unsupported, setUnsupported] = useState(false);
   /* Bumped when the engine has actually arrived, so the effects that need a live stage — surface
-     observation and the stats poll — can wait for it instead of racing the dynamic import. */
+     observation — can wait for it instead of racing the dynamic import. */
   const [readyAt, setReadyAt] = useState(0);
   const normalized = normalizeThree3d(settings);
   const active = normalized.style !== "off";
   const latest = useRef(null);
-  latest.current = { settings: normalized, projects, palette, reducedMotion, onStats, form, restBetween };
+  latest.current = { settings: normalized, projects, palette, reducedMotion, form, restBetween };
 
   /* The engine compares its own settings, so it is driven by the values rather than by prop
      identity: the App passes a freshly built palette object on every render, and reacting to that
@@ -73,7 +72,6 @@ export default function Three3DStage({
         }
         stageRef.current = stage;
         setReadyAt((value) => value + 1);
-        latest.current.onStats?.(stage.getStats());
       })
       .catch(() => {
         if (!cancelled) setUnsupported(true);
@@ -95,14 +93,12 @@ export default function Three3DStage({
       reducedMotion: current.reducedMotion,
       ...(current.projects.length ? { projects: current.projects } : {}),
     });
-    current.onStats?.(stage.getStats());
   }, [active, revision]);
 
   /* Which surface of the page the stage should be serving. Only the site-level instance does this —
-     the studio preview has no page around it, and observing the document from inside a dialog would
-     make the preview answer to whatever happens to be behind the overlay.
+     the sample in Settings stands in for a page, and must not answer to the page around it.
 
-     Observed, not measured on scroll, for the same reason the studio's section chips are: a handler
+     Observed, not measured on scroll, because a handler
      on scroll runs layout on every frame of a flick. The scan re-runs when the DOM changes because
      the surfaces are not all present at mount — the catalogue paints after first frame and a route
      swap replaces the region wholesale — and the debounce keeps a busy paint from re-attaching the
@@ -174,25 +170,12 @@ export default function Three3DStage({
   }, [drawsForms]);
 
   /* A stage that is not watching the page still has to be told which surface it is modelling — the
-     studio preview asks for the landing profile, so the presence dials show the visitor what they are
+     sample in Settings asks for the landing profile, so the presence dials show the visitor what they are
      actually setting rather than the sparse fallback every undeclared route gets. */
   useEffect(() => {
     if (!active || unsupported || !readyAt || observeSurfaces || !surface) return;
     stageRef.current?.setSurface(surface);
   }, [active, unsupported, readyAt, observeSurfaces, surface]);
-
-  /* The governor decides once a second, from a window of frames, so a panel that wants to show what
-     it decided polls at the same rate rather than on every frame. Nothing runs unless a listener was
-     handed in: the site-level stage passes none, so the visitor who never opened the studio pays
-     nothing for this. */
-  useEffect(() => {
-    if (!active || unsupported || !readyAt || !onStats) return undefined;
-    const interval = window.setInterval(() => {
-      const stage = stageRef.current;
-      if (stage) latest.current.onStats?.(stage.getStats());
-    }, 1000);
-    return () => window.clearInterval(interval);
-  }, [active, unsupported, readyAt, onStats]);
 
   if (!active) return null;
   if (unsupported) return fallback;
@@ -200,7 +183,7 @@ export default function Three3DStage({
   return (
     <div className={`three-3d-stage${className ? ` ${className}` : ""}`} aria-hidden="true">
       <canvas ref={canvasRef} className="three-3d-canvas" />
-      {normalized.scrim && <span className="three-3d-scrim" />}
+      {needsScrim(normalized, palette || undefined) && <span className="three-3d-scrim" />}
     </div>
   );
 }

@@ -331,15 +331,12 @@
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     :root[data-anim~="reveal"] .resume-page :is(.resume-experience-entry, .resume-entry-list > .resume-entry, .resume-project-card, .resume-certificate-card, .resume-skill-list > div) {
-      animation: resume-rise linear both;
+      transform-origin: var(--reveal-origin);
+      animation: exp-reveal linear both;
       animation-range: entry 0% entry 55%;
       animation-timeline: view();
     }
   }
-}
-
-@keyframes resume-rise {
-  from { opacity: 0.3; transform: translateY(28px); }
 }
 
 /* ---------- On paper ---------- */

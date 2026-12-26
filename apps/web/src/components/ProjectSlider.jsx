@@ -42,7 +42,7 @@ export default function ProjectSlider({
   const scrollable = settings.layout === "carousel" && !settings.wrap;
 
   /* The grid itself decides how many cards fit: --rail-cols and --rail-rows come from the stylesheet,
-   * or from the count the visitor picked in the card studio, which the theme hook puts on the root
+   * or from the count the visitor picked in Settings, which the theme hook puts on the root
    * where it outranks the per-device numbers. Either way the control below pages by exactly what is
    * on screen. One column step is the distance between the first card and the first card of the next
    * column, which the stylesheet's gap is folded into for free. */

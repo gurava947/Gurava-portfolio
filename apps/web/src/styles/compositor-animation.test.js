@@ -30,9 +30,6 @@ const PAINT_ONLY_KEYFRAMES = {
   "src/styles/card-effects.css#fx-halo-spin": "Registered custom property feeding a conic-gradient; opt-in effect on a single card.",
   "src/styles/project-lab.css#lab-card-shimmer": "Background sweep inside one card, only while the lab is in view.",
   "src/styles/site-look.css#hero-word-neon": "Text glow on the hero headline; opt-in headline style, a few words, and no full-viewport layer involved.",
-  "src/styles/site-look-studio.css#look-demo-shimmer": "Swatch preview inside the studio panel; translating would slide the texture out of the miniature.",
-  "src/styles/site-look-studio.css#look-demo-neon": "Text glow on a studio swatch label.",
-  "src/styles/site-look-studio.css#look-grid-drift-tile": "Studio swatch keeps background-position on purpose, in its own single-tile keyframe so the texture stays inside the box.",
   "src/styles/site-look.css#look-stardust-drift": "Three dot fields at 42, 78 and 130px periods, each advancing one of its own periods. One transform would move them in lockstep and lose the depth, so compositing this means splitting the pattern across boxes — an art change, and it is an opt-in look rather than the default.",
 };
 

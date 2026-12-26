@@ -24,7 +24,7 @@ export default function HomeAbout({ copy }) {
           <LitText paragraphs={copy.paragraphs} />
           <p className="folio-status">{copy.status}</p>
         </div>
-        <div className="folio-focus">
+        <div className="folio-focus folio-reveal">
           <h3>{copy.focusTitle}</h3>
           <ul>
             {copy.focus.map((item) => <li key={item}>{item}</li>)}

@@ -9,6 +9,9 @@ function LoaderGraphic({ style }) {
       {style === "bar" && (
         <span className="load-spinner-track"><span /></span>
       )}
+      {style === "shapes" && (
+        <span className="load-spinner-shapes"><i /><i /><i /><i /></span>
+      )}
       {style === "ring" && <span className="load-spinner-ring" />}
     </span>
   );

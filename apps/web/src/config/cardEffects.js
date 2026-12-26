@@ -32,6 +32,12 @@ export const PROJECT_EFFECTS = [
     motion: "Animated edge light",
   },
   {
+    id: "shine",
+    label: "Shine",
+    note: "A band of light sweeps across the card on hover.",
+    motion: "Light sweep",
+  },
+  {
     id: "reveal",
     label: "Curtain reveal",
     note: "A quick-look panel unfolds below.",
@@ -117,11 +123,12 @@ export function getEffectIntensity(intensity) {
   return INTENSITIES[intensity] || INTENSITIES.medium;
 }
 
+// `tilt` comes from Card tilt, the one value every card uses. Strength decides everything else.
 export function getEffectVariables(effects) {
   const settings = normalizeCardEffects(effects);
   const level = getEffectIntensity(settings.intensity);
   return {
-    "--fx-tilt": `${level.tilt}deg`,
+    "--fx-tilt": `${Number.isFinite(effects?.tilt) ? effects.tilt : level.tilt}deg`,
     "--fx-shift": `${level.shift}px`,
     "--fx-lift": `${level.lift}px`,
     "--fx-float": `${level.float}px`,

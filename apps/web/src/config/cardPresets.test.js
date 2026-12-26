@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CARD_QUICK_CONTROLS, CARD_STYLE_PRESETS, getActiveCardPresetId } from "./cardPresets";
-import { DEFAULT_CARD_UI_SETTINGS, normalizeCardUISettings } from "../hooks/useTheme";
+import { DEFAULT_CARD_UI_SETTINGS, normalizeCardUISettings } from "./cardUI";
 
 describe("card studio presets", () => {
   it("provides a complete, normalized settings object for every preset", () => {

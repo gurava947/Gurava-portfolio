@@ -1,5 +1,5 @@
-// Complete designs, one tap each. A world sets only these three groups, so card and layout choices
-// made elsewhere in Settings stay as they are.
+// Complete designs, one tap each. A world sets only these three groups (and light or dark where it was drawn
+// for one of them), so card and layout choices made elsewhere in Settings stay as they are.
 import siteDesign from "../data/design.json";
 import { ANIMATION_IDS } from "./experience";
 
@@ -22,6 +22,36 @@ export const DESIGN_WORLDS = [
     experience: { ...siteDesign.experience, palette: "ember", type: "accent", glow: 80 },
     look: siteDesign.look,
     three3d: siteDesign.three3d,
+  },
+  {
+    id: "strands",
+    label: "Strands",
+    note: "Violet strands of glass over rings on still water",
+    experience: { ...siteDesign.experience, palette: "ultraviolet", light: "pools", type: "mixed", form: "water", page: "iris", corners: 24, glass: 80 },
+    look: { ...siteDesign.look, heroText: "decode" },
+    three3d: { ...siteDesign.three3d, brightness: 85 },
+  },
+  {
+    id: "daylight",
+    label: "Daylight",
+    note: "A light grey stage with warm light under it",
+    mode: "light",
+    experience: {
+      ...siteDesign.experience,
+      palette: "custom",
+      colors: { primary: "#a8401c", secondary: "#4a5568", accent: "#8a5a00", background: "#e9eaec" },
+      light: "pools", type: "mixed", reveal: "grow", form: "net", corners: 28, glass: 70, glow: 35, grain: 10,
+    },
+    look: { background: "none", heroText: "mask", featured: "rail" },
+    three3d: { ...siteDesign.three3d, brightness: 70 },
+  },
+  {
+    id: "liquid-glass",
+    label: "Liquid glass",
+    note: "Clear, thick glass with round edges, ice blue light behind it",
+    experience: { ...siteDesign.experience, palette: "glacier", light: "pools", type: "clean", reveal: "grow", page: "iris", form: "loop", corners: 36, glass: 100, glow: 45, grain: 0 },
+    look: { background: "mesh", heroText: "focus", featured: "rail" },
+    three3d: { ...siteDesign.three3d, brightness: 80 },
   },
   {
     id: "orbit-studio",

@@ -11,8 +11,8 @@ const behavior = () => (prefersReducedMotion() ? "auto" : "smooth");
 //
 // It used to be one continuous strip of poster tiles that grew and shrank over its neighbours on
 // hover, which read as a single surface rather than a shelf of projects. Every card here is the same
-// `ProjectCard` the grid uses, so the card studio, the look presets and the effects all keep working
-// on it, and the five numbers in the studio (width, height, gap, per view, padding) are plain CSS
+// `ProjectCard` the grid uses, so the card settings, the look presets and the effects all keep working
+// on it, and the five numbers in Settings (width, height, gap, per view, padding) are plain CSS
 // custom properties the stylesheet reads — no measuring, no layout thrash, and no reflow of anything
 // outside the rail.
 export default function FeatureRail({

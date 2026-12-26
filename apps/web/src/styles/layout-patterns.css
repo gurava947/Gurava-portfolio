@@ -413,22 +413,4 @@
   }
 }
 
-/* Layout studio inside the G settings panel */
-
-/* Layout preview canvas */
-
-.layout-preview-title {
-  color: var(--theme-text);
-  font-family: var(--font-display);
-  font-size: var(--text-4);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1.02;
-}
-
-.layout-preview-title em {
-  color: var(--theme-primary);
-  font-style: normal;
-}
-
 /* Internal page preview */

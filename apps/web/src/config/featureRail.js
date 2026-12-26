@@ -5,7 +5,7 @@
 // five numbers that actually decide how a rail feels: how wide a card is, how tall, the space between
 // them, how many sit in view, and the padding around the row.
 //
-// Like the other studio groups this stays in the browser: it is presentation, and the settings API
+// Like the other settings this stays in the browser: it is presentation, and the settings API
 // has no opinion about it.
 
 export const RAIL_LAYOUTS = [
@@ -16,7 +16,7 @@ export const RAIL_LAYOUTS = [
 
 // Which way the strip runs. This used to live in Site look as "shuffle direction", where it sat apart
 // from every other number that decides a rail and shipped pointing downward — so the home rail and
-// the "More from" rail stacked one card per screen while the studio that sizes them said nothing
+// the "More from" rail stacked one card per screen while the settings that size them said nothing
 // about it. It belongs with the rail, and sideways is what a row of cards looks like.
 export const RAIL_ORIENTATIONS = [
   { id: "horizontal", label: "Horizontal", note: "Cards run sideways in a row you scroll or wrap." },
@@ -89,7 +89,7 @@ export function sameFeatureRail(first = {}, second = {}) {
 // maths lives here once instead of in each component.
 //
 // Two prefixes come out of it. `--rail-*` is written inline on a rail that was handed its settings as
-// a prop, which is how the studio preview moves before anything else on the page does. `--fr-*` is
+// a prop, which is how the sample in Settings moves before anything else on the page does. `--fr-*` is
 // published on `<html>` once per settings change, so a strip whose stylesheet never met the config
 // can still read the visitor's choices. They are deliberately different names: the catalog rail
 // already declares its own `--rail-gap`, and a rule that reads the property it declares is a cycle
@@ -118,7 +118,7 @@ export function getFeatureRailLocalVariables(value = {}) {
 
 // What goes on the root is only what the visitor actually chose. A number that still equals the
 // shipped one stays off, so the strip's own fallback keeps being the design — the same rule the 3D
-// shelf follows with `getShelf3dStyles`, and the reason a studio nobody opened cannot resize a
+// shelf follows with `getShelf3dStyles`, and the reason settings nobody changed cannot resize a
 // phone's two-column catalog to 300px tiles. `--rail-cols` is on the list because the catalog grid
 // counts its columns from it, and a picked count has to be able to be taken back off again.
 export const FEATURE_RAIL_ROOT_VARIABLES = Object.freeze([

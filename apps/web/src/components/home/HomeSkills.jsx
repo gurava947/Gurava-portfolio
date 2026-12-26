@@ -34,7 +34,7 @@ export default function HomeSkills({ copy }) {
             {copy.skillGroups.map(({ label, skills }, tone) => (
               <li
                 key={label}
-                className={`folio-skill${label === active ? " is-active" : ""}`}
+                className={`folio-skill folio-reveal${label === active ? " is-active" : ""}`}
                 data-tone={tone}
                 onPointerEnter={(event) => event.pointerType === "mouse" && setActive(label)}
               >

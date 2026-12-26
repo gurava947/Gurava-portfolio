@@ -2,7 +2,6 @@ import { StrictMode, startTransition, useEffect } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import App from "./App";
 import { followsSiteDesign } from "./hooks/useTheme";
-import { followsResumeDefaults } from "./hooks/useResumeLayout";
 import { fetchCatalog, primeCatalog, readCachedCatalog } from "./services/catalogApi";
 
 const FIRST_RETRY_MS = 2000;
@@ -26,8 +25,7 @@ export function canKeepPage(container) {
   const { pathname, search } = window.location;
   return container.dataset.page === pathname
     && (!search || pathname === "/")
-    && followsSiteDesign()
-    && (pathname !== "/resume" || followsResumeDefaults());
+    && followsSiteDesign({ resume: pathname === "/resume" });
 }
 
 function drawPage(container) {

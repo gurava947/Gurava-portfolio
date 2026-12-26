@@ -64,9 +64,9 @@ Written 2026-12-26 on `main` at `a0a7e16`. Approved the same day with "Ok to sta
 | P-20 | `/certificates` | List of eight certificates | Large title, count, cards | Not seen in a picture. In code it uses an older style than the home page | New header and glass cards. The certificates themselves unchanged | Done |
 | P-21 | `/certificates/:slug` (8 pages) | One certificate with scores and topics | Its own green and gold design | None. You asked not to touch it | **Keep as is.** Only the shared header around it changes | Kept as it is, as you asked |
 | P-22 | `/resume` | Full resume, PDF, print | Header card, contact row, sections, project library | Contains a second full project search, which is P-16 again. "Download ATS PDF" is jargon | Resume first, on one clear page. The project library stays but closed until opened. Button says "Download PDF" | Done |
-| P-23 | `/settings` whole site | Change the look of the site | Toolbar, panels, preview | Good base. Two ways of saving on one page, see list 3 | One Settings page: section list on the left, options in a joined white-edge panel, live preview on the right | To do |
-| P-24 | `/settings` cards, shelves and pages | Change cards and page layouts | 12 sections in 3 tabs, each with Apply | Different controls and a different way of saving from the part above it | Becomes part of the same page as P-23, same controls, same saving | To do |
-| P-25 | Every page: design panel | Change the design while looking at a page | Floating panel, opened from Settings | None found | Same controls as P-23. On a phone a sheet from the bottom that can be pulled | To do |
+| P-23 | `/settings` whole site | Change the look of the site | Toolbar, panels, preview | Good base. Two ways of saving on one page, see list 3 | One Settings page: section list on the left, options in a joined white-edge panel, live preview on the right | Done |
+| P-24 | `/settings` cards, shelves and pages | Change cards and page layouts | 12 sections in 3 tabs, each with Apply | Different controls and a different way of saving from the part above it | Becomes part of the same page as P-23, same controls, same saving | Done |
+| P-25 | Every page: design panel | Change the design while looking at a page | Floating panel, opened from Settings | None found | Same controls as P-23. On a phone a sheet from the bottom that can be pulled | Done |
 | P-26 | Any unknown address | Help someone who is lost | 404 written in lights, two buttons | None found | New buttons and glass only | Done |
 | P-27 | Unknown project address | Same, for a project | Message and link | Not seen in a picture | Same design as P-26, with search | Done |
 | P-28 | Unknown certificate address | Same, for a certificate | Message and link | Not seen in a picture | Same design as P-26 | Done |
@@ -131,13 +131,13 @@ Written 2026-12-26 on `main` at `a0a7e16`. Approved the same day with "Ok to sta
 | F-47 | Certificate page: download, share, post, copy | `CertificateShowcase.jsx` | Works | Keep as is | Done (kept as it was) |
 | F-48 | Resume page with several layouts | `ResumePage.jsx`, `data/resume.js`, `hooks/useResumeLayout.js` | Works | P-22 | Done |
 | F-49 | Resume as a PDF file | `utils/resumePdf.js` | Works | Keep | Done (kept as it was) |
-| F-50 | Settings for the whole site with undo and redo | `design/ExperienceStudio.jsx`, `design/DesignPanels.jsx`, `design/DesignToolbar.jsx`, `design/controls.jsx`, `design/HeroSketch.jsx`, `design/useDesignHistory.js`, `config/experience.js` | Works | P-23. Undo also covers cards and layouts | To do |
-| F-51 | Save, share, copy and paste designs | `design/SavedDesigns.jsx`, `utils/designCode.js`, `config/designWorlds.js`, `data/design.json` | Works | Small picture for each saved design | To do |
-| F-52 | Design panel on every page | `design/DesignDock.jsx` | Works | P-25 | To do |
-| F-53 | Settings for cards, shelves, background, layouts and loading | `CardStudio.jsx`, `CardEffectsStudio.jsx`, `CardMotionStudio.jsx`, `Shelf3DStudio.jsx`, `FeatureRailStudio.jsx`, `Three3DStudio.jsx`, `SiteLookStudio.jsx`, `LayoutStudio.jsx`, `ui/StudioSelect.jsx`, `config/siteLook.js`, `config/layoutPatterns.js` | Works, but changes are lost if Apply is not pressed. The layout page shows typed-in sample counts | P-24. Real counts from the catalogue | To do |
-| F-54 | Preview window before applying card changes | `CardPreviewDialog.jsx` | Works | Not needed when changes show at once. Kept as "See on a page" | To do |
+| F-50 | Settings for the whole site with undo and redo | `design/ExperienceStudio.jsx`, `design/DesignPanels.jsx`, `design/DesignToolbar.jsx`, `design/controls.jsx`, `design/HeroSketch.jsx`, `design/useDesignHistory.js`, `config/experience.js` | Works | P-23. Undo also covers cards and layouts | Done |
+| F-51 | Save, share, copy and paste designs | `design/SavedDesigns.jsx`, `utils/designCode.js`, `config/designWorlds.js`, `data/design.json` | Works | Small picture for each saved design | Done |
+| F-52 | Design panel on every page | `design/DesignDock.jsx` | Works | P-25 | Done |
+| F-53 | Settings for cards, shelves, background, layouts and loading | `CardStudio.jsx`, `CardEffectsStudio.jsx`, `CardMotionStudio.jsx`, `Shelf3DStudio.jsx`, `FeatureRailStudio.jsx`, `Three3DStudio.jsx`, `SiteLookStudio.jsx`, `LayoutStudio.jsx`, `ui/StudioSelect.jsx`, `config/siteLook.js`, `config/layoutPatterns.js` | Works, but changes are lost if Apply is not pressed. The layout page shows typed-in sample counts | P-24. Real counts from the catalogue | Done |
+| F-54 | Preview window before applying card changes | `CardPreviewDialog.jsx` | Works | Not needed when changes show at once. Kept as "See on a page" | Done |
 | F-55 | Loading signs in three styles | `LoadSpinner.jsx` | Works | P-29 | Done |
-| F-56 | Icons | `MaterialSymbol.jsx`, `ProfileIcon.jsx` | Works | One icon component instead of two | To do |
+| F-56 | Icons | `MaterialSymbol.jsx`, `ProfileIcon.jsx` | Works | One icon component instead of two | Done |
 | F-57 | Home page texts and links in one file | `data/portfolio.js` | Works | Keep. New texts go here too | Done |
 | F-58 | Local server: seven addresses, database, write protection, request limits | `backend/` (25 files) | Works, 26 tests pass | Moves to `apps/api` | Done (moved in Phase 2) |
 | F-59 | Builds the project list, pictures and records from the sources | `scripts/build-catalog.mjs`, `catalog/`, `python-projects/` | Works | Moves to `packages/catalog` | Done (moved in Phase 2) |
@@ -160,200 +160,200 @@ No check yet proves for every option that it does what it says and survives a re
 
 | ID | Option | Stored as | Choices | What it controls | Working? | Improvement | Status |
 |---|---|---|---|---|---|---|---|
-| S-01 | Undo |  | Button | Takes back the last change | Yes | Also for cards, shelves and layouts | To do |
-| S-02 | Redo |  | Button | Brings it back | Yes, unit test | Same | To do |
-| S-03 | Surprise me |  | Button | Mixes a random design | Not tested | Keep | To do |
-| S-04 | Light / Dark | `mode` | 2 | Theme of the whole site | Yes | Sliding pill | To do |
-| S-05 | Reset |  | Button | Back to the site's own design | Yes, unit test | Can be undone, and says so | To do |
-| S-06 | Show panel on pages | `dock` | On, off | Design panel on every page | Not tested | Keep | To do |
-| S-07 | Save design |  | Name, up to 20 | Keeps a design in this browser | Yes, unit test | Small picture of each design | To do |
-| S-08 | Use, Delete |  | Buttons on each saved design | Applies or removes it | Use: yes, unit test. Delete: not tested | Delete can be undone from the message | To do |
-| S-09 | Copy link |  | Button | Link that opens the site in this design | Yes, unit test | Keep | To do |
-| S-10 | Copy design, Paste a design |  | Button, text field | Design as text, for `design.json` | Yes, unit test | Says what is wrong when the text is not a design | To do |
-| S-11 | Use this design / Keep mine |  | Buttons | Answer to a shared link | Yes, unit test | Keep | To do |
-| S-12 | Ready-made designs |  | project-lights, red-door, orbit-studio, light-stream, signature, deep-space, neon-city, glass-lab, engineer, sunset, gallery, first, essential | Changes everything with one tap | Yes | Add three from the new videos: Strands, Daylight, Liquid glass | To do |
-| S-13 | Palette | `experience.palette` | signature, indigo, ember, voltage, ultraviolet, emerald, coral, glacier, citrus, rose, classic, champagne, custom | Colours of the site | Yes | Gradient tiles (V-61) | To do |
-| S-14 | Own colour: main | `experience.colors.primary`, stored as `primary` | Colour | Buttons, links, lights | Not tested | Warns when text on it is hard to read | To do |
-| S-15 | Own colour: second | `experience.colors.secondary`, stored as `secondary` | Colour | Second light colour | Not tested | Same | To do |
-| S-16 | Own colour: accent | `experience.colors.accent`, stored as `accent` | Colour | Small highlights | Not tested | Same | To do |
-| S-17 | Own colour: background | `experience.colors.background`, stored as `background` | Colour | Page background | Not tested | Same | To do |
-| S-18 | Light behind the page | `experience.light` | beam, pools, none | Large light behind everything | Yes | Add: strands | To do |
-| S-19 | Background pattern | `look.background` | none, grid, dots, beams, mesh, blueprint, diagonal, rings, stardust, aurora, spotlight, prism | Pattern behind the page | Yes | Merge: also in Background and titles | To do |
-| S-20 | Scene behind the page | `three3d.style` | off, sculpture, ribbon, swarm, shelf, constellation, vortex, rings, helix, curtain, ripple, lattice, prism | 3D scene | Yes | Merge: also in 3D background | To do |
-| S-21 | Shape | `experience.form` | auto, halo, sphere, core, layers, wave, knot, helix, orbit, brackets, cube, bubble, database, infinity, chart | Shape of the sculpture | Yes | Add: net, loop, water ring | To do |
-| S-22 | Brightness | `three3d.brightness` | 20 to 100 | 3D scene | Yes | Merge | To do |
-| S-23 | Amount | `three3d.count` | 120 to 1800 | Number of points | Yes | Merge | To do |
-| S-24 | Turning speed | `three3d.speed` | 0 to 250 | 3D scene | Yes | Merge | To do |
-| S-25 | Point size | `three3d.size` | 2 to 16 | 3D scene | Yes | Merge | To do |
-| S-26 | Top of the home page | `experience.hero` | lights, orb, flow, stack, ring, deck, shelves | Hero design | Yes | Add: strands | To do |
-| S-27 | One light for each project | `experience.lights` | pages, home, off | Where the 463 lights show | Yes | Keep | To do |
-| S-28 | Ball game on the home page | `experience.game` | on, off | Shows or hides the game | Yes | Keep | To do |
-| S-29 | Certificates on the home page | `experience.results` | scores, cards | List of scores or picture cards | Yes | Keep | To do |
-| S-30 | Card tilt | `experience.tilt` | 0 to 16 | How far cards lean | Yes | Merge: three tilt values become this one | To do |
-| S-31 | How much motion | `experience.motion` | off, calm, full, max | All movement | Yes | The device's own "less motion" setting still wins | To do |
-| S-32 | Speed | `experience.speed` | 50 to 200 | All movement | Yes | Keep | To do |
-| S-33 | Cards arrive | `experience.reveal` | stand, swing, rise, unfold | How cards enter | Yes | Add: grow (V-02) | To do |
-| S-34 | Name in the hero | `look.heroText` | static, rise, shimmer, wave, mask, cascade, focus, slide, pop, neon | Movement of the name | Yes | Merge. Add: decode (V-37) | To do |
-| S-35 | Between pages | `experience.page` | depth, slide, wipe, fade | Page transition | Yes | Add: iris (V-43) | To do |
-| S-36 | Mouse pointer | `experience.pointer` | glow, ring, none | Light on the mouse | Yes | Keep | To do |
-| S-37 | Animation: Hover | `experience.off` (`hover`) | On, off | Cards tilt and light up under the pointer | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-38 | Animation: Fade in / out | `experience.off` (`fade`) | On, off | Text and notes fade in | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-39 | Animation: Slide | `experience.off` (`slide`) | On, off | Experience entries slide in from the side | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-40 | Animation: Scale / zoom | `experience.off` (`zoom`) | On, off | The contact card grows into place | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-41 | Animation: Rotate | `experience.off` (`rotate`) | On, off | The rings behind the layer stack | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-42 | Animation: Floating | `experience.off` (`float`) | On, off | The hero drifts slowly | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-43 | Animation: Scroll reveal | `experience.off` (`reveal`) | On, off | Skill cards and panels enter in 3D | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-44 | Animation: Parallax | `experience.off` (`parallax`) | On, off | The hero moves at different speeds as you scroll | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-45 | Animation: Sticky / pinned | `experience.off` (`sticky`) | On, off | The app layers and projects pin while you scroll | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-46 | Animation: Scroll progress | `experience.off` (`progress`) | On, off | A bar at the top of every page | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-47 | Animation: Typewriter | `experience.off` (`typewriter`) | On, off | The line under your name | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-48 | Animation: Kinetic typography | `experience.off` (`kinetic`) | On, off | Your large name and the moving skills band | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-49 | Animation: Text reveal / split text | `experience.off` (`split`) | On, off | Section headings, word by word | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-50 | Animation: Gradient text | `experience.off` (`gradient-text`) | On, off | Your last name in the hero | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-51 | Animation: Micro-interactions | `experience.off` (`micro`) | On, off | Buttons, chips and links respond | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-52 | Animation: Modal / popup | `experience.off` (`modal`) | On, off | "How it works" on each project | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-53 | Animation: Accordion | `experience.off` (`accordion`) | On, off | More on GitHub, and these settings | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-54 | Animation: Toast / notification | `experience.off` (`toast`) | On, off | Copying your email, saving a design | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-55 | Animation: Timeline | `experience.off` (`timeline`) | On, off | The opening, the hero entrance and the counters | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-56 | Animation: Morphing | `experience.off` (`morph`) | On, off | The 3D shape changes with each section | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-57 | Animation: 3D | `experience.off` (`three-d`) | On, off | Hero shapes and skills globe | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-58 | Animation: Particles | `experience.off` (`particle`) | On, off | The project lights, and sparks where you tap | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-59 | Animation: WebGL / Three.js | `experience.off` (`webgl`) | On, off | The live 3D scene behind the page | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-60 | Animation: Lottie | `experience.off` (`lottie`) | On, off | The message drawing in Contact | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-61 | Animation: Animated gradient | `experience.off` (`gradient-bg`) | On, off | Slow colour behind the page | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-62 | Animation: Glow / neon | `experience.off` (`glow`) | On, off | The orb, the active layer and the main button | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-63 | Animation: Noise / grain | `experience.off` (`grain`) | On, off | A fine film texture | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-64 | Animation: Mask / wipe | `experience.off` (`wipe`) | On, off | Course results wipe into view | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-65 | Animation: Page transition | `experience.off` (`page`) | On, off | Moving between pages | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-66 | Animation: Shared element | `experience.off` (`shared`) | On, off | A certificate or project title carries over | Yes | Keep the switch. Where it is used is updated with the new design | To do |
-| S-67 | Turn all on, Turn all off | `experience.off` | Buttons | All 30 at once | Not tested | Keep | To do |
-| S-68 | Headings | `experience.type` | signature, duo, accent, editorial, mono, clean | Heading style | Yes | Add: mixed sizes (V-11) | To do |
-| S-69 | Space between sections | `experience.space` | compact, regular, roomy | Room between sections | Yes | Segmented control | To do |
-| S-70 | Text size | `experience.textSize` | 90 to 125 | All text | Yes | Keep | To do |
-| S-71 | Round corners | `experience.corners` | 0 to 40 | Panels and buttons | Yes | Merge with card corners. Step chips (V-62) | To do |
-| S-72 | Glass | `experience.glass` | 0 to 100 | How clear the panels are | Yes | Step chips | To do |
-| S-73 | Glow | `experience.glow` | 0 to 100 | Light around things | Yes | Step chips | To do |
-| S-74 | Film grain | `experience.grain` | 0 to 100 | Fine texture | Yes | Keep | To do |
-| S-75 | Card looks | `cardUI`, several | cinema, studio, bento, editorial, poster, depth | Whole card style | On Apply | Shows at once | To do |
-| S-76 | Quick: corners, width, hover, image, shadow, spacing | `cardUI`, several | 6 groups of ready steps | Fast way to set the rows below | On Apply | Merge: become the steps of the rows below | To do |
-| S-77 | Image fit | `cardUI.imageFit` | Choices | How a picture fills the card | On Apply, not tested | Keep | To do |
-| S-78 | Card layout | `cardUI.cardLayout` | grid, mosaic, editorial, poster, rail, depth | Order of cards on a page | On Apply, not tested | Keep | To do |
-| S-79 | Shadow | `cardUI.shadowDepth` | Slider | Depth under cards | On Apply, not tested | Step chips | To do |
-| S-80 | Space between cards | `cardUI.cardGap` | Slider | Gap | On Apply, not tested | Keep | To do |
-| S-81 | Card colour | `cardUI.backgroundColor` | Colour | Card background | On Apply, not tested | "From the palette" is the first choice | To do |
-| S-82 | Card text colour | `cardUI.textColor` | Colour | Card text | On Apply, not tested | Same, with a reading warning | To do |
-| S-83 | Card border colour | `cardUI.borderColor` | Colour | Card edge | On Apply, not tested | Same | To do |
-| S-84 | Corners, all | `cardUI.radius` | 0 to 40 | Card corners | On Apply, not tested | Merge with Round corners, with "own value for cards" | To do |
-| S-85 | Corner, top left | `cardUI.topLeftRadius` | 0 to 40 | One corner | On Apply, not tested | Closed under "each corner" | To do |
-| S-86 | Corner, top right | `cardUI.topRightRadius` | 0 to 40 | One corner | On Apply, not tested | Same | To do |
-| S-87 | Corner, bottom right | `cardUI.bottomRightRadius` | 0 to 40 | One corner | On Apply, not tested | Same | To do |
-| S-88 | Corner, bottom left | `cardUI.bottomLeftRadius` | 0 to 40 | One corner | On Apply, not tested | Same | To do |
-| S-89 | Largest width | `cardUI.maxWidth` | 240 to 520 | Card width | On Apply, not tested | Keep | To do |
-| S-90 | Smallest height | `cardUI.minHeight` | 0 to 600 | Card height | On Apply, not tested | Keep | To do |
-| S-91 | Edge width, top | `cardUI.borderTopWidth` | 0 to 8 | One edge | On Apply, not tested | Closed under "each edge" | To do |
-| S-92 | Edge width, right | `cardUI.borderRightWidth` | 0 to 8 | One edge | On Apply, not tested | Same | To do |
-| S-93 | Edge width, bottom | `cardUI.borderBottomWidth` | 0 to 8 | One edge | On Apply, not tested | Same | To do |
-| S-94 | Edge width, left | `cardUI.borderLeftWidth` | 0 to 8 | One edge | On Apply, not tested | Same | To do |
-| S-95 | Edge colour, top | `cardUI.borderTopColor` | Colour | One edge | On Apply, not tested | Same | To do |
-| S-96 | Edge colour, right | `cardUI.borderRightColor` | Colour | One edge | On Apply, not tested | Same | To do |
-| S-97 | Edge colour, bottom | `cardUI.borderBottomColor` | Colour | One edge | On Apply, not tested | Same | To do |
-| S-98 | Edge colour, left | `cardUI.borderLeftColor` | Colour | One edge | On Apply, not tested | Same | To do |
-| S-99 | Picture height, phone | `cardUI.mobileImageHeight` | 120 to 240 | Card picture | On Apply, not tested | Three heights in one row, with phone, tablet and desktop signs | To do |
-| S-100 | Picture height, tablet | `cardUI.tabletImageHeight` | 140 to 280 | Card picture | On Apply, not tested | Same | To do |
-| S-101 | Picture height, desktop | `cardUI.desktopImageHeight` | 160 to 320 | Card picture | On Apply, not tested | Same | To do |
-| S-102 | Reset height |  | Button | Back to normal heights | Not tested | Keep | To do |
-| S-103 | Card font | `cardUI.fontFamily` | Choices | Font on cards | On Apply, not tested | Keep | To do |
-| S-104 | Card font size | `cardUI.fontSize` | 12 to 24 | Text on cards | On Apply, not tested | Keep | To do |
-| S-105 | Card font weight | `cardUI.fontWeight` | 300 to 800 | Text on cards | On Apply, not tested | Keep | To do |
-| S-106 | Hover highlight | `cardUI.hoverHighlight` | Choices | Edge or shadow on hover | On Apply, not tested | Keep | To do |
-| S-107 | Movement style | `cardUI.transitionEasing` | Choices | How a card starts and stops | On Apply, not tested | Uses the shared movement values | To do |
-| S-108 | Entrance | `cardUI.entranceIntensity` | Choices | How strongly cards enter | On Apply, not tested | Merge with Cards arrive | To do |
-| S-109 | Hover size | `cardUI.hoverScale` | 1 to 1.04 | Growth on hover | On Apply, not tested | Keep | To do |
-| S-110 | Tilt on cards | `cardUI.tiltIntensity` | Slider | Lean on hover | On Apply, not tested | Merge with Card tilt | To do |
-| S-111 | Movement time | `cardUI.transitionDuration` | 0 to 600 ms | Speed on hover | On Apply, not tested | Keep | To do |
-| S-112 | Enter while scrolling | `cardUI.scrollReveal` | On, off | Cards enter when seen | On Apply, not tested | Merge with the Scroll reveal switch | To do |
-| S-113 | Press feedback | `cardUI.pressFeedback` | On, off | Card sinks when pressed | On Apply, not tested | Keep | To do |
-| S-114 | Screen size change | `cardUI.deviceSwitchTransition` | On, off | Movement when the preview size changes | On Apply, not tested | Keep | To do |
-| S-115 | Preview, Reset to default, Cancel, Apply |  | Buttons | Try, throw away or keep card changes | On Apply | Not needed when changes show at once with undo. Reset stays, one for each section | To do |
-| S-116 | 3D cards on or off | `effects.enabled` | On, off | Pointer effects on cards | On Apply | Keep | To do |
-| S-117 | 3D cards: strength | `effects.intensity` | subtle, medium, strong | Pointer effects | On Apply | Merge with Card tilt | To do |
-| S-118 | 3D effect on project cards | `effects.projects` | none, tilt, parallax, lift, halo, reveal | Project cards | On Apply | Add: shine (V-23) | To do |
-| S-119 | 3D effect on certificate cards | `effects.certificates` | none, tilt, lift, foil, spotlight, float | Certificate cards | On Apply | Keep | To do |
-| S-120 | Shelf motion | `motion.preset` | studio, stack, reflect, slide, fade, glass, depth | How the shelf moves | On Apply | Keep | To do |
-| S-121 | Shelf motion: strength | `motion.intensity` | Slider | Same | On Apply | Keep | To do |
-| S-122 | Shelf motion: time | `motion.duration` | 120 to 600 ms | Same | On Apply | Keep | To do |
-| S-123 | Shelf motion: delay | `motion.delay` | 0 to 160 ms | Same | On Apply | Keep | To do |
-| S-124 | Shelf layouts | `shelf3d`, several | single, pair, strip, gallery, wall | Sets the rows below | On Apply | Keep | To do |
-| S-125 | Shelf columns | `shelf3d.columns` | 1 to 3 | Shelf | On Apply | Segmented control | To do |
-| S-126 | Shelf rows | `shelf3d.rows` | 1 to 2 | Shelf | On Apply | Same | To do |
-| S-127 | Shelf density | `shelf3d`, several | compact, balanced, airy | Room on the shelf | On Apply | Same | To do |
-| S-128 | Shelf card width | `shelf3d.cardWidth` | Slider | Shelf | On Apply | Keep | To do |
-| S-129 | Shelf card height | `shelf3d.cardHeight` | Slider | Shelf | On Apply | Keep | To do |
-| S-130 | Shelf space | `shelf3d.gap` | Slider | Shelf | On Apply | Keep | To do |
-| S-131 | Shelf tilt | `shelf3d.tilt` | Slider | Shelf | On Apply | Keep | To do |
-| S-132 | Shelf lift | `shelf3d.lift` | Slider | Shelf | On Apply | Keep | To do |
-| S-133 | Shelf depth | `shelf3d.depth` | Slider | Shelf | On Apply | Keep | To do |
-| S-134 | Shelf perspective | `shelf3d.perspective` | Slider | Shelf | On Apply | Keep | To do |
-| S-135 | Shelf model | `shelf3d.model` | deck, vitrine, flatbed, frame | Kind of shelf | On Apply | Add: orbit (V-28) | To do |
-| S-136 | Shelf glass panes | `shelf3d.panes` | On, off | Shelf | On Apply | Keep | To do |
-| S-137 | Shelf reflection | `shelf3d.reflection` | On, off | Shelf | On Apply | Keep | To do |
-| S-138 | Shelf stack | `shelf3d.stack` | On, off | Shelf | On Apply | Keep | To do |
-| S-139 | Slider layout | `featureRail.layout` | carousel, grid, list | Featured and related projects | Yes | Keep | To do |
-| S-140 | Slider direction | `featureRail.orientation` | horizontal, vertical | Same | Yes | Keep | To do |
-| S-141 | Slider card width | `featureRail.cardWidth` | Slider | Same | Yes, unit test | Keep | To do |
-| S-142 | Slider card height | `featureRail.cardHeight` | Slider | Same | Yes, unit test | Keep | To do |
-| S-143 | Slider space | `featureRail.gap` | Slider | Same | Yes, unit test | Keep | To do |
-| S-144 | Slider cards in view | `featureRail.cardsPerView` | Slider | Same | Yes, unit test | Keep | To do |
-| S-145 | Slider edge room | `featureRail.padding` | Slider | Same | Yes, unit test | Keep | To do |
-| S-146 | Slider arrows | `featureRail.arrows` | On, off | Same | Yes, unit test | Keep | To do |
-| S-147 | Slider dots | `featureRail.indicators` | On, off | Same | Yes, unit test | Keep | To do |
-| S-148 | Slider dragging | `featureRail.drag` | On, off | Same | Yes, unit test | Keep | To do |
-| S-149 | Slider goes round | `featureRail.wrap` | On, off | Same | Yes, unit test | Keep | To do |
-| S-150 | 3D background: style, amount, speed, size, brightness | Same keys as S-20 and S-22 to S-25 | As above | Second copy of the same five options | On Apply | Merge into Light and 3D | To do |
-| S-151 | 3D depth | `three3d.depth` | 1 to 9 | 3D scene | On Apply | Moves to Light and 3D | To do |
-| S-152 | 3D sharpness limit | `three3d.pixelRatioCap` | Slider | Sharpness against speed | On Apply | Same, explained in plain words | To do |
-| S-153 | 3D strength: home top | `three3d.surfaces.hero` | 0 to 150 | How strong the scene is there | On Apply | Five rows become one small table | To do |
-| S-154 | 3D strength: projects | `three3d.surfaces.projects` | 0 to 150 | Same | On Apply | Same | To do |
-| S-155 | 3D strength: resume | `three3d.surfaces.resume` | 0 to 150 | Same | On Apply | Same | To do |
-| S-156 | 3D strength: certificates | `three3d.surfaces.certificates` | 0 to 150 | Same | On Apply | Same | To do |
-| S-157 | 3D strength: other pages | `three3d.surfaces.page` | 0 to 150 | Same | On Apply | Same | To do |
-| S-158 | 3D colour 1 | `three3d.colors.primary` | Colour | Scene colour | On Apply | "From the palette" is the first choice | To do |
-| S-159 | 3D colour 2 | `three3d.colors.secondary` | Colour | Scene colour | On Apply | Same | To do |
-| S-160 | 3D colour 3 | `three3d.colors.accent` | Colour | Scene colour | On Apply | Same | To do |
-| S-161 | 3D follows the pointer | `three3d.pointer` | On, off | 3D scene | On Apply | Keep | To do |
-| S-162 | 3D dims behind text | `three3d.scrim` | On, off | Keeps text readable | On Apply | Always on when contrast needs it | To do |
-| S-163 | 3D enters while scrolling | `three3d.reveal` | On, off | 3D scene | On Apply | Keep | To do |
-| S-164 | 3D saves power | `three3d.adaptive` | On, off | Lowers quality on slow devices | On Apply | Keep | To do |
-| S-165 | Site look | `look.preset` | practice, cinematic | Older ready-made looks | On Apply | Merge into Ready-made designs | To do |
-| S-166 | Background pattern and name movement, second copy | `look.background`, `look.heroText` | As S-19 and S-34 | Same options again | On Apply | Merge | To do |
-| S-167 | Gradient | `look.gradient` | theme, sunset, ocean, forest, grape, ember, candy, graphite | Gradient on titles and buttons | On Apply | Moves to Colour | To do |
-| S-168 | Title style | `look.heading` | plain, underline, marker, gradient, glow, etched | Page titles | On Apply | Moves to Type and surface, next to Headings | To do |
-| S-169 | Text effects | `look.textFx` | On, off | Effects on titles | On Apply | Same | To do |
-| S-170 | 3D logo | `look.logo3d` | On, off | Logo in the header | On Apply | Keep | To do |
-| S-171 | Featured builds | `look.featured` | grid, rail, poster | P-11 | On Apply | Moves to Page layouts | To do |
-| S-172 | Layout: home top | `layout.homeHero` | Up to 13 patterns | P-03, for the first design | On Apply | Small drawing for each pattern | To do |
-| S-173 | Layout: home collections | `layout.homeCollections` | Up to 13 patterns | P-10 | On Apply | Same | To do |
-| S-174 | Layout: project cards | `layout.projectCards` | Up to 13 patterns | P-16 | On Apply | Same, with real counts | To do |
-| S-175 | Layout: certificate cards | `layout.certificateCards` | Up to 13 patterns | P-20 | On Apply | Same, with real counts | To do |
-| S-176 | Layout: project pages | `layout.projectPages` | Up to 13 patterns | P-17 and P-18 | On Apply | Same | To do |
-| S-177 | Layout: inner pages | `layout.internalPages` | Up to 13 patterns | Other pages | On Apply | Same | To do |
-| S-178 | Resume layout | Own key `resume-layout-mode` | cards, tree, horizontal | P-22 | Yes | Becomes part of saved and shared designs | To do |
-| S-179 | Resume surface | Own key `resume-surface` | theme, soft, glass, contrast | P-22 | Yes | Same | To do |
-| S-180 | Resume project layout | Own key `resume-project-layout` | cards, tree, list | P-22, also on the page itself | Yes | Same | To do |
-| S-181 | Resume card spacing | Own key `resume-project-density` | comfortable, compact | P-22, also on the page itself | Yes | Same | To do |
-| S-182 | Loading signs on or off | `loader.enabled` | On, off | P-29 | On Apply | Keep | To do |
-| S-183 | Loading style | `loader.style` | ring, dots, bar | P-29 | On Apply | Add: shapes of the page | To do |
-| S-184 | Loading speed | `loader.speed` | calm, normal, fast | P-29 | On Apply | Keep | To do |
-| S-185 | Loading words | `loader.labels` | On, off | P-29 | On Apply | Keep | To do |
-| S-186 | Python editor theme | `playgroundTheme` | follow, light, dark | P-17. The choice is only on Python project pages | Not tested | Also shown in Settings | To do |
-| S-187 | Card see-through | `cardOpacity` | Stored 14 | Glass of older cards | No control | Follows Glass | To do |
-| S-188 | Blur | `blur` | Stored 24 | Glass of older cards | No control | Follows Glass | To do |
-| S-189 | Edge strength | `borderOpacity` | Stored 20 | Edges of older cards | No control | Follows Glass | To do |
-| S-190 | Shadow strength | `shadowIntensity` | Stored 25 | Shadows of older cards | No control | Follows Shadow | To do |
-| S-191 | Older corners | `radius` | Stored 24 | Corners of older panels | No control | Follows Round corners | To do |
-| S-192 | Older motion level | `animationIntensity` | Stored smooth | Older movements | No control | Follows How much motion | To do |
-| S-193 | Moving blobs | `animatedBlobs` | Stored on | Older background | No control | Follows the Animated gradient switch | To do |
-| S-194 | Less motion | `reducedMotion` | Stored off | Turned on by "How much motion: off" | No control | Stays automatic, not shown | To do |
+| S-01 | Undo |  | Button | Takes back the last change | Yes | Also for cards, shelves and layouts | Done |
+| S-02 | Redo |  | Button | Brings it back | Yes, unit test | Same | Done |
+| S-03 | Surprise me |  | Button | Mixes a random design | Not tested | Keep | Done |
+| S-04 | Light / Dark | `mode` | 2 | Theme of the whole site | Yes | Sliding pill | Done |
+| S-05 | Reset |  | Button | Back to the site's own design | Yes, unit test | Can be undone, and says so | Done |
+| S-06 | Show panel on pages | `dock` | On, off | Design panel on every page | Not tested | Keep | Done |
+| S-07 | Save design |  | Name, up to 20 | Keeps a design in this browser | Yes, unit test | Small picture of each design | Done |
+| S-08 | Use, Delete |  | Buttons on each saved design | Applies or removes it | Use: yes, unit test. Delete: not tested | Delete can be undone from the message | Done |
+| S-09 | Copy link |  | Button | Link that opens the site in this design | Yes, unit test | Keep | Done |
+| S-10 | Copy design, Paste a design |  | Button, text field | Design as text, for `design.json` | Yes, unit test | Says what is wrong when the text is not a design | Done |
+| S-11 | Use this design / Keep mine |  | Buttons | Answer to a shared link | Yes, unit test | Keep | Done |
+| S-12 | Ready-made designs |  | project-lights, red-door, orbit-studio, light-stream, signature, deep-space, neon-city, glass-lab, engineer, sunset, gallery, first, essential | Changes everything with one tap | Yes | Add three from the new videos: Strands, Daylight, Liquid glass | Done |
+| S-13 | Palette | `experience.palette` | signature, indigo, ember, voltage, ultraviolet, emerald, coral, glacier, citrus, rose, classic, champagne, custom | Colours of the site | Yes | Gradient tiles (V-61) | Done |
+| S-14 | Own colour: main | `experience.colors.primary`, stored as `primary` | Colour | Buttons, links, lights | Not tested | Warns when text on it is hard to read | Done |
+| S-15 | Own colour: second | `experience.colors.secondary`, stored as `secondary` | Colour | Second light colour | Not tested | Same | Done |
+| S-16 | Own colour: accent | `experience.colors.accent`, stored as `accent` | Colour | Small highlights | Not tested | Same | Done |
+| S-17 | Own colour: background | `experience.colors.background`, stored as `background` | Colour | Page background | Not tested | Same | Done |
+| S-18 | Light behind the page | `experience.light` | beam, pools, none | Large light behind everything | Yes | Add: strands | Done |
+| S-19 | Background pattern | `look.background` | none, grid, dots, beams, mesh, blueprint, diagonal, rings, stardust, aurora, spotlight, prism | Pattern behind the page | Yes | Merge: also in Background and titles | Done |
+| S-20 | Scene behind the page | `three3d.style` | off, sculpture, ribbon, swarm, shelf, constellation, vortex, rings, helix, curtain, ripple, lattice, prism | 3D scene | Yes | Merge: also in 3D background | Done |
+| S-21 | Shape | `experience.form` | auto, halo, sphere, core, layers, wave, knot, helix, orbit, brackets, cube, bubble, database, infinity, chart | Shape of the sculpture | Yes | Add: net, loop, water ring | Done |
+| S-22 | Brightness | `three3d.brightness` | 20 to 100 | 3D scene | Yes | Merge | Done |
+| S-23 | Amount | `three3d.count` | 120 to 1800 | Number of points | Yes | Merge | Done |
+| S-24 | Turning speed | `three3d.speed` | 0 to 250 | 3D scene | Yes | Merge | Done |
+| S-25 | Point size | `three3d.size` | 2 to 16 | 3D scene | Yes | Merge | Done |
+| S-26 | Top of the home page | `experience.hero` | lights, orb, flow, stack, ring, deck, shelves | Hero design | Yes | Add: strands | Done |
+| S-27 | One light for each project | `experience.lights` | pages, home, off | Where the 463 lights show | Yes | Keep | Done |
+| S-28 | Ball game on the home page | `experience.game` | on, off | Shows or hides the game | Yes | Keep | Done |
+| S-29 | Certificates on the home page | `experience.results` | scores, cards | List of scores or picture cards | Yes | Keep | Done |
+| S-30 | Card tilt | `experience.tilt` | 0 to 16 | How far cards lean | Yes | Merge: three tilt values become this one | Done |
+| S-31 | How much motion | `experience.motion` | off, calm, full, max | All movement | Yes | The device's own "less motion" setting still wins | Done |
+| S-32 | Speed | `experience.speed` | 50 to 200 | All movement | Yes | Keep | Done |
+| S-33 | Cards arrive | `experience.reveal` | stand, swing, rise, unfold | How cards enter | Yes | Add: grow (V-02) | Done |
+| S-34 | Name in the hero | `look.heroText` | static, rise, shimmer, wave, mask, cascade, focus, slide, pop, neon | Movement of the name | Yes | Merge. Add: decode (V-37) | Done |
+| S-35 | Between pages | `experience.page` | depth, slide, wipe, fade | Page transition | Yes | Add: iris (V-43) | Done |
+| S-36 | Mouse pointer | `experience.pointer` | glow, ring, none | Light on the mouse | Yes | Keep | Done |
+| S-37 | Animation: Hover | `experience.off` (`hover`) | On, off | Cards tilt and light up under the pointer | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-38 | Animation: Fade in / out | `experience.off` (`fade`) | On, off | Text and notes fade in | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-39 | Animation: Slide | `experience.off` (`slide`) | On, off | Experience entries slide in from the side | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-40 | Animation: Scale / zoom | `experience.off` (`zoom`) | On, off | The contact card grows into place | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-41 | Animation: Rotate | `experience.off` (`rotate`) | On, off | The rings behind the layer stack | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-42 | Animation: Floating | `experience.off` (`float`) | On, off | The hero drifts slowly | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-43 | Animation: Scroll reveal | `experience.off` (`reveal`) | On, off | Skill cards and panels enter in 3D | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-44 | Animation: Parallax | `experience.off` (`parallax`) | On, off | The hero moves at different speeds as you scroll | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-45 | Animation: Sticky / pinned | `experience.off` (`sticky`) | On, off | The app layers and projects pin while you scroll | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-46 | Animation: Scroll progress | `experience.off` (`progress`) | On, off | A bar at the top of every page | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-47 | Animation: Typewriter | `experience.off` (`typewriter`) | On, off | The line under your name | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-48 | Animation: Kinetic typography | `experience.off` (`kinetic`) | On, off | Your large name and the moving skills band | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-49 | Animation: Text reveal / split text | `experience.off` (`split`) | On, off | Section headings, word by word | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-50 | Animation: Gradient text | `experience.off` (`gradient-text`) | On, off | Your last name in the hero | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-51 | Animation: Micro-interactions | `experience.off` (`micro`) | On, off | Buttons, chips and links respond | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-52 | Animation: Modal / popup | `experience.off` (`modal`) | On, off | "How it works" on each project | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-53 | Animation: Accordion | `experience.off` (`accordion`) | On, off | More on GitHub, and these settings | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-54 | Animation: Toast / notification | `experience.off` (`toast`) | On, off | Copying your email, saving a design | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-55 | Animation: Timeline | `experience.off` (`timeline`) | On, off | The opening, the hero entrance and the counters | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-56 | Animation: Morphing | `experience.off` (`morph`) | On, off | The 3D shape changes with each section | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-57 | Animation: 3D | `experience.off` (`three-d`) | On, off | Hero shapes and skills globe | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-58 | Animation: Particles | `experience.off` (`particle`) | On, off | The project lights, and sparks where you tap | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-59 | Animation: WebGL / Three.js | `experience.off` (`webgl`) | On, off | The live 3D scene behind the page | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-60 | Animation: Lottie | `experience.off` (`lottie`) | On, off | The message drawing in Contact | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-61 | Animation: Animated gradient | `experience.off` (`gradient-bg`) | On, off | Slow colour behind the page | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-62 | Animation: Glow / neon | `experience.off` (`glow`) | On, off | The orb, the active layer and the main button | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-63 | Animation: Noise / grain | `experience.off` (`grain`) | On, off | A fine film texture | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-64 | Animation: Mask / wipe | `experience.off` (`wipe`) | On, off | Course results wipe into view | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-65 | Animation: Page transition | `experience.off` (`page`) | On, off | Moving between pages | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-66 | Animation: Shared element | `experience.off` (`shared`) | On, off | A certificate or project title carries over | Yes | Keep the switch. Where it is used is updated with the new design | Done |
+| S-67 | Turn all on, Turn all off | `experience.off` | Buttons | All 30 at once | Not tested | Keep | Done |
+| S-68 | Headings | `experience.type` | signature, duo, accent, editorial, mono, clean | Heading style | Yes | Add: mixed sizes (V-11) | Done |
+| S-69 | Space between sections | `experience.space` | compact, regular, roomy | Room between sections | Yes | Segmented control | Done |
+| S-70 | Text size | `experience.textSize` | 90 to 125 | All text | Yes | Keep | Done |
+| S-71 | Round corners | `experience.corners` | 0 to 40 | Panels and buttons | Yes | Merge with card corners. Step chips (V-62) | Done |
+| S-72 | Glass | `experience.glass` | 0 to 100 | How clear the panels are | Yes | Step chips | Done |
+| S-73 | Glow | `experience.glow` | 0 to 100 | Light around things | Yes | Step chips | Done |
+| S-74 | Film grain | `experience.grain` | 0 to 100 | Fine texture | Yes | Keep | Done |
+| S-75 | Card looks | `cardUI`, several | cinema, studio, bento, editorial, poster, depth | Whole card style | On Apply | Shows at once | Done |
+| S-76 | Quick: corners, width, hover, image, shadow, spacing | `cardUI`, several | 6 groups of ready steps | Fast way to set the rows below | On Apply | Merge: become the steps of the rows below | Done |
+| S-77 | Image fit | `cardUI.imageFit` | Choices | How a picture fills the card | On Apply, not tested | Keep | Done |
+| S-78 | Card layout | `cardUI.cardLayout` | grid, mosaic, editorial, poster, rail, depth | Order of cards on a page | On Apply, not tested | Keep | Done |
+| S-79 | Shadow | `cardUI.shadowDepth` | Slider | Depth under cards | On Apply, not tested | Step chips | Done |
+| S-80 | Space between cards | `cardUI.cardGap` | Slider | Gap | On Apply, not tested | Keep | Done |
+| S-81 | Card colour | `cardUI.backgroundColor` | Colour | Card background | On Apply, not tested | "From the palette" is the first choice | Done |
+| S-82 | Card text colour | `cardUI.textColor` | Colour | Card text | On Apply, not tested | Same, with a reading warning | Done |
+| S-83 | Card border colour | `cardUI.borderColor` | Colour | Card edge | On Apply, not tested | Same | Done |
+| S-84 | Corners, all | `cardUI.radius` | 0 to 40 | Card corners | On Apply, not tested | Merge with Round corners, with "own value for cards" | Done |
+| S-85 | Corner, top left | `cardUI.topLeftRadius` | 0 to 40 | One corner | On Apply, not tested | Closed under "each corner" | Done |
+| S-86 | Corner, top right | `cardUI.topRightRadius` | 0 to 40 | One corner | On Apply, not tested | Same | Done |
+| S-87 | Corner, bottom right | `cardUI.bottomRightRadius` | 0 to 40 | One corner | On Apply, not tested | Same | Done |
+| S-88 | Corner, bottom left | `cardUI.bottomLeftRadius` | 0 to 40 | One corner | On Apply, not tested | Same | Done |
+| S-89 | Largest width | `cardUI.maxWidth` | 240 to 520 | Card width | On Apply, not tested | Keep | Done |
+| S-90 | Smallest height | `cardUI.minHeight` | 0 to 600 | Card height | On Apply, not tested | Keep | Done |
+| S-91 | Edge width, top | `cardUI.borderTopWidth` | 0 to 8 | One edge | On Apply, not tested | Closed under "each edge" | Done |
+| S-92 | Edge width, right | `cardUI.borderRightWidth` | 0 to 8 | One edge | On Apply, not tested | Same | Done |
+| S-93 | Edge width, bottom | `cardUI.borderBottomWidth` | 0 to 8 | One edge | On Apply, not tested | Same | Done |
+| S-94 | Edge width, left | `cardUI.borderLeftWidth` | 0 to 8 | One edge | On Apply, not tested | Same | Done |
+| S-95 | Edge colour, top | `cardUI.borderTopColor` | Colour | One edge | On Apply, not tested | Same | Done |
+| S-96 | Edge colour, right | `cardUI.borderRightColor` | Colour | One edge | On Apply, not tested | Same | Done |
+| S-97 | Edge colour, bottom | `cardUI.borderBottomColor` | Colour | One edge | On Apply, not tested | Same | Done |
+| S-98 | Edge colour, left | `cardUI.borderLeftColor` | Colour | One edge | On Apply, not tested | Same | Done |
+| S-99 | Picture height, phone | `cardUI.mobileImageHeight` | 120 to 240 | Card picture | On Apply, not tested | Three heights in one row, with phone, tablet and desktop signs | Done |
+| S-100 | Picture height, tablet | `cardUI.tabletImageHeight` | 140 to 280 | Card picture | On Apply, not tested | Same | Done |
+| S-101 | Picture height, desktop | `cardUI.desktopImageHeight` | 160 to 320 | Card picture | On Apply, not tested | Same | Done |
+| S-102 | Reset height |  | Button | Back to normal heights | Not tested | Keep | Done |
+| S-103 | Card font | `cardUI.fontFamily` | Choices | Font on cards | On Apply, not tested | Keep | Done |
+| S-104 | Card font size | `cardUI.fontSize` | 12 to 24 | Text on cards | On Apply, not tested | Keep | Done |
+| S-105 | Card font weight | `cardUI.fontWeight` | 300 to 800 | Text on cards | On Apply, not tested | Keep | Done |
+| S-106 | Hover highlight | `cardUI.hoverHighlight` | Choices | Edge or shadow on hover | On Apply, not tested | Keep | Done |
+| S-107 | Movement style | `cardUI.transitionEasing` | Choices | How a card starts and stops | On Apply, not tested | Uses the shared movement values | Done |
+| S-108 | Entrance | `cardUI.entranceIntensity` | Choices | How strongly cards enter | On Apply, not tested | Merge with Cards arrive | Done |
+| S-109 | Hover size | `cardUI.hoverScale` | 1 to 1.04 | Growth on hover | On Apply, not tested | Keep | Done |
+| S-110 | Tilt on cards | `cardUI.tiltIntensity` | Slider | Lean on hover | On Apply, not tested | Merge with Card tilt | Done |
+| S-111 | Movement time | `cardUI.transitionDuration` | 0 to 600 ms | Speed on hover | On Apply, not tested | Keep | Done |
+| S-112 | Enter while scrolling | `cardUI.scrollReveal` | On, off | Cards enter when seen | On Apply, not tested | Merge with the Scroll reveal switch | Done |
+| S-113 | Press feedback | `cardUI.pressFeedback` | On, off | Card sinks when pressed | On Apply, not tested | Keep | Done |
+| S-114 | Screen size change | `cardUI.deviceSwitchTransition` | On, off | Movement when the preview size changes | On Apply, not tested | Keep | Done |
+| S-115 | Preview, Reset to default, Cancel, Apply |  | Buttons | Try, throw away or keep card changes | On Apply | Not needed when changes show at once with undo. Reset stays, one for each section | Done |
+| S-116 | 3D cards on or off | `effects.enabled` | On, off | Pointer effects on cards | On Apply | Keep | Done |
+| S-117 | 3D cards: strength | `effects.intensity` | subtle, medium, strong | Pointer effects | On Apply | Merge with Card tilt | Done |
+| S-118 | 3D effect on project cards | `effects.projects` | none, tilt, parallax, lift, halo, reveal | Project cards | On Apply | Add: shine (V-23) | Done |
+| S-119 | 3D effect on certificate cards | `effects.certificates` | none, tilt, lift, foil, spotlight, float | Certificate cards | On Apply | Keep | Done |
+| S-120 | Shelf motion | `motion.preset` | studio, stack, reflect, slide, fade, glass, depth | How the shelf moves | On Apply | Keep | Done |
+| S-121 | Shelf motion: strength | `motion.intensity` | Slider | Same | On Apply | Keep | Done |
+| S-122 | Shelf motion: time | `motion.duration` | 120 to 600 ms | Same | On Apply | Keep | Done |
+| S-123 | Shelf motion: delay | `motion.delay` | 0 to 160 ms | Same | On Apply | Keep | Done |
+| S-124 | Shelf layouts | `shelf3d`, several | single, pair, strip, gallery, wall | Sets the rows below | On Apply | Keep | Done |
+| S-125 | Shelf columns | `shelf3d.columns` | 1 to 3 | Shelf | On Apply | Segmented control | Done |
+| S-126 | Shelf rows | `shelf3d.rows` | 1 to 2 | Shelf | On Apply | Same | Done |
+| S-127 | Shelf density | `shelf3d`, several | compact, balanced, airy | Room on the shelf | On Apply | Same | Done |
+| S-128 | Shelf card width | `shelf3d.cardWidth` | Slider | Shelf | On Apply | Keep | Done |
+| S-129 | Shelf card height | `shelf3d.cardHeight` | Slider | Shelf | On Apply | Keep | Done |
+| S-130 | Shelf space | `shelf3d.gap` | Slider | Shelf | On Apply | Keep | Done |
+| S-131 | Shelf tilt | `shelf3d.tilt` | Slider | Shelf | On Apply | Keep | Done |
+| S-132 | Shelf lift | `shelf3d.lift` | Slider | Shelf | On Apply | Keep | Done |
+| S-133 | Shelf depth | `shelf3d.depth` | Slider | Shelf | On Apply | Keep | Done |
+| S-134 | Shelf perspective | `shelf3d.perspective` | Slider | Shelf | On Apply | Keep | Done |
+| S-135 | Shelf model | `shelf3d.model` | deck, vitrine, flatbed, frame | Kind of shelf | On Apply | Add: orbit (V-28) | Done |
+| S-136 | Shelf glass panes | `shelf3d.panes` | On, off | Shelf | On Apply | Keep | Done |
+| S-137 | Shelf reflection | `shelf3d.reflection` | On, off | Shelf | On Apply | Keep | Done |
+| S-138 | Shelf stack | `shelf3d.stack` | On, off | Shelf | On Apply | Keep | Done |
+| S-139 | Slider layout | `featureRail.layout` | carousel, grid, list | Featured and related projects | Yes | Keep | Done |
+| S-140 | Slider direction | `featureRail.orientation` | horizontal, vertical | Same | Yes | Keep | Done |
+| S-141 | Slider card width | `featureRail.cardWidth` | Slider | Same | Yes, unit test | Keep | Done |
+| S-142 | Slider card height | `featureRail.cardHeight` | Slider | Same | Yes, unit test | Keep | Done |
+| S-143 | Slider space | `featureRail.gap` | Slider | Same | Yes, unit test | Keep | Done |
+| S-144 | Slider cards in view | `featureRail.cardsPerView` | Slider | Same | Yes, unit test | Keep | Done |
+| S-145 | Slider edge room | `featureRail.padding` | Slider | Same | Yes, unit test | Keep | Done |
+| S-146 | Slider arrows | `featureRail.arrows` | On, off | Same | Yes, unit test | Keep | Done |
+| S-147 | Slider dots | `featureRail.indicators` | On, off | Same | Yes, unit test | Keep | Done |
+| S-148 | Slider dragging | `featureRail.drag` | On, off | Same | Yes, unit test | Keep | Done |
+| S-149 | Slider goes round | `featureRail.wrap` | On, off | Same | Yes, unit test | Keep | Done |
+| S-150 | 3D background: style, amount, speed, size, brightness | Same keys as S-20 and S-22 to S-25 | As above | Second copy of the same five options | On Apply | Merge into Light and 3D | Done |
+| S-151 | 3D depth | `three3d.depth` | 1 to 9 | 3D scene | On Apply | Moves to Light and 3D | Done |
+| S-152 | 3D sharpness limit | `three3d.pixelRatioCap` | Slider | Sharpness against speed | On Apply | Same, explained in plain words | Done |
+| S-153 | 3D strength: home top | `three3d.surfaces.hero` | 0 to 150 | How strong the scene is there | On Apply | Five rows become one small table | Done |
+| S-154 | 3D strength: projects | `three3d.surfaces.projects` | 0 to 150 | Same | On Apply | Same | Done |
+| S-155 | 3D strength: resume | `three3d.surfaces.resume` | 0 to 150 | Same | On Apply | Same | Done |
+| S-156 | 3D strength: certificates | `three3d.surfaces.certificates` | 0 to 150 | Same | On Apply | Same | Done |
+| S-157 | 3D strength: other pages | `three3d.surfaces.page` | 0 to 150 | Same | On Apply | Same | Done |
+| S-158 | 3D colour 1 | `three3d.colors.primary` | Colour | Scene colour | On Apply | "From the palette" is the first choice | Done |
+| S-159 | 3D colour 2 | `three3d.colors.secondary` | Colour | Scene colour | On Apply | Same | Done |
+| S-160 | 3D colour 3 | `three3d.colors.accent` | Colour | Scene colour | On Apply | Same | Done |
+| S-161 | 3D follows the pointer | `three3d.pointer` | On, off | 3D scene | On Apply | Keep | Done |
+| S-162 | 3D dims behind text | `three3d.scrim` | On, off | Keeps text readable | On Apply | Always on when contrast needs it | Done |
+| S-163 | 3D enters while scrolling | `three3d.reveal` | On, off | 3D scene | On Apply | Keep | Done |
+| S-164 | 3D saves power | `three3d.adaptive` | On, off | Lowers quality on slow devices | On Apply | Keep | Done |
+| S-165 | Site look | `look.preset` | practice, cinematic | Older ready-made looks | On Apply | Merge into Ready-made designs | Done |
+| S-166 | Background pattern and name movement, second copy | `look.background`, `look.heroText` | As S-19 and S-34 | Same options again | On Apply | Merge | Done |
+| S-167 | Gradient | `look.gradient` | theme, sunset, ocean, forest, grape, ember, candy, graphite | Gradient on titles and buttons | On Apply | Moves to Colour | Done |
+| S-168 | Title style | `look.heading` | plain, underline, marker, gradient, glow, etched | Page titles | On Apply | Moves to Type and surface, next to Headings | Done |
+| S-169 | Text effects | `look.textFx` | On, off | Effects on titles | On Apply | Same | Done |
+| S-170 | 3D logo | `look.logo3d` | On, off | Logo in the header | On Apply | Keep | Done |
+| S-171 | Featured builds | `look.featured` | grid, rail, poster | P-11 | On Apply | Moves to Page layouts | Done |
+| S-172 | Layout: home top | `layout.homeHero` | Up to 13 patterns | P-03, for the first design | On Apply | Small drawing for each pattern | Done |
+| S-173 | Layout: home collections | `layout.homeCollections` | Up to 13 patterns | P-10 | On Apply | Same | Done |
+| S-174 | Layout: project cards | `layout.projectCards` | Up to 13 patterns | P-16 | On Apply | Same, with real counts | Done |
+| S-175 | Layout: certificate cards | `layout.certificateCards` | Up to 13 patterns | P-20 | On Apply | Same, with real counts | Done |
+| S-176 | Layout: project pages | `layout.projectPages` | Up to 13 patterns | P-17 and P-18 | On Apply | Same | Done |
+| S-177 | Layout: inner pages | `layout.internalPages` | Up to 13 patterns | Other pages | On Apply | Same | Done |
+| S-178 | Resume layout | Own key `resume-layout-mode` | cards, tree, horizontal | P-22 | Yes | Becomes part of saved and shared designs | Done |
+| S-179 | Resume surface | Own key `resume-surface` | theme, soft, glass, contrast | P-22 | Yes | Same | Done |
+| S-180 | Resume project layout | Own key `resume-project-layout` | cards, tree, list | P-22, also on the page itself | Yes | Same | Done |
+| S-181 | Resume card spacing | Own key `resume-project-density` | comfortable, compact | P-22, also on the page itself | Yes | Same | Done |
+| S-182 | Loading signs on or off | `loader.enabled` | On, off | P-29 | On Apply | Keep | Done |
+| S-183 | Loading style | `loader.style` | ring, dots, bar | P-29 | On Apply | Add: shapes of the page | Done |
+| S-184 | Loading speed | `loader.speed` | calm, normal, fast | P-29 | On Apply | Keep | Done |
+| S-185 | Loading words | `loader.labels` | On, off | P-29 | On Apply | Keep | Done |
+| S-186 | Python editor theme | `playgroundTheme` | follow, light, dark | P-17. The choice is only on Python project pages | Not tested | Also shown in Settings | Done |
+| S-187 | Card see-through | `cardOpacity` | Stored 14 | Glass of older cards | No control | Follows Glass | Done |
+| S-188 | Blur | `blur` | Stored 24 | Glass of older cards | No control | Follows Glass | Done |
+| S-189 | Edge strength | `borderOpacity` | Stored 20 | Edges of older cards | No control | Follows Glass | Done |
+| S-190 | Shadow strength | `shadowIntensity` | Stored 25 | Shadows of older cards | No control | Follows Shadow | Done |
+| S-191 | Older corners | `radius` | Stored 24 | Corners of older panels | No control | Follows Round corners | Done |
+| S-192 | Older motion level | `animationIntensity` | Stored smooth | Older movements | No control | Follows How much motion | Done |
+| S-193 | Moving blobs | `animatedBlobs` | Stored on | Older background | No control | Follows the Animated gradient switch | Done |
+| S-194 | Less motion | `reducedMotion` | Stored off | Turned on by "How much motion: off" | No control | Stays automatic, not shown | Done |
 
 ## 4. Video features
 
@@ -370,10 +370,10 @@ Movement times read from the frames: a card opens in 0.85 s with the curve `cubi
 | V-05 | Opening cards, all | Thin line and number show which card of how many | Function | Same. The number is true here: it is a place in a list | Done |
 | V-06 | Opening cards, every 3 s | Moves on by itself | Function | Same, with a pause button. Stops at the first touch, and is off with less motion | Done |
 | V-07 | Opening cards, all | Outlined pill button under a short line | Button | `packages/ui` Button | Done |
-| V-08 | Fibre hero, 0:00 | Light grey stage in a rounded frame, warm light under it | Colour | New ready-made design "Daylight", also the base for the light theme | Planned |
+| V-08 | Fibre hero, 0:00 | Light grey stage in a rounded frame, warm light under it | Colour | New ready-made design "Daylight", also the base for the light theme | Done |
 | V-09 | Fibre hero, 0:00 | Menu stacked on the right, arrows after each word | Navigation | Footer links P-15 and phone menu sheet | Done |
 | V-10 | Fibre hero, 0:00 | Large empty space around one object | Spacing | Hero P-03 and section spacing values | Done |
-| V-11 | Fibre hero, 0:00 | Heading in mixed sizes with one slanted word | Type | Heading style in Settings, S "Headings" | Planned |
+| V-11 | Fibre hero, 0:00 | Heading in mixed sizes with one slanted word | Type | Heading style in Settings, S "Headings" | Done |
 | V-12 | Fibre hero, 0:00 | Labels (A) and (B) | Style | None | Skip: my content has no A and B, so the labels would mean nothing |
 | V-13 | Fibre hero, 0:00 to 0:02 | Bundle of fibres with glowing tips splits open | Animation | P-03: 463 strands, one for each project, `lights/engine.js` and `lights/painter.js` | Done |
 | V-14 | Fibre hero, 0:02 to 0:04 | Fibres break up and fan into an arch | Animation | Between P-03 and P-04, while scrolling | Done |
@@ -382,13 +382,13 @@ Movement times read from the frames: a card opens in 0.85 s with the curve `cubi
 | V-17 | Glass sidebar, 0:00 | Icons grow as the pointer passes, like a dock | Hover | Header P-14 on desktop | Done |
 | V-18 | Glass sidebar, 0:00 | Label with a shortcut key next to an icon | Function | Header P-14, with shortcuts that really work | Done |
 | V-19 | Glass sidebar, 0:01 | Chosen item is a white pill that slides in 0.2 s | Animation | `packages/ui` SlidingPill: header, tabs, filters, Settings | Done |
-| V-20 | Glass sidebar, 0:01 | Bar opens in 0.4 s, labels appear at the end | Animation | Settings section list P-23 | Planned |
-| V-21 | Glass sidebar, 0:02 | Chosen item joins the panel beside it with inward corners | Layout | Settings P-23 | Planned |
-| V-22 | Glass sidebar, 0:02 to 0:04 | Tools in the second column change one after another | Animation | Settings P-23 | Planned |
+| V-20 | Glass sidebar, 0:01 | Bar opens in 0.4 s, labels appear at the end | Animation | Settings section list P-23 | Done |
+| V-21 | Glass sidebar, 0:02 | Chosen item joins the panel beside it with inward corners | Layout | Settings P-23 | Done |
+| V-22 | Glass sidebar, 0:02 to 0:04 | Tools in the second column change one after another | Animation | Settings P-23 | Done |
 | V-23 | Glass sidebar, all | Shine follows the pointer over a row | Hover | `packages/ui` glass, on buttons, rows and cards | Done |
 | V-24 | Glass sidebar, 0:03 | Item opens a list, with a count | Function | Projects in the phone menu: three shelves with real counts | Done |
 | V-25 | Glass sidebar, 0:04 | Projects with coloured dots | Style | Shelf filter on P-16 | Done |
-| V-26 | Glass sidebar, 0:04 | Card with a progress ring | Function | N-04, projects you have opened | Planned only if N-04 is approved |
+| V-26 | Glass sidebar, 0:04 | Card with a progress ring | Function | N-04, projects you have opened | Skipped: N-04 is not approved |
 | V-27 | Glass sidebar, 0:04 | Person at the bottom of the bar | Function | Profile card, opened from the name in the header | Done |
 | V-28 | 3D scroll, 0:00 to 0:02 | Curved glass cards circle a column of points | Animation | P-16: the three shelves, `CollectionShelf.jsx` | Done |
 | V-29 | 3D scroll, 0:03 to 0:06 | Shape over water that mirrors it | Animation | P-10: three discs over a water line | Done |
@@ -405,11 +405,11 @@ Movement times read from the frames: a card opens in 0.85 s with the curve `cubi
 | V-40 | Violet strands, 0:09 to 0:12 | Fan narrows to one slanted line while scrolling | Scroll | P-03 to P-04 | Done |
 | V-41 | Violet strands, 0:14 to 0:16 | Net shaped like an hourglass | Animation | New shape in S "Shape", used in P-04 | Done |
 | V-42 | Violet strands, 0:16 to 0:17 | Ribbon makes a loop and the view passes through | Animation | P-05 to P-06, desktop only | Done |
-| V-43 | Violet strands, 0:18 to 0:20 | Small iris grows until it fills the screen | Page change | New choice in S "Between pages" | Planned |
+| V-43 | Violet strands, 0:18 to 0:20 | Small iris grows until it fills the screen | Page change | New choice in S "Between pages" | Done |
 | V-44 | Violet strands, 0:18 to 0:20 | Panel rises tilted and becomes flat | Animation | "How it works" window, project page previews | Done |
 | V-45 | Violet strands, 0:19 | Numbers count up, bars grow | Animation | Counters in P-03 and P-09, real numbers only | Done |
 | V-46 | Personal site, 0:00 to 0:03 | Dot jumps, letters fall and become a name | Animation | None | Skip: the site already opens with doors. A second opening would make people wait |
-| V-47 | Personal site, 0:04 | Portrait made of points that scatters | Animation | P-05 | Planned only if N-10 is approved, needs your photo |
+| V-47 | Personal site, 0:04 | Portrait made of points that scatters | Animation | P-05 | Skipped: N-10 is not approved |
 | V-48 | Personal site, all | Menu marks the current part, line shows how far you are | Navigation | Progress bar and current page in the header | Kept as it is |
 | V-49 | Personal site, middle | Words light up while scrolling | Scroll | P-05 | Kept as it is |
 | V-50 | Personal site, middle | Moving rows of technology names | Scroll | P-07 | Kept as it is |
@@ -423,14 +423,14 @@ Movement times read from the frames: a card opens in 0.85 s with the curve `cubi
 | V-58 | Screenshot 3 | Text field, search with suggestions, list, checkbox, switch, tabs | Form | `packages/ui`, used in P-16 and P-23 | Done |
 | V-59 | Screenshot 3 | Success message, window, stacked cards | Feedback | `packages/ui` Toast and Dialog | Done |
 | V-60 | Screenshot 4 | Glossy pills, rainbow edges, ring cards | Style | Edge light on the main button and the chosen pill only | Done |
-| V-61 | Screenshots 5 and 6 | Colour tiles with a shadow in their own colour, crystal slab | Style | Palette tiles in Settings | Planned |
-| V-62 | Screenshots 5 and 6 | Row of steps for blur, corners, shadow, highlight | Function | Step chips in Settings | Planned |
+| V-61 | Screenshots 5 and 6 | Colour tiles with a shadow in their own colour, crystal slab | Style | Palette tiles in Settings | Done |
+| V-62 | Screenshots 5 and 6 | Row of steps for blur, corners, shadow, highlight | Function | Step chips in Settings | Done |
 | V-63 | Screenshot 7 | Frosted panel, search with round button, two-part switch, slanted light with long soft shadows | Style | Glass values in `packages/ui`, search on P-16 | Done |
 | V-64 | Earlier video: particle ball | Count to 100, violet beam, ball that changes shape, sliding cards | Animation | Opening, P-04, ready-made design orbit-studio | Kept as it is |
 | V-65 | Earlier video: light strands | Lime strands and a diagram of steps | Animation | Ready-made design light-stream | Kept as it is |
 | V-66 | Earlier video: red door | Line of light opens like a door, large name, ring, doorway with words | Animation | Opening, P-13, ready-made design red-door | Kept as it is |
 | V-67 | All videos | Loading: only the count to 100 is shown | Loading | Opening has it. Other loading shapes are my own design, P-29 | Done |
-| V-68 | All videos | Phone versions are not shown in any of them | Mobile | My own design: bar at the bottom, cards that can be swiped, sheets, fewer strands | Planned |
+| V-68 | All videos | Phone versions are not shown in any of them | Mobile | My own design: bar at the bottom, cards that can be swiped, sheets, fewer strands | Done |
 
 ## 5. New ideas
 
