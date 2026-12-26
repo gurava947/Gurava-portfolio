@@ -26,6 +26,7 @@ const CASES = [
 ];
 const UNLIMITED = ["--disable-frame-rate-limit", "--disable-gpu-vsync"];
 const MEASURED_MS = 4000;
+const ROUNDS = 3;
 // Main-thread steps of one frame, then the work of the other threads.
 const STEPS = ["FireAnimationFrame", "UpdateLayoutTree", "Layout", "PrePaint", "Paint", "Layerize", "Commit", "RasterTask", "GPUTask"];
 
@@ -94,15 +95,23 @@ async function reach() {
   say(`| page | frames a second | ${RATES.map((rate) => `fit ${rate} Hz`).join(" | ")} | 95th percentile | slowest |`);
   say(`|---|---|${RATES.map(() => "---|").join("")}---|---|`);
   const browser = await chromium.launch({ channel: "chrome", args: UNLIMITED });
-  for (const item of ALL) {
-    const opened = await open(browser, item);
-    const times = (await scroll(opened, item.screen)).sort((a, b) => a - b);
-    const total = times.reduce((sum, value) => sum + value, 0);
-    const fit = RATES.map((rate) => `${Math.round((times.filter((value) => value <= 1000 / rate + 0.3).length / times.length) * 100)}%`);
-    say(`| ${nameOf(item)} | ${(times.length / (total / 1000)).toFixed(0)} | ${fit.join(" | ")} | ${times[Math.floor(times.length * 0.95)].toFixed(1)} ms | ${times.at(-1).toFixed(0)} ms |`);
-    await opened.context.close();
+  // A shared machine has slow moments, so the builds take turns and the middle round of each counts.
+  const rounds = new Map(ALL.map((item) => [nameOf(item), []]));
+  for (let round = 0; round < ROUNDS; round += 1) {
+    for (const item of ALL) {
+      const opened = await open(browser, item);
+      const times = (await scroll(opened, item.screen)).sort((a, b) => a - b);
+      rounds.get(nameOf(item)).push({ times, rate: times.length / (times.reduce((sum, value) => sum + value, 0) / 1000) });
+      await opened.context.close();
+    }
   }
   await browser.close();
+  rounds.forEach((all, name) => {
+    all.sort((a, b) => a.rate - b.rate);
+    const { times, rate: reached } = all[Math.floor(all.length / 2)];
+    const fit = RATES.map((rate) => `${Math.round((times.filter((value) => value <= 1000 / rate + 0.3).length / times.length) * 100)}%`);
+    say(`| ${name} | ${reached.toFixed(0)} (${all[0].rate.toFixed(0)} to ${all.at(-1).rate.toFixed(0)}) | ${fit.join(" | ")} | ${times[Math.floor(times.length * 0.95)].toFixed(1)} ms | ${times.at(-1).toFixed(0)} ms |`);
+  });
 }
 
 async function work() {

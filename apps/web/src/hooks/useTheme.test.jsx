@@ -1,4 +1,4 @@
-import { act, render, renderHook, waitFor } from "@testing-library/react";
+import { act, render, renderHook } from "@testing-library/react";
 import { useEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getEffectVariables } from "../config/cardEffects";
@@ -46,17 +46,24 @@ describe("useTheme on the page", () => {
     expect(seen).toEqual([["dark", "dark"], ["light", "light"]]);
   });
 
-  it("lets the colours of a new theme arrive at once, and fades nothing else out of its way", async () => {
-    // As on a page that has just opened: src/boot.js has set the theme already.
+  it("lets the colours of a new theme arrive at once, and only the switch itself slides", () => {
+    document.body.innerHTML = '<p></p><button class="theme-toggle"></button>';
+    const move = (selector, more) => ({ effect: { target: document.querySelector(selector) }, finish: vi.fn(), ...more });
+    const colour = move("p", { transitionProperty: "color" });
+    const slide = move("button", { transitionProperty: "transform" });
+    const keyframes = move("p");
+    document.getAnimations = () => [colour, slide, keyframes];
     root.dataset.theme = "dark";
-    delete root.dataset.recolor;
-    const { result } = renderHook(() => useTheme());
-    expect(root.hasAttribute("data-recolor")).toBe(false);
+    const { result, unmount } = renderHook(() => useTheme());
     act(() => result.current.change({ cardUI: { hoverScale: 1.04 } }));
-    expect(root.hasAttribute("data-recolor")).toBe(false);
+    expect(colour.finish).not.toHaveBeenCalled();
     act(() => result.current.change({ mode: "light" }));
-    expect(root.hasAttribute("data-recolor")).toBe(true);
-    await waitFor(() => expect(root.hasAttribute("data-recolor")).toBe(false));
+    expect(colour.finish).toHaveBeenCalledOnce();
+    expect(slide.finish).not.toHaveBeenCalled();
+    expect(keyframes.finish).not.toHaveBeenCalled();
+    unmount();
+    delete document.getAnimations;
+    document.body.innerHTML = "";
   });
 });
 

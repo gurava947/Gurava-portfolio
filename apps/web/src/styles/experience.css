@@ -36,13 +36,6 @@
   letter-spacing: -0.06em;
 }
 
-/* While the theme changes (utils/applyDesign.js). The switch itself still slides. */
-:root[data-recolor] :not(.theme-toggle, .theme-toggle *),
-:root[data-recolor] :not(.theme-toggle)::before,
-:root[data-recolor] :not(.theme-toggle)::after {
-  transition: none !important;
-}
-
 /* ---------- Layers behind and above every page ---------- */
 
 .backdrop-colour,
