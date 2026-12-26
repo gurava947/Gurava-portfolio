@@ -1,0 +1,221 @@
+/* The suggestion rail: separate project cards in a row you can scroll, wrap, or lay out as a grid
+   or a list. Every number in Settings arrives as a custom property on `.feature-rail`, so a
+   change repaints the rail without touching anything outside it. */
+
+.feature-rail {
+  position: relative;
+  max-width: 100%;
+}
+
+.feature-rail-scroller {
+  display: flex;
+  gap: var(--rail-gap, 18px);
+  padding: var(--rail-padding, 8px);
+  margin: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  /* Reaching the end of the rail should not start scrolling the page beside it. */
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.feature-rail-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.feature-rail-scroller:focus-visible {
+  outline: 2px solid var(--theme-primary, #6a58e4);
+  outline-offset: 4px;
+  border-radius: var(--radius-3);
+}
+
+.feature-rail-scroller.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  user-select: none;
+}
+
+.feature-rail[data-axis="vertical"] .feature-rail-scroller {
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior-y: contain;
+  max-height: 78vh;
+}
+
+/* One card per item. `min-width: 0` is the whole trick: without it a long title would push the
+   flex item past its basis and the rail would grow the page sideways instead of wrapping the words. */
+.feature-rail-item {
+  flex: 0 0 var(--rail-basis, 300px);
+  min-width: 0;
+  scroll-snap-align: start;
+  display: flex;
+}
+
+.feature-rail-item > .lab-project-card {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+/* A height the visitor picked is paid for by the print, never by the lines: the body keeps its own
+   height and the artwork absorbs the rest. It is a floor rather than a hard box, because a card whose
+   text the reader cannot see is a broken setting, not a shorter design — at 120px the print simply
+   gives up its spare room and the card grows to show every line. */
+.feature-rail.is-tall .feature-rail-item {
+  min-height: var(--rail-card-height, auto);
+  height: auto;
+}
+
+.feature-rail.is-tall .feature-rail-item > .lab-project-card {
+  height: 100%;
+}
+
+.feature-rail.is-tall .feature-rail-item .lab-card-media {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+
+.feature-rail.is-tall .feature-rail-item .lab-card-body {
+  flex: 0 0 auto;
+}
+
+.feature-rail.is-tall .feature-rail-item .lab-card-body > * {
+  flex: 0 0 auto;
+}
+
+.feature-rail[data-art="cover"] .feature-rail-item .lab-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Carousel that wraps: the row becomes a shelf and stops scrolling, so the chrome goes with it. */
+.feature-rail.is-wrap .feature-rail-scroller {
+  flex-wrap: wrap;
+  overflow: visible;
+  scroll-snap-type: none;
+}
+
+.feature-rail.is-grid .feature-rail-scroller {
+  display: grid;
+  grid-template-columns: var(--rail-grid, repeat(auto-fill, minmax(min(300px, 100%), 1fr)));
+  overflow: visible;
+  scroll-snap-type: none;
+}
+
+.feature-rail.is-list .feature-rail-scroller {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: visible;
+  scroll-snap-type: none;
+}
+
+.feature-rail.is-list .feature-rail-item {
+  flex: none;
+  width: 100%;
+}
+
+.feature-rail-controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  justify-content: flex-end;
+}
+
+/* The last card leads to all the others. */
+.feature-rail-item.is-end > a {
+  display: grid;
+  width: 100%;
+  min-height: 220px;
+  align-content: center;
+  gap: 14px;
+  padding: 24px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-4);
+  background: var(--glass-solid);
+  color: var(--theme-text);
+  font-size: var(--text-5);
+  font-weight: 600;
+  justify-items: center;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition: border-color var(--time-1) ease;
+}
+
+.feature-rail-item.is-end > a:hover {
+  border-color: var(--theme-primary);
+}
+
+.feature-rail-item.is-end > a:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -5px;
+}
+
+.feature-rail-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+/* The dot is small and the button around it is not, so a finger can hit it. */
+.feature-rail-dot {
+  display: grid;
+  min-width: 24px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: none;
+  cursor: pointer;
+  place-items: center;
+}
+
+.feature-rail-dot::before {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: color-mix(in srgb, var(--theme-text, #172033) 46%, transparent);
+  content: "";
+  transition: background var(--time-1) ease;
+}
+
+.feature-rail-dot[aria-current="true"]::before {
+  width: 22px;
+  background: var(--theme-primary, #6a58e4);
+}
+
+.feature-rail-dot:focus-visible {
+  outline: 2px solid var(--theme-primary, #6a58e4);
+  outline-offset: 3px;
+}
+
+.feature-rail-empty {
+  margin: 0;
+  padding: 22px 16px;
+  border: 1px dashed color-mix(in srgb, var(--theme-text, #172033) 24%, transparent);
+  border-radius: var(--radius-3);
+  color: var(--theme-muted-text, #526176);
+  text-align: center;
+  font-size: var(--text-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feature-rail-scroller {
+    scroll-behavior: auto;
+  }
+
+  .feature-rail-dot::before {
+    transition: none;
+  }
+}

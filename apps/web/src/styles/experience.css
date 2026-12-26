@@ -1,0 +1,629 @@
+/* The site's 30 animation types and the design controls that go with them.
+
+   useTheme lists the animations that are switched on in data-anim on <html>, so each block below is
+   one switch in Settings. Entrances are scroll-driven CSS: a browser without view timelines, or a
+   visitor who asked for less motion, gets the finished page at once.
+   --exp-amount is how far things travel, --exp-pace how long they take. */
+
+:root {
+  font-size: var(--exp-text-size, 100%);
+  interpolate-size: allow-keywords;
+}
+
+:root[data-exp-type="editorial"] {
+  --exp-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+}
+
+:root[data-exp-type="mono"] {
+  --exp-display: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+}
+
+:root[data-exp-type="clean"] {
+  --exp-display: 'DM Sans', 'DM Sans Fallback', sans-serif;
+}
+
+:root:is([data-exp-type="editorial"], [data-exp-type="mono"], [data-exp-type="clean"]) :is(.hero-title, .section-title, .folio-heading h2, .folio-section h3, .folio-contact-email, .kinetic, .settings-page h1) {
+  font-family: var(--exp-display);
+  letter-spacing: -0.03em;
+}
+
+:root[data-exp-type="editorial"] :is(.hero-title, .section-title, .folio-heading h2, .folio-section h3, .kinetic) {
+  font-weight: 500;
+}
+
+:root[data-exp-type="mono"] .folio-hero .home-hero-title {
+  font-size: var(--text-8);
+  letter-spacing: -0.06em;
+}
+
+/* ---------- Layers behind and above every page ---------- */
+
+.backdrop-colour,
+.backdrop-grain {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.backdrop-colour i {
+  position: absolute;
+  top: -30vmax;
+  left: -20vmax;
+  width: 90vmax;
+  height: 90vmax;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--theme-primary) 17%, transparent), transparent);
+}
+
+.backdrop-colour i + i {
+  top: auto;
+  right: -30vmax;
+  bottom: -40vmax;
+  left: auto;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--theme-secondary) 17%, transparent), transparent);
+}
+
+.backdrop-grain {
+  inset: -120px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .6 0 0 0 0 .6 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: calc(var(--exp-grain, 0.35) * 0.3);
+}
+
+.scroll-progress {
+  position: fixed;
+  z-index: 1200;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--theme-primary), var(--theme-secondary));
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.pointer-light {
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--time-2) ease;
+}
+
+.pointer-light[data-visible="true"] {
+  opacity: 1;
+}
+
+.pointer-light i {
+  position: absolute;
+  width: 620px;
+  height: 620px;
+  margin: -310px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--theme-primary) 15%, transparent), transparent);
+}
+
+.pointer-light.is-ring {
+  z-index: 1250;
+}
+
+.pointer-light.is-ring i {
+  width: 34px;
+  height: 34px;
+  margin: -17px;
+  border: 1.5px solid var(--theme-primary);
+  background: none;
+  transition: scale var(--time-1) cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+.pointer-light.is-ring[data-over="true"] i {
+  scale: 1.7;
+}
+
+.sparks {
+  position: fixed;
+  z-index: 1300;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.sparks i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+/* ---------- Hero shapes ---------- */
+
+/* ---------- Pinned projects: position, not motion, so it needs no media query ---------- */
+
+:root[data-anim~="sticky"] .folio-projects {
+  view-timeline: --folio-projects block;
+}
+
+:root[data-anim~="sticky"] .folio-projects > li {
+  position: sticky;
+  top: min(calc(var(--header-height) + 4px + var(--index) * 12px), calc(100svh - var(--card-height, 0px) - 16px));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Basic ---------- */
+
+  :root[data-anim~="hover"] :is(.folio-spot, .folio-focus, .folio-contact-card) {
+    transition: rotate var(--time-2) var(--ease-out), translate var(--time-2) var(--ease-out), border-color var(--time-1) ease;
+  }
+
+  @media (hover: hover) {
+    :root[data-anim~="hover"] .folio-spot:hover {
+      rotate: calc(var(--py, 0) * -1) var(--px, 0) 0 calc(var(--pd, 0) * var(--exp-tilt, 7deg));
+      translate: 0 -4px;
+    }
+  }
+
+  /* ---------- Text ---------- */
+
+  :root[data-anim~="typewriter"] .folio-typed-text .is-running {
+    animation: exp-caret 900ms steps(2, jump-none) infinite;
+  }
+
+  :root[data-anim~="gradient-text"] :is(.hero-title, .settings-sample) .folio-gradient-text {
+    background: linear-gradient(90deg, var(--theme-primary), var(--theme-accent), var(--theme-secondary), var(--theme-primary)) 0 0 / 300% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: exp-gradient-text calc(9s * var(--exp-pace, 1)) linear infinite;
+  }
+
+  :root[data-anim~="micro"] .folio-chips li {
+    transition: translate var(--time-2) cubic-bezier(0.3, 1.7, 0.5, 1);
+    transition-delay: calc(var(--chip, 0) * 22ms);
+  }
+
+  :root[data-anim~="micro"] .folio-skill:is(:hover, .is-active) .folio-chips li {
+    translate: 0 -4px;
+  }
+
+  :root[data-anim~="micro"] .folio-copy svg {
+    transition: width var(--time-1) ease, stroke-dashoffset var(--time-2) ease 120ms;
+  }
+
+  :root[data-anim~="modal"] .folio-route::after {
+    transition: translate var(--time-3) cubic-bezier(0.6, 0, 0.2, 1);
+  }
+
+  :root[data-anim~="accordion"] .folio-accordion summary::after {
+    transition: rotate var(--time-2) ease;
+  }
+
+  @supports selector(::details-content) {
+    :root[data-anim~="accordion"] .folio-accordion::details-content {
+      height: 0;
+      overflow: clip;
+      opacity: 0;
+      transition: height var(--time-2) var(--ease-out), opacity var(--time-2) ease, content-visibility var(--time-2) allow-discrete;
+    }
+
+    :root[data-anim~="accordion"] .folio-accordion[open]::details-content {
+      height: auto;
+      opacity: 1;
+    }
+  }
+
+  :root[data-anim~="micro"] .folio-repos li {
+    transition: background-size var(--time-2) var(--ease-out), color var(--time-1) ease;
+  }
+
+  /* ---------- Advanced ---------- */
+
+  :root[data-anim~="float"] .medal {
+    animation: exp-hang calc(3.8s * var(--exp-pace, 1)) ease-in-out infinite alternate;
+    transform-origin: 50% 0;
+  }
+
+  :root[data-anim~="timeline"] .folio-enter {
+    animation: exp-enter calc(720ms * var(--exp-pace, 1)) cubic-bezier(0.2, 0.75, 0.3, 1) both;
+    animation-delay: calc(var(--step, 0) * 90ms * var(--exp-pace, 1));
+  }
+
+  :root[data-anim~="timeline"] .folio-enter.is-solid {
+    animation-name: exp-enter-solid;
+  }
+
+  /* ---------- Background ---------- */
+
+  :root[data-anim~="gradient-bg"] .backdrop-colour i {
+    animation: exp-colour-a calc(24s * var(--exp-pace, 1)) ease-in-out infinite alternate;
+  }
+
+  :root[data-anim~="gradient-bg"] .backdrop-colour i + i {
+    animation-name: exp-colour-b;
+    animation-duration: calc(31s * var(--exp-pace, 1));
+  }
+
+  :root[data-anim~="grain"] .backdrop-grain {
+    animation: exp-grain 1s steps(1) infinite;
+  }
+
+  /* Each of these covers the whole screen, so a device that runs short of time lets them rest. */
+  :root[data-glass="flat"] :is(.backdrop-colour, .backdrop-beam) i:nth-child(n) {
+    animation: none;
+  }
+
+  :root[data-glass="flat"] .backdrop-grain {
+    display: none;
+  }
+
+  /* ---------- Page to page ---------- */
+
+  ::view-transition-group(shared-title) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.2, 0.75, 0.3, 1);
+  }
+
+  :root:not([data-anim~="page"])::view-transition-old(root),
+  :root:not([data-anim~="page"])::view-transition-new(root) {
+    animation-duration: 1ms;
+  }
+
+  :root[data-anim~="page"][data-exp-page="depth"]::view-transition-old(root) {
+    animation: exp-page-back 300ms ease both;
+  }
+
+  :root[data-anim~="page"][data-exp-page="depth"]::view-transition-new(root) {
+    animation: exp-page-front 420ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
+  }
+
+  :root[data-anim~="page"][data-exp-page="slide"]::view-transition-old(root) {
+    animation: exp-page-left 360ms cubic-bezier(0.5, 0, 0.3, 1) both;
+  }
+
+  :root[data-anim~="page"][data-exp-page="slide"]::view-transition-new(root) {
+    animation: exp-page-right 360ms cubic-bezier(0.5, 0, 0.3, 1) both;
+  }
+
+  :root[data-anim~="page"][data-exp-page="wipe"]::view-transition-old(root) {
+    animation: none;
+  }
+
+  :root[data-anim~="page"][data-exp-page="wipe"]::view-transition-new(root) {
+    animation: exp-page-wipe 520ms cubic-bezier(0.6, 0, 0.2, 1) both;
+  }
+
+  /* The next page opens through a small circle that grows until it fills the screen. */
+  :root[data-anim~="page"][data-exp-page="iris"]::view-transition-old(root) {
+    animation: none;
+  }
+
+  :root[data-anim~="page"][data-exp-page="iris"]::view-transition-new(root) {
+    animation: exp-page-iris 620ms cubic-bezier(0.6, 0, 0.2, 1) both;
+  }
+
+  :root[data-anim~="page"][data-exp-page="fade"]::view-transition-old(root) {
+    animation: exp-fade 220ms ease reverse both;
+  }
+
+  :root[data-anim~="page"][data-exp-page="fade"]::view-transition-new(root) {
+    animation: exp-fade 320ms ease both;
+  }
+
+  /* ---------- Driven by scrolling ---------- */
+
+  @supports (animation-timeline: view()) {
+    :root[data-anim~="progress"] .section-handle-line i {
+      animation: exp-read linear both;
+      animation-timeline: scroll(root);
+    }
+
+    :root[data-anim~="progress"] .scroll-progress {
+      animation: exp-fill-x linear both;
+      animation-timeline: scroll(root);
+    }
+
+    :root[data-anim~="fade"] .folio-fade {
+      animation: exp-fade linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    :root {
+      --reveal-from: perspective(1100px) translate3d(0, calc(var(--exp-amount, 1) * 60px), 0) rotateX(calc(var(--exp-amount, 1) * -36deg));
+      --reveal-origin: 50% 100%;
+    }
+
+    :root[data-exp-reveal="swing"] {
+      --reveal-from: perspective(1100px) translate3d(calc(var(--exp-amount, 1) * 50px), 0, 0) rotateY(calc(var(--exp-amount, 1) * 46deg));
+      --reveal-origin: 0 50%;
+    }
+
+    :root[data-exp-reveal="rise"] {
+      --reveal-from: translate3d(0, calc(var(--exp-amount, 1) * 90px), 0);
+    }
+
+    :root[data-exp-reveal="unfold"] {
+      --reveal-from: perspective(900px) rotateX(calc(var(--exp-amount, 1) * 52deg)) scale(0.96);
+      --reveal-origin: 50% 0;
+    }
+
+    :root[data-exp-reveal="grow"] {
+      --reveal-from: scale(calc(1 - var(--exp-amount, 1) * 0.5));
+      --reveal-origin: 50% 50%;
+    }
+
+    :root[data-anim~="reveal"] .folio-reveal {
+      transform-origin: var(--reveal-origin);
+      animation: exp-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 34%;
+    }
+
+    :root[data-anim~="slide"] .folio-slide {
+      --from: calc(var(--exp-amount, 1) * 110px);
+      animation: exp-slide linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 36%;
+    }
+
+    :root[data-anim~="slide"] li:nth-child(even) > .folio-slide {
+      --from: calc(var(--exp-amount, 1) * -60px);
+    }
+
+    :root[data-anim~="slide"] .folio-timeline::before {
+      animation: exp-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 60%;
+    }
+
+    :root[data-anim~="zoom"] .folio-zoom {
+      animation: exp-zoom linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 42%;
+    }
+
+    :root[data-anim~="wipe"] .folio-wipe {
+      animation: exp-wipe linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 38%;
+    }
+
+    :root[data-anim~="split"] .folio-word {
+      display: inline-block;
+      animation: exp-word linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--word) * 14%) cover calc(12% + var(--word) * 2%);
+    }
+
+    :root[data-anim~="kinetic"] .kinetic p {
+      animation: exp-kinetic linear both;
+      animation-timeline: view();
+    }
+
+    :root[data-anim~="kinetic"] .kinetic p:nth-child(even) {
+      animation-direction: reverse;
+    }
+
+    :root[data-anim~="split"] .folio-about-text {
+      view-timeline: --about block;
+    }
+
+    /* Readable from the start, brighter once lit. */
+    :root[data-anim~="split"] .lit-word {
+      animation: exp-light-up linear both;
+      animation-timeline: --about;
+      animation-range: cover calc(16% + var(--at) * 34%) cover calc(24% + var(--at) * 34%);
+    }
+
+    :root[data-anim~="wipe"] .doorway {
+      view-timeline: --doorway block;
+    }
+
+    :root[data-anim~="wipe"] .doorway i {
+      animation: exp-open-door linear both;
+      animation-timeline: --doorway;
+      animation-range: entry 45% cover 48%;
+    }
+
+    :root[data-anim~="wipe"] .doorway p span {
+      animation: exp-letter linear both;
+      animation-timeline: --doorway;
+      animation-range: cover calc(24% + var(--letter) * 1.7%) cover calc(33% + var(--letter) * 1.7%);
+    }
+
+    :root[data-anim~="kinetic"] .kinetic span:nth-child(3n + 2) {
+      animation: exp-kinetic-word linear both;
+      animation-timeline: view();
+    }
+
+    /* Only where the text stands beside the stack. In one column it would slide over it. */
+    @media (min-width: 1200px) {
+      :root[data-anim~="parallax"] .home-hero-copy {
+        animation: exp-parallax-copy linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100vh;
+      }
+    }
+
+    :root[data-anim~="sticky"] .folio-projects > li:not(:last-child) > .folio-project {
+      transform-origin: 50% 0;
+      animation: exp-covered linear both;
+      animation-timeline: --folio-projects;
+      animation-range: exit-crossing calc(var(--index) / var(--total) * 100%) exit-crossing calc((var(--index) + 1) / var(--total) * 100%);
+    }
+  }
+}
+
+@keyframes exp-ring {
+  from { transform: rotateX(72deg) rotateZ(0deg); }
+  to { transform: rotateX(72deg) rotateZ(360deg); }
+}
+
+@keyframes exp-sway {
+  from { transform: translate3d(0, calc(var(--exp-amount, 1) * 7px), 0) rotateY(calc(var(--exp-amount, 1) * -5deg)); }
+  to { transform: translate3d(0, calc(var(--exp-amount, 1) * -9px), 0) rotateY(calc(var(--exp-amount, 1) * 6deg)) rotateX(calc(var(--exp-amount, 1) * 3deg)); }
+}
+
+@keyframes exp-caret {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes exp-gradient-text {
+  to { background-position: -300% 0; }
+}
+
+@keyframes exp-enter {
+  from { opacity: 0; transform: translate3d(0, calc(var(--exp-amount, 1) * 34px), 0); }
+}
+
+/* For text a visitor should be able to read from the first moment. */
+@keyframes exp-enter-solid {
+  from { transform: translate3d(0, calc(var(--exp-amount, 1) * 34px), 0); }
+}
+
+@keyframes exp-stack-in {
+  from { opacity: 0; transform: translate3d(0, calc(var(--exp-amount, 1) * 80px), 0) scale(0.84) rotate(-5deg); }
+}
+
+@keyframes exp-request {
+  0%, 24%, 100% { opacity: 0.35; transform: scale(1); }
+  8% { opacity: 1; transform: scale(1.7); }
+}
+
+@keyframes exp-colour-a {
+  to { transform: translate3d(44vmax, 26vmax, 0) scale(1.25); }
+}
+
+@keyframes exp-colour-b {
+  to { transform: translate3d(-50vmax, -30vmax, 0) scale(0.85); }
+}
+
+@keyframes exp-grain {
+  0% { transform: translate3d(0, 0, 0); }
+  17% { transform: translate3d(-60px, 40px, 0); }
+  34% { transform: translate3d(50px, -70px, 0); }
+  51% { transform: translate3d(-30px, -40px, 0); }
+  68% { transform: translate3d(70px, 60px, 0); }
+  85% { transform: translate3d(-80px, 10px, 0); }
+}
+
+@keyframes exp-glow {
+  from { opacity: calc(var(--exp-glow, 0.5) * 0.35); }
+  to { opacity: var(--exp-glow, 0.5); }
+}
+
+@keyframes exp-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes exp-reveal {
+  from { opacity: 0; transform: var(--reveal-from); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes exp-slide {
+  from { opacity: 0; transform: translate3d(var(--from), 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes exp-draw {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes exp-fill-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes exp-zoom {
+  from { opacity: 0; transform: scale(calc(1 - var(--exp-amount, 1) * 0.24)); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Ends outside the box, so a focus ring is never cut off. */
+@keyframes exp-wipe {
+  from { clip-path: inset(-8px 100% -8px -8px); }
+  to { clip-path: inset(-8px -8px -8px -8px); }
+}
+
+@keyframes exp-word {
+  from { opacity: 0; transform: translate3d(0, calc(var(--exp-amount, 1) * 0.28em), 0) rotate(calc(var(--exp-amount, 1) * 5deg)); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes exp-light-up {
+  from { opacity: 0.6; }
+  to { opacity: 1; }
+}
+
+@keyframes exp-open-door {
+  from { transform: scaleX(0.012); }
+  to { transform: none; }
+}
+
+@keyframes exp-letter {
+  from { opacity: 0; transform: translate3d(-0.35em, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes exp-read {
+  to { transform: scaleY(1); }
+}
+
+@keyframes exp-hang {
+  from { rotate: calc(var(--exp-amount, 1) * -2.4deg); }
+  to { rotate: calc(var(--exp-amount, 1) * 2.4deg); }
+}
+
+@keyframes exp-kinetic {
+  from { transform: translate3d(calc(var(--exp-amount, 1) * 4vw), 0, 0); }
+  to { transform: translate3d(calc(var(--exp-amount, 1) * -34vw), 0, 0); }
+}
+
+@keyframes exp-kinetic-word {
+  0% { transform: scaleY(0.55); }
+  50% { transform: scaleY(1.12); }
+  100% { transform: scaleY(0.55); }
+}
+
+@keyframes exp-parallax-copy {
+  to { translate: 0 calc(var(--exp-amount, 1) * 90px); }
+}
+
+@keyframes exp-parallax-tray {
+  to { translate: 0 calc(var(--exp-amount, 1) * (var(--tray) - 2) * 46px) 0; }
+}
+
+@keyframes exp-covered {
+  to { filter: brightness(0.55); scale: calc(0.86 + var(--index) * 0.025); }
+}
+
+@keyframes exp-page-back {
+  to { opacity: 0; transform: scale(0.93); }
+}
+
+@keyframes exp-page-front {
+  from { opacity: 0; transform: translate3d(0, 8vh, 0) scale(1.04); }
+}
+
+@keyframes exp-page-left {
+  to { opacity: 0; transform: translate3d(-24%, 0, 0); }
+}
+
+@keyframes exp-page-right {
+  from { opacity: 0; transform: translate3d(40%, 0, 0); }
+}
+
+@keyframes exp-page-iris {
+  from { clip-path: circle(0 at 50% 50%); }
+  to { clip-path: circle(75% at 50% 50%); }
+}
+
+@keyframes exp-page-wipe {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
+}

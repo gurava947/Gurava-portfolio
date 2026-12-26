@@ -1,0 +1,319 @@
+{
+  "brand": {
+    "prefix": "Practice",
+    "separator": ".",
+    "suffix": "folio"
+  },
+  "navigation": {
+    "profileInitial": "G",
+    "profileAria": "G for Guravva",
+    "certificateLabel": "Certificates",
+    "projectsLabel": "Projects",
+    "contactLabel": "Contact",
+    "certificateAria": "View all certificates",
+    "certificateTitle": "View all certificates",
+    "projectsAria": "Browse the project catalog",
+    "switchTheme": "Switch to {theme} mode",
+    "themeNames": {
+      "light": "light",
+      "dark": "dark"
+    },
+    "modeLabels": {
+      "light": "Light mode",
+      "dark": "Dark mode"
+    }
+  },
+  "imageFallback": {
+    "title": "Project image",
+    "category": "Project preview",
+    "caption": "A project in practice"
+  },
+  "status": {
+    "loadingLabel": "Loading portfolio content",
+    "retry": "Retry",
+    "back": "Back",
+    "dataUnavailable": "Portfolio settings or certificate data is missing."
+  },
+  "profile": {
+    "defaultValues": {
+      "name": "K Guravaiah",
+      "age": "24",
+      "mobile": "7702310461",
+      "email": "guravak947@gmail.com",
+      "linkedin": "https://www.linkedin.com/in/guravaiah-mern-stack-developer",
+      "github": "https://github.com/gurava947",
+      "links": []
+    },
+    "eyebrow": "Profile",
+    "tabs": {
+      "profile": "Profile",
+      "cards": "Design studio"
+    },
+    "cardStudio": {
+      "title": "Tune your portfolio"
+    },
+    "editTitle": "Edit profile",
+    "edit": "Edit",
+    "close": "Close Guravva profile",
+    "labels": {
+      "age": "Age",
+      "mobile": "Mobile",
+      "email": "Email",
+      "linkedin": "LinkedIn",
+      "github": "GitHub"
+    },
+    "placeholders": {
+      "age": "[age]",
+      "mobile": "[mobile number]",
+      "email": "guravak947@gmail.com",
+      "linkedin": "[LinkedIn URL]",
+      "github": "[GitHub URL]"
+    },
+    "formLabels": {
+      "name": "Full name",
+      "age": "Age",
+      "mobile": "Mobile",
+      "email": "Email",
+      "linkedin": "LinkedIn URL",
+      "github": "GitHub URL"
+    },
+    "customLinks": "Additional custom links",
+    "linkLabel": "Link label",
+    "linkUrl": "Link URL",
+    "removeLink": "Remove link {number}",
+    "noLinks": "No additional links yet.",
+    "emptyLinks": "No additional links. Add one if you’d like.",
+    "addLink": "Add link",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Profile saved",
+    "invalidEmail": "Enter a valid email address.",
+    "invalidUrl": "Enter a valid HTTP or HTTPS URL.",
+    "linkPairRequired": "Provide both a link label and URL.",
+    "correctFields": "Please correct the highlighted fields.",
+    "saveFailed": "Unable to save profile in this browser session."
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Three shelves, one practice",
+      "title": "Built, refined,",
+      "titleAccent": "kept in practice.",
+      "description": "A unified catalog of supplied builds across Python, static web, and responsive design — with every project one click from its live preview.",
+      "action": "Explore the catalog",
+      "secondaryAction": "See the certificates",
+      "stats": {
+        "builds": "builds in practice",
+        "collections": "collections",
+        "certificates": "certificates"
+      },
+      "kicker": "THE PRACTICE FILES",
+      "caption": "three shelves, one catalog",
+      "footnote": "PYTHON · STATIC · RESPONSIVE"
+    },
+    "projectCount": {
+      "single": "project",
+      "plural": "projects"
+    },
+    "collections": {
+      "eyebrow": "Collections",
+      "title": "Three ways of building",
+      "note": "Jump into the shelf that matches the work you want to see.",
+      "action": "Browse the shelf",
+      "purposeLabel": "Why this shelf exists",
+      "contentsLabel": "What is inside",
+      "nextLabel": "What gets added",
+      "experienceLabel": "How it feels to use",
+      "countLabel": "{count} builds",
+      "totalLabel": "builds across three shelves"
+    },
+    "projects": {
+      "eyebrow": "Selected builds · {count}",
+      "title": "A first look",
+      "note": "A small cross-section of the catalog. Open any card to explore the live implementation.",
+      "action": "Browse all {count} builds"
+    },
+    "certificates": {
+      "eyebrow": "Proof of practice",
+      "title": "Certificates",
+      "note": "Every certificate record below comes directly from the supplied course results.",
+      "action": "View all certificates"
+    },
+    "achievement": {
+      "ariaLabel": "Certificate results",
+      "kicker": "CERTIFICATION RECORDS",
+      "title": "Completed courses,",
+      "titleAccent": "measured in detail.",
+      "countDescription": "course certificates",
+      "performanceLabel": "COURSE PERFORMANCE",
+      "certificateAction": "Open certificate"
+    },
+    "filters": {
+      "all": "All builds",
+      "searchLabel": "Search projects",
+      "searchPlaceholder": "Search projects, technologies, categories...",
+      "categoryLabel": "Filter by category"
+    },
+    "empty": {
+      "title": "No matching projects",
+      "description": "Try another title, technology, category, or collection."
+    },
+    "credits": {
+      "eyebrow": "Program & credit",
+      "title": "Built inside",
+      "titleAccent": "NXTWAVE CCBP 4.0",
+      "note": "Every project, brief and deadline in this catalog came out of the All Access CCBP 4.0 track. This shelf is the record of that practice.",
+      "highlightLabel": "Program",
+      "highlight": {
+        "name": "NXTWAVE",
+        "label": "All Access",
+        "program": "CCBP 4.0 · Full Stack Web Development",
+        "community": "All Active Full Stack Developers",
+        "note": "The program that supplied every build on this page — its modules set the order, its briefs set the work."
+      },
+      "thanksLabel": "Special thanks",
+      "thanks": {
+        "name": "Mr. Atthuluri Rahul",
+        "honorific": "Rahul sir",
+        "role": "CEO · NXTWAVE / NIAT",
+        "messageLabel": "A note of thanks",
+        "message": "Rahul sir, thank you for the trust, the opportunity and the standard you set. This portfolio is the record of what that made possible.",
+        "messageBy": "Guravaiah K"
+      },
+      "madeWith": {
+        "name": "Guravaiah K",
+        "note": "The name behind every commit in this portfolio."
+      }
+    },
+    "footer": {
+      "tagline": "A working record of every build from the All Access CCBP 4.0 track — searched, filtered and run in the browser.",
+      "contactLabel": "Get in touch",
+      "contactNote": "Open to full-stack opportunities, code reviews and collaborations.",
+      "followLabel": "Elsewhere",
+      "note": "Guravaiah K · built inside NXTWAVE CCBP 4.0, with thanks to Mr. Atthuluri Rahul (Rahul sir), CEO of NXTWAVE / NIAT.",
+      "backToTop": "Back to top ↑"
+    }
+  },
+  "catalog": {
+    "title": "Projects",
+    "titleAccent": "in practice.",
+    "backHome": "Back to home",
+    "description": "Every Python program, responsive page and static page I have built in practice. Open one to see it run.",
+    "searchLabel": "Search projects",
+    "searchPlaceholder": "Try “pyramid” or “Bootstrap”",
+    "collectionLabel": "Shelf",
+    "categoryLabel": "Topic",
+    "technologyLabel": "Built with",
+    "sortLabel": "Order",
+    "sortOptions": {
+      "curated": "As I built them",
+      "titleAsc": "A to Z",
+      "titleDesc": "Z to A"
+    },
+    "resultSingle": "project",
+    "resultPlural": "projects",
+    "clear": "Clear filters",
+    "emptyTitle": "No project fits",
+    "emptyDescription": "Try another word, or clear the filters to see all of them.",
+    "previous": "Previous page",
+    "next": "Next page",
+    "loading": "Loading the catalog",
+    "errorTitle": "The catalog could not load",
+    "retry": "Try again",
+    "all": "All",
+    "filters": "Filters"
+  },
+  "collectionsPage": {
+    "python": {
+      "label": "Python",
+      "description": "Practice questions solved in Python 3.10. Every one runs here in your browser.",
+      "purpose": "Every Python question from the CCBP 4.0 track, solved, and ready to run without any setup.",
+      "contents": [
+        "One card for each question",
+        "A playground where you can change the code and run it",
+        "The expected output and the idea behind each answer"
+      ],
+      "next": "Data-structure sets and the remaining worksheet modules as each one is completed.",
+      "experience": "Open a card, read the question and run the code on the same page."
+    },
+    "static": {
+      "label": "Static Web",
+      "description": "Websites made with HTML, CSS and Bootstrap, from single sections to complete pages.",
+      "purpose": "HTML and CSS from an empty file to a finished page.",
+      "contents": [
+        "HTML structure, CSS selectors and the box model, in module order",
+        "Bootstrap components: menus, cards, carousels and grids",
+        "Full pages with several sections"
+      ],
+      "next": "An accessibility pass and a small design-system pass over the components that repeat.",
+      "experience": "Open the running page from its picture, then come back to the same place."
+    },
+    "responsive": {
+      "label": "Responsive Web",
+      "description": "Sections and full pages that fit every screen, made with Bootstrap grids, flex layouts and breakpoints.",
+      "purpose": "The same section on a phone, a tablet and a desktop.",
+      "contents": [
+        "Bootstrap grid behaviour and flex rules, section by section",
+        "Breakpoint work shown across three device widths",
+        "Full responsive pages"
+      ],
+      "next": "The remaining component sections from the responsive module and more full-page builds.",
+      "experience": "Change the screen size and see the page rearrange itself."
+    }
+  },
+  "detail": {
+    "backToProjects": "Back to projects",
+    "backToCatalog": "All projects",
+    "previewTitle": "The page itself",
+    "collection": "Shelf",
+    "loadingPreview": "Starting the page",
+    "previewError": "This project did not load",
+    "openInNewTab": "Open in a new tab",
+    "notFoundTitle": "Project not found",
+    "notFoundDescription": "No project lives at this address. It may have moved, so look for it by name.",
+    "previousProject": "Previous project",
+    "nextProject": "Next project"
+  },
+  "certificatesPage": {
+    "title": "Certificates",
+    "titleAccent": "earned in practice.",
+    "backHome": "Back to home",
+    "description": "course certificates, each with its score and the topics it covers.",
+    "openLabel": "Open certificate"
+  },
+  "certificate": {
+    "back": "Back to certificates",
+    "awardedTo": "Awarded to",
+    "issuedBy": "Issued by",
+    "issuedOn": "Issued on",
+    "certificateId": "Certificate ID",
+    "actionsAria": "Certificate actions",
+    "download": "Download Certificate",
+    "share": "Share",
+    "shareOnTwitter": "Share certificate on Twitter",
+    "twitter": "Twitter",
+    "shareAria": "Share certificate",
+    "copy": "Copy",
+    "copyAria": "Copy certificate link",
+    "copied": "Copied",
+    "viewOnProvider": "View Certificate on NxtWave",
+    "openCertificate": "Open {title} certificate",
+    "performanceEyebrow": "Assessment performance",
+    "attemptDate": "Date",
+    "attemptDuration": "Duration",
+    "attemptGradePoints": "Grade points",
+    "attemptCorrect": "Correct",
+    "attemptIncorrect": "Incorrect",
+    "attemptUnanswered": "Unanswered",
+    "trainersEyebrow": "About the trainers",
+    "overviewEyebrow": "Course overview",
+    "topicsTitle": "Key Topics Covered",
+    "clipboardUnavailable": "Clipboard access is unavailable in this browser.",
+    "copyDenied": "The browser did not allow copying the link.",
+    "copyFailed": "Could not copy the certificate link: {error}"
+  },
+  "loading": {
+    "catalog": "Loading the project catalog",
+    "project": "Loading project details",
+    "certificates": "Loading certificate records"
+  }
+}

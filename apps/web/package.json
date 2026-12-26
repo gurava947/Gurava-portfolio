@@ -1,0 +1,38 @@
+{
+  "name": "@portfolio/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --strictPort",
+    "build": "vite build && node scripts/prerender.mjs",
+    "build:vercel": "vite build --mode vercel && node scripts/prerender.mjs --mode vercel",
+    "build:frontend": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "lint": "eslint .",
+    "test": "vitest --run",
+    "lighthouse": "npx --yes @lhci/cli@0.15.1 autorun",
+    "bootstrap:shim": "node scripts/filter-bootstrap-css.mjs"
+  },
+  "dependencies": {
+    "@portfolio/ui": "*",
+    "bootstrap": "^5.3.8",
+    "gsap": "^3.15.0",
+    "jspdf": "^4.2.1",
+    "lottie-web": "5.13.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@portfolio/catalog": "*",
+    "@portfolio/config": "*",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@vitejs/plugin-react": "6.1.2",
+    "jsdom": "^26.1.0",
+    "postcss": "^8.5.28",
+    "vite": "8.3.5",
+    "vitest": "5.0.3"
+  }
+}

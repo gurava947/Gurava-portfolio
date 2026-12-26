@@ -1,0 +1,18 @@
+/* One value out of many, as chips. Loaded with ChipChoice. */
+.chip-choice {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.chip-choice legend {
+  margin-bottom: 10px;
+  color: var(--theme-text);
+  font-size: var(--text-2);
+  font-weight: 650;
+}
+
+.chip-choice > .ui-button {
+  margin-top: 12px;
+}

@@ -1,0 +1,189 @@
+import { useEffect, useRef, useState } from "react";
+import Icon from "@portfolio/ui/Icon";
+
+function FloatingContactWindow({
+  item,
+  stackIndex,
+  windowOrder,
+  zIndex,
+  onBringToFront,
+  onClose,
+  onMinimize,
+  onNavigate,
+}) {
+  const windowRef = useRef(null);
+  const dragRef = useRef(null);
+  const [position, setPosition] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const titleId = `footer-contact-window-title-${item.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+
+  const handlePointerDown = (event) => {
+    if (event.button !== 0 || event.target.closest("button, a")) return;
+    const bounds = windowRef.current?.getBoundingClientRect();
+    if (!bounds) return;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      left: bounds.left,
+      top: bounds.top,
+    };
+    setPosition({ left: bounds.left, top: bounds.top });
+    setIsDragging(true);
+    onBringToFront(item.id);
+  };
+
+  const handlePointerMove = (event) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const bounds = windowRef.current?.getBoundingClientRect();
+    if (!bounds) return;
+    const maxLeft = Math.max(8, window.innerWidth - bounds.width - 8);
+    const maxTop = Math.max(8, window.innerHeight - bounds.height - 8);
+    const left = Math.min(maxLeft, Math.max(8, drag.left + event.clientX - drag.startX));
+    const top = Math.min(maxTop, Math.max(8, drag.top + event.clientY - drag.startY));
+    setPosition({ left, top });
+  };
+
+  const stopDragging = (event) => {
+    if (dragRef.current?.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    setIsDragging(false);
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
+  const closeAndRestoreFocus = () => {
+    onClose(item.id);
+    window.requestAnimationFrame(() => {
+      const trigger = Array.from(document.querySelectorAll("[data-footer-contact-id]"))
+        .find((element) => element.dataset.footerContactId === item.id);
+      trigger?.focus();
+    });
+  };
+
+  return (
+    <section
+      className={`footer-contact-window${isDragging ? " is-dragging" : ""}`}
+      ref={windowRef}
+      role="dialog"
+      aria-labelledby={titleId}
+      style={{
+        "--footer-contact-window-stack": stackIndex,
+        "--footer-contact-window-order": windowOrder,
+        zIndex,
+        ...(position ? { ...position, right: "auto", bottom: "auto" } : {}),
+      }}
+      onPointerDownCapture={() => onBringToFront(item.id)}
+    >
+      <header
+        className="footer-contact-window-head"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={stopDragging}
+        onPointerCancel={stopDragging}
+      >
+        <div className="footer-contact-window-heading">
+          <span className="footer-contact-window-icon"><Icon name={item.icon} /></span>
+          <h2 id={titleId}>{item.label}</h2>
+        </div>
+        <div className="footer-contact-window-controls">
+          <button type="button" className="ui-round is-small" aria-label={`Minimize ${item.label} window`} onClick={() => onMinimize(item.id)}>
+            <Icon name="minus" size={18} />
+          </button>
+          <button type="button" className="ui-round is-small" aria-label={`Close ${item.label} window`} onClick={closeAndRestoreFocus}>
+            <Icon name="close" size={18} />
+          </button>
+        </div>
+      </header>
+
+      <div className="footer-contact-window-body">
+        <p className="footer-contact-window-value">{item.value}</p>
+        <a
+          className="ui-button is-primary"
+          href={item.href}
+          target={item.external ? "_blank" : undefined}
+          rel={item.external ? "noopener noreferrer" : undefined}
+          onClick={(event) => {
+            if (!item.internal) return;
+            onClose(item.id);
+            onNavigate(event, item.href);
+          }}
+        >
+          {item.actionLabel}
+          <Icon name={item.external ? "out" : "right"} />
+        </a>
+        <p className="footer-contact-window-hint">Drag the top to move this window. Esc closes it.</p>
+      </div>
+    </section>
+  );
+}
+
+export default function FooterContactWindows({
+  items,
+  openIds,
+  minimizedIds,
+  onOpen,
+  onClose,
+  onMinimize,
+  onNavigate,
+}) {
+  const itemById = new Map(items.map((item) => [item.id, item]));
+  const visibleIds = openIds.filter((id) => itemById.has(id) && !minimizedIds.includes(id));
+  const minimizedItems = openIds.filter((id) => itemById.has(id) && minimizedIds.includes(id))
+    .map((id) => itemById.get(id));
+
+  const topId = visibleIds.at(-1);
+  useEffect(() => {
+    if (!topId) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose(topId);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [topId, onClose]);
+
+  if (!visibleIds.length && !minimizedItems.length) return null;
+
+  return (
+    <>
+      {visibleIds.length > 0 && (
+        <div className={`footer-contact-window-layer${minimizedItems.length ? " has-minimized" : ""}`}>
+          {visibleIds.map((id, index) => (
+            <FloatingContactWindow
+              key={id}
+              item={itemById.get(id)}
+              stackIndex={visibleIds.length - index - 1}
+              windowOrder={index}
+              zIndex={1300 + index}
+              onBringToFront={onOpen}
+              onClose={onClose}
+              onMinimize={onMinimize}
+              onNavigate={onNavigate}
+            />
+          ))}
+        </div>
+      )}
+      {minimizedItems.length > 0 && (
+        <div className="footer-contact-minimized" aria-label="Minimized contact windows">
+          {minimizedItems.map((item) => (
+            <div className="footer-contact-minimized-item" key={item.id}>
+              <button type="button" className="ui-button is-small" aria-label={`Restore ${item.label} window`} onClick={() => onOpen(item.id)}>
+                <Icon name={item.icon} />
+                <span>{item.label}</span>
+              </button>
+              <button type="button" className="ui-round" aria-label={`Close ${item.label} window`} onClick={() => onClose(item.id)}>
+                <Icon name="close" size={18} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}

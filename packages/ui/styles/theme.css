@@ -1,0 +1,171 @@
+:root {
+  color-scheme: light;
+  --theme-primary: #6a58e4;
+  --theme-secondary: #0891b2;
+  --theme-accent: #db2777;
+  --theme-background: #f1f5fb;
+  --theme-surface-base: #ffffff;
+  --theme-surface: color-mix(in srgb, var(--theme-surface-base) var(--theme-card-opacity), transparent);
+  --theme-border-color: #64748b;
+  --theme-border: color-mix(in srgb, var(--theme-border-color) var(--theme-border-opacity), transparent);
+  --theme-text: #172033;
+  --theme-muted-text: #526176;
+  --theme-on-primary: #ffffff;
+  --theme-card-opacity: 14%;
+  --theme-border-opacity: 20%;
+  --theme-shadow-opacity: 25%;
+  --theme-shadow: 0 20px 60px rgb(0 0 0 / var(--theme-shadow-opacity));
+  --theme-transition: 240ms ease;
+  --theme-card-bg: #ffffff;
+  --theme-card-text: #18231d;
+  --theme-card-muted: #5e6a55;
+  --theme-card-border: #dfe8d9;
+  --theme-card-chip-bg: #f4f7ef;
+  --theme-card-image-bg: #e9eddf;
+}
+
+/* Dark mode */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-primary: #f2b441;
+  --theme-secondary: #7fd6cf;
+  --theme-accent: #f0906f;
+  --theme-background: #0a1519;
+  --theme-surface-base: #d8ebea;
+  --theme-border-color: #dcebea;
+  --theme-text: #eef5f3;
+  --theme-muted-text: #aabfc0;
+  --theme-on-primary: #1b1303;
+  --theme-card-bg: #13242b;
+  --theme-card-text: #eef5f3;
+  --theme-card-muted: #a9bbbb;
+  --theme-card-border: #2b444c;
+  --theme-card-chip-bg: #1b3038;
+  --theme-card-image-bg: #1b3038;
+}
+
+/* White mode */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --theme-background: #f1f5fb;
+  --theme-surface-base: #ffffff;
+  --theme-border-color: #64748b;
+  --theme-text: #172033;
+  --theme-muted-text: #526176;
+  --theme-on-primary: #ffffff;
+  --theme-card-bg: #ffffff;
+  --theme-card-text: #18231d;
+  --theme-card-muted: #5e6a55;
+  --theme-card-border: #dfe8d9;
+  --theme-card-chip-bg: #f4f7ef;
+  --theme-card-image-bg: #e9eddf;
+}
+
+/* Rail density — how many cards a side-scrolling shelf shows at once.
+
+   Every scrollable rail in the app (the catalog's project shelf, the home poster rail, the
+   "same shelf" rail on a project page) reads these instead of hard-coding a viewport-relative
+   card width. A phone, a tablet and a desktop cannot show the same count: a card that is
+   comfortable six-across on a desktop is unreadable three-across on a phone, and a card sized
+   for a phone fills a whole desktop screen. So the count is fixed per device class and the type
+   scales down with it. The rail divides its own content box by the count, which is what keeps
+   exactly that many cards on screen with no sliver of a seventh.
+
+   The two shuffle axes need their own count. --rail-cards is the stacked one: the vertical rail
+   divides the band's height by it, so it still grows with the viewport. --rail-cards-horizontal
+   rows the side-scrolling rail across the screen, and it holds at three on every device — that is
+   the width at which a tile carries a readable title and a preview at the same time, from a phone
+   to an extra-large desktop. */
+:root {
+  --rail-cards: 6;
+  --rail-cards-horizontal: 3;
+  --rail-media-height: 116px;
+  --rail-title-size: 0.84rem;
+  --rail-body-size: 0.68rem;
+  --rail-body-lines: 2;
+  --rail-body-display: block;
+  --rail-badge-display: inline-flex;
+}
+
+/* Tablet and small laptop: four stacked. Cards are wider here than at the smallest desktop width, so
+   the rail can afford larger type and a fuller preview image. The stacked count only applies from
+   992px up — the medium band below overrides it, while the type and media measures keep running
+   across the whole band, which is what makes a large screen lay its three tiles out exactly the way
+   a medium one does. */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  :root {
+    --rail-cards: 4;
+    --rail-media-height: 132px;
+    --rail-title-size: 0.92rem;
+    --rail-body-size: 0.74rem;
+    --rail-body-lines: 2;
+  }
+}
+
+/* Medium: three stacked, the same count a phone gets. Four tiles in this range leave a card too
+   narrow for its own title, and the extra width is better spent on the preview. Declared after the
+   tablet band above so the equal-specificity :root rule wins; only the stacked count steps here —
+   the horizontal one is already three. */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  :root {
+    --rail-cards: 3;
+  }
+}
+
+/* Phone: three across, which is roughly a 115px card. Only the preview and the title survive at
+   that width, so everything else in the card is switched off rather than squashed to 6px. */
+@media (max-width: 767.98px) {
+  :root {
+    --rail-cards: 3;
+    --rail-media-height: 86px;
+    --rail-title-size: 0.68rem;
+    --rail-body-size: 0.56rem;
+    --rail-body-display: none;
+    --rail-badge-display: none;
+  }
+}
+
+/* Catalogue grid density — how many cards the Projects grid shows at once.
+
+   The rail above is a single line of cards, so one count is enough. The Projects catalogue is a
+   two-dimensional grid, so it needs both: --rail-cols is how many cards sit side by side and
+   --rail-rows is how many rows fit in the band before the left/right control pages to the next
+   screenful. Phone 2x3, tablet 3x3, desktop 4x2, wide desktop 5x2: a card has room for its picture,
+   a two-line title and what opening it gives. The grid divides its content box by exactly these
+   numbers, so no breakpoint can drift into an extra column. */
+:root {
+  --rail-cols: 4;
+  --rail-rows: 2;
+}
+
+@media (min-width: 1600px) {
+  :root {
+    --rail-cols: 5;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  :root {
+    --rail-cols: 3;
+    --rail-rows: 3;
+  }
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    --rail-cols: 2;
+    --rail-rows: 3;
+  }
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  color: var(--theme-text);
+  background-color: var(--theme-background);
+  transition: color var(--theme-transition), background-color var(--theme-transition);
+}

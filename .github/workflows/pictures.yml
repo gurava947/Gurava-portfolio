@@ -34,6 +34,6 @@ jobs:
         run: |
           npm install --no-save --no-package-lock --ignore-scripts --prefix .checks playwright-core@1
           mv .checks/node_modules/* node_modules/
-          node scripts/serve-dist.mjs dist 4180 &
+          node apps/web/scripts/serve-dist.mjs apps/web/dist 4180 &
           curl --silent --retry 20 --retry-connrefused --retry-delay 1 --output /dev/null http://127.0.0.1:4180/
-          node scripts/take-pictures.mjs http://127.0.0.1:4180
+          node apps/web/scripts/take-pictures.mjs http://127.0.0.1:4180

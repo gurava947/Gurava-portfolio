@@ -26,12 +26,15 @@ jobs:
         run: npm run catalog:build
 
       - name: Audit the catalogue against its source seeds
-        run: node scripts/audit-catalog.mjs
+        run: npm run audit:catalog
 
       - name: Security audit
         # Dependency advisories, credential patterns across the working tree and every commit, and
         # the files a running server owns (SQLite, logs, dist) must not be tracked.
         run: npm run audit:security
+
+      - name: Lint
+        run: npm run lint
 
       - name: Unit and API tests
         run: npm test
@@ -59,7 +62,7 @@ jobs:
         run: npm run build:vercel
 
       - name: Run Lighthouse budget
-        run: npx --yes @lhci/cli@0.15.1 autorun
+        run: npm run lighthouse -w @portfolio/web
         env:
           LHCI_BUILD_CONTEXT__CURRENT_BRANCH: ${{ github.head_ref || github.ref_name }}
           LHCI_BUILD_CONTEXT__COMMIT_SHA: ${{ github.sha }}
@@ -69,7 +72,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lighthouse-reports
-          path: .lighthouseci
+          path: apps/web/.lighthouseci
           # The folder name starts with a dot, which the action skips unless told otherwise.
           include-hidden-files: true
           retention-days: 14

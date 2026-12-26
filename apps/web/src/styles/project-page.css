@@ -1,0 +1,741 @@
+/* One project's page: the heading, the running thing, then the words. Loaded with ProjectDetail. */
+
+/* ---------- The heading ---------- */
+
+/* The ring of lights reaches past the band, so the band clips. */
+.lab-detail-hero {
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.lab-detail-hero .hero-word {
+  color: inherit;
+}
+
+.lab-hero-aside {
+  position: relative;
+  min-width: 0;
+}
+
+.lab-hero-aside .code-plate {
+  --plate-size: 0.875rem;
+  --plate-radius: var(--radius-3);
+  display: flex;
+  min-height: 200px;
+  flex-direction: column;
+  padding: 14px 16px;
+}
+
+.lab-hero-aside .code-plate-out {
+  margin-top: auto;
+}
+
+@media (min-width: 900px) {
+  .lab-hero-grid:has(> .lab-hero-aside) {
+    grid-template-rows: 1fr auto;
+  }
+
+  .lab-hero-grid > .lab-hero-aside {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+}
+
+.lab-detail-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 36px;
+  padding-top: clamp(16px, 2vw, 24px);
+  margin-top: clamp(20px, 3vw, 36px);
+  border-top: 1px solid var(--glass-line);
+}
+
+.lab-facts {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 14px 36px;
+  margin: 0;
+}
+
+.lab-facts > div {
+  min-width: 0;
+}
+
+.lab-facts dt {
+  color: var(--theme-muted-text);
+  font-size: var(--text-1);
+  font-weight: 500;
+}
+
+.lab-facts dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+  color: var(--theme-text);
+  font-size: var(--text-3);
+  font-weight: 600;
+}
+
+.lab-hero-tech {
+  margin-inline-start: auto;
+}
+
+@media (max-width: 899.98px) {
+  .lab-hero-tech {
+    margin-inline-start: 0;
+  }
+}
+
+/* ---------- Section headings ---------- */
+
+.lab-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 28px;
+  margin-bottom: clamp(18px, 2.4vw, 28px);
+}
+
+.lab-section-heading h2,
+.lab-build-toolbar h2 {
+  min-width: 0;
+  margin: 0;
+  color: var(--theme-text);
+  font-family: var(--exp-display, var(--font-display));
+  font-size: var(--text-6);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.lab-section-note {
+  max-width: 35rem;
+  margin: 0;
+  color: var(--theme-muted-text);
+  font-size: var(--text-2);
+  line-height: 1.65;
+}
+
+.lab-tests-note {
+  max-width: 58rem;
+  margin: -8px 0 22px;
+}
+
+/* ---------- The running page ---------- */
+
+.lab-workspace-section {
+  padding: 8px 0 clamp(28px, 4vw, 52px);
+}
+
+.lab-workspace-panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-4);
+  background: var(--glass-panel);
+  box-shadow: var(--glass-edge), var(--shadow-3);
+}
+
+.lab-build-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  padding: 14px 14px 14px 22px;
+  border-bottom: 1px solid var(--glass-line);
+}
+
+.lab-build-toolbar h2 {
+  flex: 1 1 auto;
+  font-size: var(--text-4);
+  letter-spacing: -0.02em;
+}
+
+.lab-build-toolbar .ui-segments small {
+  margin-inline-start: 6px;
+  font-size: var(--text-1);
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.lab-build-stage {
+  display: grid;
+  min-width: 0;
+  padding: clamp(12px, 3vw, 44px);
+  place-items: center;
+  background:
+    radial-gradient(70% 60% at 50% 0%, color-mix(in srgb, var(--theme-primary) 20%, transparent), transparent 72%),
+    color-mix(in srgb, var(--theme-background) 70%, transparent);
+}
+
+.device-frame-sizer {
+  position: relative;
+  flex: 0 0 auto;
+  max-width: 100%;
+  transition: width var(--time-3) var(--ease-out), height var(--time-3) var(--ease-out);
+}
+
+.device-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-4);
+  background: #0b1220;
+  box-shadow: var(--shadow-4);
+  transform-origin: top left;
+  transition: transform var(--time-3) var(--ease-out);
+}
+
+.lab-build-frame {
+  display: block;
+  border: 0;
+  border-radius: var(--radius-3);
+  background: #fff;
+}
+
+/* The screen stands up as it comes into view, and is flat by the time it can be used. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-anim~="three-d"] .device-frame-sizer {
+      animation: device-stand linear both;
+      animation-range: entry 0% entry 60%;
+      animation-timeline: view();
+    }
+
+    :root[data-anim~="reveal"] .lab-main > section:not(.lab-detail-hero, .lab-workspace-section) {
+      animation: lab-section-rise linear both;
+      animation-range: entry 2% entry 34%;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes device-stand {
+  from { transform: perspective(1400px) rotateX(16deg) scale(0.94); }
+}
+
+@keyframes lab-section-rise {
+  from { opacity: 0.25; transform: translateY(26px); }
+}
+
+/* ---------- The playground ---------- */
+
+/* The playground lays itself out inside its frame: the code and the result stand side by side when it is wide. */
+.project-workspace-shell {
+  position: relative;
+}
+
+.project-workspace-frame {
+  display: block;
+  width: 100%;
+  height: clamp(980px, 118vh, 1440px);
+  border: 0;
+}
+
+.load-overlay.project-workspace-loading {
+  align-items: flex-start;
+  padding-top: clamp(88px, 16vh, 168px);
+  border-radius: 0;
+}
+
+.project-workspace-loading .load-spinner {
+  padding: 16px 24px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: var(--radius-4);
+  background: rgb(9 12 22 / 88%);
+  box-shadow: var(--shadow-3);
+}
+
+/* ---------- Tests ---------- */
+
+.lab-test-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.lab-badge,
+.lab-test-state {
+  flex: 0 0 auto;
+  padding: 3px 11px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-round);
+  color: var(--theme-muted-text);
+  font-size: var(--text-1);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lab-test-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(16px, 1.8vw, 22px);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-4);
+  background: var(--glass-panel);
+  color: var(--theme-text);
+  box-shadow: var(--glass-edge), var(--shadow-1);
+}
+
+.lab-test-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lab-test-card-heading h3 {
+  min-width: 0;
+  margin: 0;
+  color: var(--theme-text);
+  font-size: var(--text-3);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.lab-test-state.state-passed {
+  border-color: color-mix(in srgb, var(--good) 45%, transparent);
+  background: color-mix(in srgb, var(--good) 12%, transparent);
+  color: var(--good);
+}
+
+.lab-test-state.state-failed {
+  border-color: color-mix(in srgb, var(--bad) 45%, transparent);
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+  color: var(--bad);
+}
+
+.lab-test-card dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.lab-test-card dl > div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: baseline;
+}
+
+.lab-test-card dt {
+  color: var(--theme-muted-text);
+  font-size: var(--text-1);
+  font-weight: 500;
+}
+
+.lab-test-card dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--theme-text);
+  font-size: var(--text-2);
+  line-height: 1.55;
+}
+
+.lab-test-card dd pre {
+  margin: 0;
+  overflow: auto;
+  color: inherit;
+  font-family: var(--font-code);
+  font-size: var(--text-1);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.lab-test-card dd pre.has-error {
+  color: var(--bad);
+}
+
+.lab-test-empty,
+.lab-test-runtime {
+  margin: 0;
+  color: var(--theme-muted-text);
+  font-size: var(--text-1);
+}
+
+.lab-empty-tests {
+  padding: 22px;
+  border: 1px dashed var(--glass-line);
+  border-radius: var(--radius-3);
+  color: var(--theme-muted-text);
+}
+
+.lab-empty-tests strong {
+  color: var(--theme-text);
+}
+
+.lab-empty-tests p {
+  margin: 6px 0 0;
+  font-size: var(--text-2);
+}
+
+/* ---------- The words ---------- */
+
+.lab-description-copy {
+  min-width: 0;
+  color: var(--theme-muted-text);
+  font-size: var(--text-3);
+  line-height: 1.7;
+}
+
+.lab-lead {
+  margin: 0 0 24px;
+  color: var(--theme-text);
+  font-size: var(--text-4);
+  line-height: 1.6;
+}
+
+.lab-brief-section {
+  padding-top: 22px;
+  margin-top: 24px;
+  border-top: 1px solid var(--glass-line);
+}
+
+.lab-brief-section h3 {
+  margin: 0 0 8px;
+  color: var(--theme-text);
+  font-size: var(--text-4);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.lab-brief-section p {
+  margin: 0 0 12px;
+}
+
+.lab-brief-section ul {
+  padding-left: 1.2rem;
+  margin: 10px 0 0;
+}
+
+.lab-code-block {
+  padding: 14px 16px;
+  margin: 12px 0 0;
+  overflow: auto;
+  border: 1px solid rgb(148 163 184 / 22%);
+  border-radius: var(--radius-3);
+  background: #0c1420;
+  color: #dbe7ef;
+  font-family: var(--font-code);
+  font-size: var(--text-1);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.lab-brief-note {
+  padding: 14px 16px;
+  margin: 24px 0 0;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-3);
+  background: var(--glass-panel);
+  font-size: var(--text-2);
+}
+
+/* A terminal is dark in a light theme too. */
+.lab-output-card {
+  position: sticky;
+  top: 96px;
+  padding: clamp(18px, 2vw, 26px);
+  border: 1px solid rgb(148 163 184 / 22%);
+  border-radius: var(--radius-4);
+  background: linear-gradient(163deg, #0c1420, #141f2e 55%, #0b1320);
+  box-shadow: var(--shadow-3);
+  color: #dbe7ef;
+}
+
+.lab-output-card h3 {
+  margin: 0 0 14px;
+  color: #a9b8c8;
+  font-size: var(--text-2);
+  font-weight: 600;
+}
+
+.lab-output-card > pre {
+  margin: 0 0 16px;
+  overflow: auto;
+  color: #d7f5e4;
+  font-family: var(--font-code);
+  font-size: var(--text-4);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.lab-output-card > p {
+  margin: 0;
+  color: #a9b8c8;
+  font-size: var(--text-1);
+  line-height: 1.6;
+}
+
+.lab-instructions {
+  display: grid;
+  max-width: 58rem;
+  gap: 12px;
+  padding-left: 1.4rem;
+  margin: 0;
+  color: var(--theme-muted-text);
+  font-size: var(--text-3);
+  line-height: 1.6;
+}
+
+.lab-instructions li {
+  padding-left: 6px;
+}
+
+/* ---------- The project before and the one after ---------- */
+
+.lab-project-nav {
+  padding: 10px 0 clamp(40px, 5vw, 72px);
+}
+
+.lab-project-nav-inner {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.lab-project-nav a {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: clamp(18px, 2.4vw, 30px);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-4);
+  background: var(--glass-panel);
+  box-shadow: var(--glass-edge);
+  color: var(--theme-text);
+  text-decoration: none;
+  transition: border-color var(--time-1) ease;
+}
+
+.lab-project-nav a:hover {
+  border-color: color-mix(in srgb, var(--theme-primary) 60%, transparent);
+}
+
+.lab-project-nav a:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.lab-project-nav a > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--theme-muted-text);
+  font-size: var(--text-1);
+  font-weight: 500;
+}
+
+.lab-project-nav .ui-icon {
+  transition: transform var(--time-1) var(--ease-out);
+}
+
+.lab-project-nav a:hover .ui-icon {
+  transform: translateX(-4px);
+}
+
+.lab-project-nav a.is-next:hover .ui-icon {
+  transform: translateX(4px);
+}
+
+/* Capped, because `is-next` does not stretch its lines and a long name would walk off a phone. */
+.lab-project-nav a > strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-4);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lab-project-nav a.is-next {
+  align-items: flex-end;
+  text-align: right;
+}
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 1079.98px) {
+  .lab-output-card {
+    position: static;
+  }
+}
+
+@media (max-width: 679.98px) {
+  .lab-build-toolbar {
+    padding: 12px;
+  }
+
+  .lab-build-toolbar h2 {
+    padding-left: 6px;
+  }
+
+  .lab-build-toolbar .ui-segments {
+    display: grid;
+    width: 100%;
+    order: 1;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .lab-build-toolbar .ui-segments button {
+    min-height: 52px;
+    padding: 4px 2px;
+  }
+
+  .lab-build-toolbar .ui-segments small {
+    display: block;
+    margin: 0;
+  }
+
+  .lab-tests-note {
+    margin-top: -2px;
+  }
+
+  .lab-project-nav-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-project-nav a.is-next {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .lab-test-card dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- The dark film look ---------- */
+
+:root[data-look="cinematic"] .lab-detail-hero {
+  --theme-text: #eef1ff;
+  --theme-muted-text: #a8b0cf;
+  background:
+    radial-gradient(900px 520px at 84% -12%, color-mix(in srgb, var(--theme-accent) 30%, transparent), transparent 62%),
+    linear-gradient(180deg, #0a0c17, #12152a);
+}
+
+/* ---------- Page layouts from Settings ---------- */
+
+/* In one column the code follows the sentence. */
+:root:is([data-layout-project-pages="single-column"], [data-layout-project-pages="z-pattern"], [data-layout-project-pages="hero-landing"]) .lab-detail-hero .lab-hero-aside {
+  grid-row: auto;
+  grid-column: auto;
+}
+
+:root[data-layout-project-pages="single-column"] .lab-detail-hero .lab-hero-grid,
+:root[data-layout-project-pages="single-column"] .lab-description-section .lab-description-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:root[data-layout-project-pages="two-column"] .lab-detail-hero .lab-hero-grid,
+:root[data-layout-project-pages="two-column"] .lab-description-section .lab-description-grid,
+:root[data-layout-project-pages="split-screen"] .lab-detail-hero .lab-hero-grid,
+:root[data-layout-project-pages="split-screen"] .lab-description-section .lab-description-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+:root[data-layout-project-pages="f-pattern"] .lab-detail-hero .lab-hero-grid,
+:root[data-layout-project-pages="f-pattern"] .lab-description-section .lab-description-grid {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+
+:root[data-layout-project-pages="magazine"] .lab-detail-hero .lab-hero-grid,
+:root[data-layout-project-pages="magazine"] .lab-description-section .lab-description-grid {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+:root[data-layout-project-pages="z-pattern"] .lab-detail-hero .lab-hero-grid,
+:root[data-layout-project-pages="z-pattern"] .lab-description-section .lab-description-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 34px);
+}
+
+:root[data-layout-project-pages="z-pattern"] .lab-detail-hero :is(h1, .lab-hero-summary),
+:root[data-layout-project-pages="z-pattern"] .lab-description-section .lab-description-copy {
+  width: min(100%, 60ch);
+  justify-self: start;
+}
+
+:root[data-layout-project-pages="z-pattern"] .lab-detail-hero .lab-hero-aside,
+:root[data-layout-project-pages="z-pattern"] .lab-description-section .lab-output-card {
+  width: min(100%, 560px);
+  justify-self: end;
+}
+
+:root[data-layout-project-pages="holy-grail"] .lab-detail-hero .lab-hero-grid,
+:root[data-layout-project-pages="holy-grail"] .lab-description-section .lab-description-grid {
+  grid-template-columns: minmax(0, 0.6fr) minmax(0, 2.3fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+:root[data-layout-project-pages="holy-grail"] .lab-detail-hero :is(h1, .lab-hero-summary),
+:root[data-layout-project-pages="holy-grail"] .lab-description-section .lab-description-copy {
+  grid-column: 1 / 3;
+}
+
+:root[data-layout-project-pages="holy-grail"] .lab-detail-hero .lab-hero-aside,
+:root[data-layout-project-pages="holy-grail"] .lab-description-section .lab-output-card {
+  grid-column: 3;
+}
+
+:root[data-layout-project-pages="hero-landing"] .lab-detail-hero .lab-hero-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+:root[data-layout-project-pages="full-screen"] .lab-detail-hero > .lab-workspace-wide {
+  display: flex;
+  min-height: clamp(520px, calc(100svh - 104px), 900px);
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (max-width: 899.98px) {
+  :root[data-layout-project-pages="split-screen"] .lab-detail-hero .lab-hero-grid,
+  :root[data-layout-project-pages="split-screen"] .lab-description-section .lab-description-grid,
+  :root[data-layout-project-pages="holy-grail"] .lab-detail-hero .lab-hero-grid,
+  :root[data-layout-project-pages="holy-grail"] .lab-description-section .lab-description-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :root[data-layout-project-pages="holy-grail"] .lab-detail-hero :is(h1, .lab-hero-summary),
+  :root[data-layout-project-pages="holy-grail"] .lab-description-section .lab-description-copy,
+  :root[data-layout-project-pages="holy-grail"] .lab-detail-hero .lab-hero-aside,
+  :root[data-layout-project-pages="holy-grail"] .lab-description-section .lab-output-card {
+    grid-column: auto;
+  }
+
+  :root[data-layout-project-pages="full-screen"] .lab-detail-hero > .lab-workspace-wide {
+    min-height: 70svh;
+  }
+}
+
+@media (max-width: 899.98px) {
+  :root[data-layout-project-pages="two-column"] .lab-detail-hero .lab-hero-grid,
+  :root[data-layout-project-pages="two-column"] .lab-description-section .lab-description-grid,
+  :root[data-layout-project-pages="f-pattern"] .lab-detail-hero .lab-hero-grid,
+  :root[data-layout-project-pages="f-pattern"] .lab-description-section .lab-description-grid,
+  :root[data-layout-project-pages="magazine"] .lab-detail-hero .lab-hero-grid,
+  :root[data-layout-project-pages="magazine"] .lab-description-section .lab-description-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

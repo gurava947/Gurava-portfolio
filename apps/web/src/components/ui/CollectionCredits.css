@@ -1,0 +1,86 @@
+/* Three voices side by side, divided by a line. The programme is the widest, because the whole catalogue
+   came out of it. */
+
+.home-credits-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 0.8fr);
+}
+
+.home-credit-card {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 8px;
+  padding-inline: clamp(18px, 2.6vw, 40px);
+  border-left: 1px solid var(--glass-line);
+  color: var(--theme-muted-text);
+  font-size: var(--text-2);
+  line-height: 1.6;
+}
+
+.home-credit-card:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.home-credit-card:last-child {
+  padding-right: 0;
+}
+
+.home-credit-label,
+.home-credit-message-label {
+  color: var(--theme-muted-text);
+  font-size: var(--text-2);
+}
+
+.home-credit-card :is(h3, .home-credit-wordmark, .home-credit-maker) {
+  margin: 0;
+  color: var(--theme-text);
+  font-family: var(--exp-display, var(--font-display));
+  font-size: var(--text-5);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.home-credit-sub {
+  color: var(--theme-text);
+  font-weight: 600;
+}
+
+.home-credit-rule {
+  display: none;
+}
+
+/* The thanks are in the builder's own voice. They are labelled and signed, so nobody reads them as words of
+   the person who is thanked. */
+.home-credit-message {
+  display: grid;
+  gap: 4px;
+  padding-top: 8px;
+}
+
+.home-credit-epigraph {
+  color: var(--theme-text);
+  font-size: var(--text-3);
+  line-height: 1.5;
+}
+
+@media (max-width: 991.98px) {
+  .home-credits-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .home-credit-card,
+  .home-credit-card:first-child {
+    padding: 22px 0 0;
+    border-top: 1px solid var(--glass-line);
+    border-left: 0;
+  }
+
+  .home-credit-card:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+}

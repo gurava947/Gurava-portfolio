@@ -1,0 +1,830 @@
+/* Everything a visitor presses, types in or reads as an answer: buttons, choices, fields, windows and
+   messages. Glass, one bright edge on top, and a light pill behind what is chosen. */
+
+.ui-icon {
+  flex: none;
+}
+
+/* ---------- Buttons ---------- */
+
+.ui-button,
+.ui-round {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-round);
+  background: var(--glass-control);
+  box-shadow: var(--glass-edge);
+  color: var(--theme-text);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--time-1) var(--ease-out), background-color var(--time-1) ease, border-color var(--time-1) ease;
+}
+
+.ui-button {
+  min-height: 48px;
+  gap: 10px;
+  padding: 10px 24px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.ui-button.is-small {
+  min-height: 40px;
+  padding: 6px 16px;
+  font-size: var(--text-2);
+}
+
+.ui-round {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  padding: 0;
+}
+
+.ui-round.is-small {
+  width: 32px;
+  height: 32px;
+}
+
+.ui-button:hover,
+.ui-round:hover {
+  border-color: color-mix(in srgb, var(--theme-primary) 60%, transparent);
+  background: color-mix(in srgb, var(--theme-primary) 14%, var(--glass-control));
+  color: var(--theme-text);
+}
+
+.ui-button:active,
+.ui-round:active {
+  transform: scale(0.96);
+}
+
+/* The shine under the mouse. src/PointerLight.jsx says where the mouse is; without it there is none. */
+:is(.ui-button, .ui-round):not(:disabled):hover {
+  background-image: radial-gradient(80px circle at var(--shine-x, -200px) var(--shine-y, 0), rgb(255 255 255 / 18%), transparent);
+}
+
+/* The main button has light running round its rim: the brightest thing on the screen after the name. */
+.ui-button.is-primary {
+  border-color: transparent;
+  background: var(--theme-primary);
+  box-shadow: var(--shadow-2), inset 0 1px 0 rgb(255 255 255 / 48%);
+  color: var(--theme-on-primary);
+}
+
+.ui-button.is-primary::after {
+  position: absolute;
+  z-index: -1;
+  inset: -3px;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(from 210deg, transparent 0 12%, var(--theme-secondary) 24%, var(--theme-accent) 38%, transparent 52% 100%);
+  content: "";
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.ui-button.is-primary:hover {
+  background: color-mix(in srgb, var(--theme-primary) 88%, var(--theme-text));
+  color: var(--theme-on-primary);
+}
+
+.ui-button:disabled,
+.ui-round:disabled,
+.ui-button[aria-disabled="true"] {
+  background: transparent;
+  box-shadow: none;
+  color: var(--theme-muted-text);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.ui-button[aria-busy="true"] {
+  cursor: progress;
+}
+
+.ui-button[aria-busy="true"]::before {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  content: "";
+  animation: ui-turn 800ms linear infinite;
+}
+
+/* ---------- Links in text ---------- */
+
+.folio-link {
+  display: inline-block;
+  padding: 6px 0;
+  color: var(--theme-text);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--theme-primary) 70%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.folio-link:hover {
+  color: var(--folio-accent-text, var(--theme-primary));
+}
+
+/* ---------- One of a few ---------- */
+
+.ui-row {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.ui-row > legend {
+  float: none;
+  width: auto;
+  padding: 0;
+  margin: 0 0 8px;
+  color: var(--theme-text);
+  font-size: var(--text-2);
+  font-weight: 650;
+}
+
+.ui-row > legend small,
+.ui-note {
+  display: block;
+  margin: 2px 0 0;
+  color: var(--theme-muted-text);
+  font-size: var(--text-2);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.ui-segments {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--glass-line);
+  border-radius: calc(var(--radius-3) + 6px);
+  background: var(--glass-control);
+}
+
+.ui-segments button {
+  position: relative;
+  isolation: isolate;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: calc(var(--radius-3) + 2px);
+  background: none;
+  color: var(--theme-text);
+  font: inherit;
+  font-size: var(--text-2);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.ui-segments button:hover {
+  background: color-mix(in srgb, var(--theme-text) 8%, transparent);
+}
+
+.ui-segments small {
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The pill. slidingPill.js moves it from the item that was chosen before. */
+[data-chosen="true"] {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-chosen="true"]::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--chosen);
+  box-shadow: var(--shadow-1), inset 0 1px 0 rgb(255 255 255 / 60%);
+  content: "";
+  transform-origin: 0 0;
+}
+
+.ui-segments button[data-chosen="true"] {
+  background: none;
+  color: var(--on-chosen);
+}
+
+/* ---------- Chips: filters that are on, and steps of a value ---------- */
+
+.ui-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.ui-chip {
+  position: relative;
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 13px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-round);
+  background: var(--glass-control);
+  color: var(--theme-text);
+  font: inherit;
+  font-size: var(--text-2);
+  line-height: 1.2;
+}
+
+button.ui-chip {
+  cursor: pointer;
+}
+
+button.ui-chip:hover {
+  border-color: color-mix(in srgb, var(--theme-primary) 60%, transparent);
+}
+
+.ui-chip[data-chosen="true"] {
+  background: none;
+  color: var(--on-chosen);
+}
+
+.ui-slider {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  align-content: start;
+  color: var(--theme-text);
+  font-size: var(--text-2);
+}
+
+.ui-slider label {
+  font-weight: 650;
+}
+
+.ui-slider label small {
+  display: block;
+  color: var(--theme-muted-text);
+  font-size: var(--text-2);
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.ui-slider > span {
+  color: var(--theme-muted-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-slider input {
+  width: 100%;
+  height: 28px;
+  grid-column: 1 / -1;
+  margin: 0;
+  accent-color: var(--theme-primary);
+  cursor: pointer;
+}
+
+.ui-slider .ui-segments {
+  width: 100%;
+  grid-column: 1 / -1;
+}
+
+.ui-slider .ui-segments button {
+  flex: 1 1 auto;
+  padding-inline: 8px;
+}
+
+/* ---------- On or off ---------- */
+
+.ui-switch {
+  display: grid;
+  min-height: 48px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: center;
+  color: var(--theme-text);
+  cursor: pointer;
+}
+
+.ui-switch strong {
+  display: block;
+  font-size: var(--text-2);
+  font-weight: 650;
+}
+
+.ui-switch small {
+  display: block;
+  color: var(--theme-muted-text);
+  font-size: var(--text-2);
+  line-height: 1.4;
+}
+
+.ui-switch input {
+  position: relative;
+  width: 52px;
+  height: 30px;
+  margin: 0;
+  border: 1px solid color-mix(in srgb, var(--theme-text) 52%, transparent);
+  border-radius: var(--radius-round);
+  appearance: none;
+  background: var(--glass-control);
+  cursor: pointer;
+  transition: background-color var(--time-1) ease, border-color var(--time-1) ease;
+}
+
+.ui-switch input::before {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--theme-text) 74%, transparent);
+  content: "";
+  transition: transform var(--time-1) var(--ease-out);
+}
+
+.ui-switch input:checked {
+  border-color: var(--theme-primary);
+  background: var(--theme-primary);
+}
+
+.ui-switch input:checked::before {
+  background: var(--theme-on-primary);
+  transform: translateX(22px);
+}
+
+/* ---------- Text fields ---------- */
+
+.ui-field {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid color-mix(in srgb, var(--theme-text) 50%, transparent);
+  border-radius: var(--radius-3);
+  background: var(--glass-control);
+  color: var(--theme-text);
+  font: inherit;
+}
+
+.ui-field::placeholder,
+.ui-search input::placeholder {
+  color: var(--theme-muted-text);
+  opacity: 1;
+}
+
+.ui-field:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.ui-field[aria-invalid="true"] {
+  border-color: var(--bad);
+}
+
+.ui-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  color: var(--bad);
+  font-size: var(--text-2);
+}
+
+.ui-search {
+  position: relative;
+  display: flex;
+  min-height: 60px;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 12px 5px 20px;
+  border: 1px solid color-mix(in srgb, var(--theme-text) 34%, transparent);
+  border-radius: var(--radius-round);
+  background: var(--glass-panel);
+  box-shadow: var(--shadow-2), var(--glass-edge);
+}
+
+.ui-search:focus-within {
+  border-color: var(--theme-primary);
+}
+
+.ui-search > .ui-icon {
+  color: var(--theme-muted-text);
+}
+
+.ui-search input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-1);
+  background: none;
+  color: var(--theme-text);
+  font: inherit;
+  font-size: var(--text-4);
+}
+
+.ui-search-offers {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  max-height: min(380px, 56svh);
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-4);
+  margin: 0;
+  background: var(--glass-solid);
+  box-shadow: var(--shadow-4), var(--glass-edge);
+  list-style: none;
+  overscroll-behavior: contain;
+}
+
+.ui-search-offers li {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 8px 14px;
+  border-radius: var(--radius-3);
+  color: var(--theme-text);
+  cursor: pointer;
+}
+
+.ui-search-offers small {
+  flex: none;
+  color: var(--theme-muted-text);
+  font-size: var(--text-2);
+}
+
+.ui-search-offers li:is(:hover, [aria-selected="true"]) {
+  background: color-mix(in srgb, var(--theme-primary) 18%, transparent);
+}
+
+/* ---------- Opens and closes ---------- */
+
+.ui-group {
+  border-bottom: 1px solid var(--glass-line);
+}
+
+.ui-group > summary {
+  display: flex;
+  min-height: 60px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  padding: 12px 4px;
+  color: var(--theme-text);
+  cursor: pointer;
+  list-style: none;
+}
+
+.ui-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ui-group > summary :is(h2, h3) {
+  margin: 0;
+  color: inherit;
+  font-size: var(--text-3);
+  font-weight: 650;
+}
+
+.ui-group > summary > span {
+  color: var(--theme-muted-text);
+  font-size: var(--text-2);
+}
+
+.ui-group > summary::after {
+  width: 9px;
+  height: 9px;
+  border: solid currentcolor;
+  border-width: 0 2px 2px 0;
+  margin: -5px 6px 0 auto;
+  content: "";
+  rotate: 45deg;
+}
+
+.ui-group[open] > summary::after {
+  margin-top: 5px;
+  rotate: 225deg;
+}
+
+.ui-group > summary:focus-visible {
+  border-radius: var(--radius-2);
+  outline: 3px solid var(--focus-ring);
+}
+
+.ui-group-body {
+  display: grid;
+  gap: 24px;
+  padding: 8px 4px 28px;
+}
+
+/* ---------- Windows ---------- */
+
+.ui-dialog {
+  width: min(100% - 28px, 660px);
+  max-width: none;
+  max-height: calc(100svh - 28px);
+  padding: 0;
+  border: 1px solid var(--glass-line);
+  border-radius: calc(var(--radius-4) + 6px);
+  margin: auto;
+  background: var(--glass-solid);
+  box-shadow: var(--shadow-4), var(--glass-edge);
+  color: var(--theme-text);
+  overscroll-behavior: contain;
+}
+
+.ui-dialog::backdrop {
+  background: rgb(4 6 14 / 66%);
+}
+
+.ui-dialog-body {
+  display: grid;
+  gap: 24px;
+  padding: clamp(20px, 4vw, 34px);
+}
+
+.ui-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ui-dialog-head h2 {
+  margin: 0;
+  color: var(--theme-text);
+  font-family: var(--exp-display, var(--font-display));
+  font-size: var(--text-6);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+.ui-dialog-head p {
+  margin: 8px 0 0;
+  color: var(--theme-muted-text);
+  line-height: 1.5;
+}
+
+.ui-dialog-head .ui-round {
+  margin: -4px -4px 0 0;
+}
+
+.ui-dialog-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+@media (max-width: 767.98px) {
+  .ui-dialog {
+    width: 100%;
+    max-height: 88svh;
+    border-width: 1px 0 0;
+    border-radius: calc(var(--radius-4) + 6px) calc(var(--radius-4) + 6px) 0 0;
+    margin: auto 0 0;
+  }
+
+  .ui-dialog-body {
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
+  }
+
+  .ui-dialog-head {
+    position: relative;
+    padding-top: 12px;
+    touch-action: none;
+  }
+
+  /* The handle to pull it down by. */
+  .ui-dialog-head::before {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    width: 44px;
+    height: 5px;
+    border-radius: var(--radius-round);
+    background: color-mix(in srgb, var(--theme-text) 34%, transparent);
+    content: "";
+    translate: -50% 0;
+  }
+}
+
+/* ---------- Messages ---------- */
+
+.toast-host {
+  position: fixed;
+  z-index: 1400;
+  bottom: calc(max(20px, env(safe-area-inset-bottom)) + var(--dock-height, 0px));
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-4);
+  background: var(--glass-solid);
+  box-shadow: var(--shadow-3), var(--glass-edge);
+  color: var(--theme-text);
+  font-weight: 600;
+}
+
+.toast p {
+  margin: 0;
+}
+
+.toast[data-tone="good"] > .ui-icon {
+  color: var(--good);
+}
+
+.toast[data-tone="bad"] > .ui-icon {
+  color: var(--bad);
+}
+
+.toast button {
+  min-height: 40px;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: var(--radius-round);
+  margin-right: -8px;
+  background: var(--chosen);
+  color: var(--on-chosen);
+  font: inherit;
+  font-size: var(--text-2);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* ---------- The shape of what is coming ---------- */
+
+.ui-skeleton {
+  display: grid;
+  gap: 36px;
+}
+
+.ui-skeleton i {
+  display: block;
+  border-radius: var(--radius-2);
+  background: color-mix(in srgb, var(--theme-text) 10%, transparent);
+}
+
+.ui-skeleton-lines {
+  display: grid;
+  max-width: 42rem;
+  gap: 16px;
+}
+
+.ui-skeleton-lines i {
+  height: 18px;
+}
+
+.ui-skeleton-lines i:first-child {
+  height: clamp(36px, 6vw, 60px);
+}
+
+.ui-skeleton-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 18px;
+}
+
+.ui-skeleton-cards i {
+  height: 260px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-4);
+}
+
+/* ---------- Text that settles into place ---------- */
+
+.ui-decode {
+  position: relative;
+  display: inline-block;
+}
+
+.ui-decode-play {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ui-decode:has(.ui-decode-play:not(:empty)) .ui-decode-text {
+  opacity: 0;
+}
+
+/* ---------- Movement. Each block follows its own switch in Settings ---------- */
+
+/* A button that comes out of a dot. --step is its turn. */
+@keyframes ui-grow {
+  from { opacity: 0; transform: scale(0.1); }
+}
+
+@keyframes ui-turn {
+  to { rotate: 360deg; }
+}
+
+@keyframes ui-breathe {
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-anim~="zoom"] .ui-grow {
+    animation: ui-grow var(--time-2) var(--ease-out) calc(420ms + var(--step, 0) * 130ms) backwards;
+  }
+
+  :root[data-anim~="micro"] :is(.ui-button, .ui-round):hover {
+    transform: translateY(-2px);
+  }
+
+  :root[data-anim~="micro"] :is(.ui-button, .ui-round):active {
+    transform: scale(0.95);
+  }
+
+  :root[data-anim~="fade"] .ui-skeleton i {
+    animation: ui-breathe 1.8s ease-in-out infinite;
+  }
+
+  :root[data-anim~="modal"] .ui-dialog {
+    opacity: 0;
+    transform: perspective(1100px) translateY(70px) rotateX(calc(var(--exp-amount, 1) * 16deg));
+    transform-origin: 50% 100%;
+    transition: opacity var(--time-1) ease, transform var(--time-3) var(--ease-out), display var(--time-3) allow-discrete, overlay var(--time-3) allow-discrete;
+  }
+
+  :root[data-anim~="modal"] .ui-dialog[open] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    :root[data-anim~="modal"] .ui-dialog[open] {
+      opacity: 0;
+      transform: perspective(1100px) translateY(70px) rotateX(calc(var(--exp-amount, 1) * 16deg));
+    }
+  }
+
+  @supports selector(::details-content) {
+    :root[data-anim~="accordion"] .ui-group::details-content {
+      height: 0;
+      overflow: clip;
+      opacity: 0;
+      transition: height var(--time-2) var(--ease-out), opacity var(--time-2) ease, content-visibility var(--time-2) allow-discrete;
+    }
+
+    :root[data-anim~="accordion"] .ui-group[open]::details-content {
+      height: auto;
+      opacity: 1;
+    }
+  }
+
+  :root[data-anim~="toast"] .toast {
+    animation: ui-toast 4s var(--ease-out) both;
+  }
+
+  :root[data-anim~="toast"] .toast[data-long] {
+    animation-duration: 8s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-button[aria-busy="true"]::before {
+    animation-duration: 3s;
+  }
+}
+
+@keyframes ui-toast {
+  0% { opacity: 0; transform: translateY(120%) scale(0.92); }
+  8%, 94% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(40%); }
+}

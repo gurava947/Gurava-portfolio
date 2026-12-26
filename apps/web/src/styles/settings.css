@@ -1,0 +1,953 @@
+/* The settings page and the panel on the pages (components/settings). The list of sections and the open one
+   are a single surface: the chosen name grows out of the panel. */
+.settings-page {
+  --settings-top: calc(var(--header-height) + 10px);
+  padding-bottom: var(--space-7);
+}
+
+.settings-tools,
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.settings-page .settings-tools {
+  margin-top: var(--space-5);
+}
+
+.settings-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid color-mix(in srgb, var(--theme-primary) 60%, transparent);
+  border-radius: var(--radius-3);
+  margin-bottom: var(--space-5);
+  background: var(--glass-solid);
+}
+
+.settings-offer p {
+  flex: 1 1 260px;
+  margin: 0;
+  color: var(--theme-text);
+}
+
+.settings-shell {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 236px minmax(0, 1fr);
+  align-items: start;
+}
+
+/* ---------- The list of sections ---------- */
+
+.settings-list {
+  position: sticky;
+  z-index: 1;
+  top: var(--settings-top);
+  min-width: 0;
+  isolation: isolate;
+}
+
+.settings-list::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: 1px solid var(--glass-line);
+  border-right: 0;
+  border-radius: var(--radius-4) 0 0 var(--radius-4);
+  background: var(--glass-panel);
+  content: "";
+  transform-origin: 100% 50%;
+}
+
+.settings-list ul {
+  display: grid;
+  padding: calc(var(--radius-3) + 4px) 0 calc(var(--radius-3) + 4px) var(--space-2);
+  margin: 0;
+  list-style: none;
+}
+
+.settings-list a {
+  position: relative;
+  display: grid;
+  min-height: 48px;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  padding: 6px 18px 6px 14px;
+  border-radius: var(--radius-3) 0 0 var(--radius-3);
+  color: var(--theme-muted-text);
+  font-size: var(--text-2);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.settings-list a:hover,
+.settings-list a[aria-current] {
+  color: var(--theme-text);
+}
+
+.settings-list a:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+
+/* The section differs from the site's own design. */
+.settings-list a > i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--theme-primary);
+}
+
+.settings-list a[data-chosen="true"]::before {
+  background: var(--glass-solid);
+  box-shadow: none;
+}
+
+/* The corners where the chosen name meets the panel are curved inwards. */
+.settings-list a[data-chosen="true"]::after {
+  --bend: var(--radius-3);
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--bend) * -1);
+  right: 0;
+  bottom: calc(var(--bend) * -1);
+  width: var(--bend);
+  background:
+    radial-gradient(circle at 0 0, transparent calc(var(--bend) - 0.5px), var(--glass-solid) var(--bend)) 0 0 / var(--bend) var(--bend) no-repeat,
+    radial-gradient(circle at 0 100%, transparent calc(var(--bend) - 0.5px), var(--glass-solid) var(--bend)) 0 100% / var(--bend) var(--bend) no-repeat;
+  content: "";
+  pointer-events: none;
+}
+
+/* ---------- The open section ---------- */
+
+.settings-panel {
+  display: grid;
+  min-width: 0;
+  min-height: 620px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  gap: var(--space-5) var(--space-6);
+  align-content: start;
+  align-items: start;
+  padding: clamp(18px, 2.4vw, 34px);
+  border: 1px solid var(--glass-line);
+  border-left-color: transparent;
+  border-radius: 0 var(--radius-4) var(--radius-4);
+  background: var(--glass-solid);
+  box-shadow: var(--shadow-3);
+  scroll-margin-top: var(--settings-top);
+}
+
+.settings-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  grid-column: 1 / -1;
+}
+
+.settings-panel-head h2 {
+  flex: 1 1 200px;
+  margin: 0;
+  color: var(--theme-text);
+  font-family: var(--exp-display, var(--font-display));
+  font-size: var(--text-6);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.settings-panel-rows {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-6);
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.settings-group {
+  min-width: 0;
+}
+
+.settings-group + .settings-group {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--glass-line);
+}
+
+.settings-group > header {
+  margin-bottom: var(--space-4);
+}
+
+.settings-group h3 {
+  margin: 0;
+  color: var(--theme-text);
+  font-family: var(--font-body);
+  font-size: var(--text-4);
+  font-weight: 650;
+}
+
+.settings-group > header p {
+  margin: 4px 0 0;
+  color: var(--theme-muted-text);
+  font-size: var(--text-2);
+  line-height: 1.5;
+}
+
+/* Sliders and switches stand side by side where there is room, everything else takes the line. */
+.settings-rows {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 22px 28px;
+}
+
+.settings-row {
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+
+.settings-row:is(.is-range, .is-toggle, .is-animation) {
+  grid-column: auto;
+}
+
+.settings-row.is-fold + .settings-row.is-fold {
+  margin-top: -22px;
+}
+
+.settings-note {
+  margin-top: var(--space-2);
+}
+
+.settings-menu {
+  max-width: 340px;
+}
+
+.settings-menu .ui-note {
+  margin-top: var(--space-2);
+}
+
+/* ---------- A colour ---------- */
+
+.settings-colour {
+  display: flex;
+  min-height: 44px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--space-2);
+}
+
+.settings-colour-name {
+  flex: 1 1 130px;
+  color: var(--theme-text);
+  font-size: var(--text-2);
+  font-weight: 650;
+}
+
+.settings-colour-name small {
+  display: block;
+  color: var(--theme-muted-text);
+  font-size: var(--text-2);
+  font-weight: 400;
+}
+
+.settings-colour > .ui-note {
+  flex: 1 0 100%;
+}
+
+.settings-swatch {
+  position: relative;
+  display: inline-flex;
+  min-width: 118px;
+  min-height: 40px;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 5px 14px 5px 6px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-round);
+  background: var(--glass-control);
+  color: var(--theme-text);
+  font-size: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.settings-swatch::before {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--tile);
+  box-shadow: 0 6px 14px -4px var(--tile), inset 0 0 0 1px rgb(255 255 255 / 30%);
+  content: "";
+}
+
+.settings-swatch[data-own="true"] {
+  border-color: var(--theme-text);
+}
+
+.settings-swatch input {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.settings-swatch:focus-within {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* ---------- Tiles ---------- */
+
+.settings-tiles {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr));
+  gap: var(--space-3);
+}
+
+.settings-tiles.is-palette {
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+}
+
+.settings-tiles.is-pattern {
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+}
+
+.settings-tiles.is-design {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+}
+
+.settings-tile {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 4px;
+  padding: var(--space-3);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-3);
+  background: var(--glass-control);
+  color: var(--theme-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.settings-tile strong {
+  font-size: var(--text-2);
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.settings-tile small {
+  color: var(--theme-muted-text);
+  font-size: var(--text-2);
+  line-height: 1.45;
+}
+
+.settings-tile:hover {
+  border-color: color-mix(in srgb, var(--theme-primary) 60%, transparent);
+}
+
+.settings-tile[aria-pressed="true"] {
+  border-color: var(--theme-text);
+  box-shadow: inset 0 0 0 1px var(--theme-text);
+}
+
+.settings-tile:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.settings-tile-check {
+  position: absolute;
+  top: calc(var(--space-3) + 6px);
+  right: calc(var(--space-3) + 6px);
+  box-sizing: content-box;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--chosen);
+  color: var(--on-chosen);
+}
+
+.settings-tiles.is-words .settings-tile[aria-pressed="true"] strong {
+  padding-right: 34px;
+}
+
+/* A block of the palette's own ground with its three lights on it, and its light falling below. */
+.settings-slab {
+  display: flex;
+  height: 62px;
+  align-items: flex-end;
+  gap: 5px;
+  padding: 10px;
+  border-radius: var(--radius-2);
+  margin-bottom: var(--space-3);
+  background: var(--d);
+  box-shadow: 0 14px 22px -12px var(--a), inset 0 0 0 1px rgb(128 128 128 / 28%);
+}
+
+.settings-slab i {
+  height: 8px;
+  flex: 1;
+  border-radius: var(--radius-round);
+  background: var(--c);
+}
+
+.settings-slab i:first-child {
+  height: 26px;
+  flex: 1.8;
+  background: var(--a);
+}
+
+.settings-slab i:nth-child(2) {
+  height: 16px;
+  background: var(--b);
+}
+
+.settings-pattern {
+  display: block;
+  width: 100%;
+  margin-bottom: 4px;
+  fill: color-mix(in srgb, var(--theme-primary) 24%, transparent);
+  stroke: var(--theme-primary);
+  stroke-width: 0.6;
+}
+
+.settings-design-art {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-2);
+  margin-bottom: 6px;
+  background: var(--d);
+}
+
+/* The top of the home page as a drawing, in the colours --a, --b and --c (HeroSketch.jsx). */
+.hero-sketch {
+  --line: var(--a, var(--theme-primary));
+  display: block;
+  width: 100%;
+  fill: color-mix(in srgb, var(--line) 22%, transparent);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.hero-sketch-dots {
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.hero-sketch-strand {
+  fill: none;
+}
+
+.hero-sketch :is(rect, path:not(.hero-sketch-dots)):nth-child(2) {
+  --line: var(--b, var(--theme-secondary));
+  stroke: var(--line);
+}
+
+.hero-sketch :is(rect, path:not(.hero-sketch-dots)):nth-child(3) {
+  --line: var(--c, var(--theme-accent));
+  stroke: var(--line);
+}
+
+.hero-sketch ellipse {
+  fill: none;
+  stroke-width: 0.7;
+}
+
+/* ---------- Saving and sharing ---------- */
+
+.settings-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.settings-form label {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 220px;
+  gap: 6px;
+  color: var(--theme-text);
+  font-size: var(--text-2);
+  font-weight: 650;
+}
+
+.settings-form .ui-field {
+  font-size: var(--text-3);
+  font-weight: 400;
+}
+
+.settings-form.is-tall {
+  align-items: flex-start;
+  margin-top: var(--space-4);
+}
+
+.settings-form.is-tall :is(label, .ui-error) {
+  flex: 1 0 100%;
+}
+
+.settings-group > .ui-note {
+  margin-top: var(--space-3);
+}
+
+.settings-group code {
+  overflow-wrap: anywhere;
+}
+
+.settings-saved {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  margin: var(--space-4) 0 0;
+  list-style: none;
+}
+
+.settings-saved li {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto auto;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+
+.settings-saved strong {
+  overflow-wrap: anywhere;
+  color: var(--theme-text);
+  font-size: var(--text-2);
+}
+
+.settings-saved .settings-design-art {
+  margin: 0;
+}
+
+/* ---------- The sample beside the rows ---------- */
+
+.settings-preview {
+  position: sticky;
+  top: var(--settings-top);
+  display: grid;
+  min-width: 0;
+  max-height: calc(100svh - var(--settings-top) - 16px);
+  gap: var(--space-3);
+  justify-items: start;
+  overflow: auto;
+  border-radius: var(--radius-3);
+  grid-column: 2;
+  grid-row: 2;
+  overscroll-behavior: contain;
+}
+
+.settings-preview > * {
+  min-width: 0;
+}
+
+.settings-preview > :not(.ui-button) {
+  width: 100%;
+}
+
+.settings-sample {
+  overflow: hidden;
+  padding: var(--space-4);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-4);
+  background: var(--theme-background);
+}
+
+.settings-sample > .hero-sketch {
+  margin-block: var(--space-2) var(--space-4);
+  filter: drop-shadow(0 0 calc(var(--exp-glow, 0.5) * 14px) var(--theme-primary));
+}
+
+.settings-sample .hero-sketch-dots {
+  stroke-width: 1.5;
+}
+
+.settings-sample-panel {
+  padding: var(--space-4);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-3);
+  background: var(--glass-panel);
+  box-shadow: var(--shadow-2), var(--glass-edge);
+}
+
+.settings-sample-panel h3 {
+  margin: 0;
+  color: var(--theme-text);
+  font-family: var(--exp-display, var(--font-display));
+  font-size: var(--text-5);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.settings-sample-panel p {
+  margin: 6px 0 var(--space-4);
+  color: var(--theme-muted-text);
+  font-size: var(--text-3);
+  line-height: 1.5;
+}
+
+.settings-scene {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-4);
+  aspect-ratio: 1;
+  background: var(--theme-background);
+}
+
+/* The scene fills this box. Behind a page it fills the window instead. */
+.settings-scene > .three-3d-stage {
+  position: absolute;
+  z-index: 0;
+}
+
+.settings-scene > .ui-note {
+  padding: var(--space-4);
+}
+
+.settings-cards,
+.settings-shelves,
+.settings-loading {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+/* The picture goes above the words: beside them it would leave a column a few letters wide. */
+.settings-cards .lab-project-card[data-card-layout="editorial"] {
+  grid-template-areas:
+    "index"
+    "media"
+    "body";
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.settings-cards .lab-project-card[data-card-layout="editorial"] .lab-card-media {
+  width: 100%;
+}
+
+.settings-resume {
+  display: block;
+  width: 100%;
+  fill: color-mix(in srgb, var(--theme-primary) 18%, transparent);
+  stroke: color-mix(in srgb, var(--theme-primary) 80%, var(--theme-text));
+  stroke-width: 1;
+}
+
+.settings-resume path {
+  stroke: var(--theme-text);
+  stroke-linecap: round;
+  stroke-width: 5;
+}
+
+.settings-resume path.is-line {
+  stroke-width: 1.4;
+}
+
+.settings-resume-paper {
+  fill: var(--theme-background);
+  stroke: var(--glass-line);
+}
+
+.settings-resume.is-soft .settings-resume-paper {
+  fill: color-mix(in srgb, var(--theme-background) 88%, var(--theme-primary));
+}
+
+.settings-resume.is-glass .settings-resume-paper {
+  fill: var(--glass-panel);
+  stroke: var(--theme-primary);
+}
+
+.settings-resume.is-contrast .settings-resume-paper {
+  stroke: var(--theme-text);
+  stroke-width: 2;
+}
+
+/* ---------- The panel on the pages ---------- */
+
+.settings-dock {
+  position: fixed;
+  z-index: 1150;
+  right: 16px;
+  bottom: calc(16px + var(--dock-height));
+  max-width: calc(100vw - 32px);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-4);
+  background: var(--glass-solid);
+  box-shadow: var(--shadow-4);
+  color: var(--theme-text);
+}
+
+.settings-dock.is-open {
+  display: flex;
+  width: 400px;
+  max-height: calc(100svh - var(--header-height) - 40px);
+  flex-direction: column;
+}
+
+.settings-dock-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px;
+}
+
+.settings-dock-handle {
+  position: relative;
+  min-height: 44px;
+  flex: 1;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--radius-3);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-2);
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+
+.settings-dock-handle:focus-visible {
+  outline: 3px solid var(--focus-ring);
+}
+
+.settings-dock-body {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  overflow-y: auto;
+  padding: 4px var(--space-4) var(--space-5);
+  overscroll-behavior: contain;
+}
+
+.settings-dock-body[hidden] {
+  display: none;
+}
+
+.settings-dock .settings-group + .settings-group {
+  margin-top: var(--space-5);
+}
+
+.settings-dock :is(.settings-tiles, .settings-tiles.is-design) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Room for the list of sections to stay beside a short section. */
+@media (min-width: 1200px) {
+  .settings-panel {
+    min-height: max(620px, 100svh);
+  }
+}
+
+.settings-page code {
+  color: inherit;
+}
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 1199.98px) {
+  .settings-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  /* The sections become one row that scrolls sideways and stays under the header. */
+  .settings-list {
+    z-index: 5;
+    margin-inline: calc(var(--lab-gutter) * -1);
+  }
+
+  .settings-list::before {
+    border-width: 1px 0;
+    border-radius: 0;
+    background: var(--glass-solid);
+  }
+
+  .settings-list ul {
+    display: flex;
+    gap: var(--space-1);
+    overflow-x: auto;
+    padding: 6px var(--lab-gutter);
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .settings-list li {
+    flex: none;
+  }
+
+  .settings-list a {
+    display: flex;
+    min-height: 44px;
+    gap: var(--space-2);
+    padding: 6px 14px 6px 10px;
+    border-radius: var(--radius-round);
+    white-space: nowrap;
+  }
+
+  .settings-list a[aria-current] {
+    color: var(--on-chosen);
+  }
+
+  .settings-list a[data-chosen="true"]::before {
+    background: var(--chosen);
+  }
+
+  .settings-list a[data-chosen="true"]::after {
+    content: none;
+  }
+
+  .settings-panel {
+    min-height: 0;
+    border-left-color: var(--glass-line);
+    border-radius: var(--radius-4);
+    scroll-margin-top: calc(var(--settings-top) + 64px);
+  }
+}
+
+@media (max-width: 899.98px) {
+  .settings-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-preview {
+    position: static;
+    max-height: none;
+    grid-column: 1;
+  }
+
+  .settings-panel-rows {
+    grid-row: 3;
+  }
+
+  .settings-preview > .settings-scene {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (min-width: 560px) and (max-width: 899.98px) {
+  .settings-sample {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: center;
+  }
+
+  .settings-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 559.98px) {
+  .settings-tiles.is-design {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .settings-saved li {
+    grid-template-columns: 64px minmax(0, 1fr) auto auto;
+  }
+
+  /* A sheet over the lower half, so the page above it stays in view while it changes. */
+  .settings-dock {
+    right: 8px;
+    bottom: calc(8px + var(--dock-height));
+  }
+
+  .settings-dock.is-open {
+    left: 8px;
+    width: auto;
+    max-height: 54svh;
+  }
+
+  .settings-dock-handle {
+    padding-top: 16px;
+    touch-action: none;
+  }
+
+  .settings-dock-handle i {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    width: 42px;
+    height: 5px;
+    border-radius: var(--radius-round);
+    background: color-mix(in srgb, var(--theme-text) 46%, transparent);
+    translate: -50% 0;
+  }
+}
+
+/* ---------- Movement ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The list unfolds from the panel, and the names come last. */
+  @media (min-width: 1200px) {
+    :root[data-anim~="slide"] .settings-list::before {
+      animation: settings-unfold 400ms var(--ease-out) backwards;
+    }
+
+    :root[data-anim~="slide"] .settings-list a > .ui-icon {
+      animation: settings-appear 200ms ease-out backwards;
+      animation-delay: calc(140ms + var(--step) * 16ms);
+    }
+
+    :root[data-anim~="slide"] .settings-list a > span {
+      animation: settings-name 220ms var(--ease-out) backwards;
+      animation-delay: calc(260ms + var(--step) * 16ms);
+    }
+
+    :root[data-anim~="micro"] .settings-list a[data-chosen="true"]::after {
+      animation: settings-appear 140ms ease-out 120ms backwards;
+    }
+  }
+
+  :root[data-anim~="fade"] .settings-panel-rows .settings-row {
+    animation: settings-row 350ms var(--ease-out) backwards;
+    animation-delay: calc(min(var(--step), 10) * 30ms);
+  }
+
+  :root[data-anim~="reveal"] .settings-moves {
+    transform-origin: var(--reveal-origin, 50% 100%);
+    animation: settings-arrive var(--time-4) var(--ease-out) both;
+  }
+
+  :root[data-anim~="modal"] .settings-dock.is-open {
+    animation: settings-sheet var(--time-2) var(--ease-out);
+  }
+}
+
+@keyframes settings-unfold {
+  from { opacity: 0; transform: scaleX(0.28); }
+}
+
+@keyframes settings-appear {
+  from { opacity: 0; }
+}
+
+@keyframes settings-name {
+  from { opacity: 0; transform: translateX(-10px); }
+}
+
+@keyframes settings-row {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+@keyframes settings-arrive {
+  from { opacity: 0; transform: var(--reveal-from, translateY(60px)); }
+}
+
+@keyframes settings-sheet {
+  from { opacity: 0; transform: translateY(28px); }
+}

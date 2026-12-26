@@ -1,0 +1,171 @@
+/* The card behind the round button in the header (ProfilePopover.jsx): a thick light frame round a picture,
+   the name, two numbers that are counted from the catalogue, and the ways to get in touch. */
+
+.profile-popover {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 12px);
+  left: 0;
+  display: grid;
+  width: min(380px, calc(100vw - 16px));
+  max-height: calc(100dvh - var(--header-height) - var(--dock-height) - 16px);
+  gap: 18px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px;
+  border: 6px solid var(--chosen);
+  border-radius: calc(var(--radius-4) + 6px);
+  background: var(--glass-solid);
+  box-shadow: var(--shadow-4);
+  color: var(--theme-text);
+  scrollbar-width: thin;
+}
+
+.profile-close {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 12px;
+}
+
+/* No photo: the initials, lit in the colours of the palette. */
+.profile-picture {
+  display: grid;
+  height: 148px;
+  align-items: end;
+  padding: 10px 18px;
+  border-radius: var(--radius-4);
+  background:
+    radial-gradient(90% 120% at 82% 10%, color-mix(in srgb, var(--theme-accent) 62%, transparent), transparent 62%),
+    radial-gradient(80% 120% at 10% 0%, color-mix(in srgb, var(--theme-secondary) 60%, transparent), transparent 60%),
+    color-mix(in srgb, var(--theme-primary) 46%, #0a0b16);
+  color: #ffffff;
+  font-family: var(--exp-display, var(--font-display));
+  font-size: var(--text-8);
+  font-weight: 650;
+  letter-spacing: -0.07em;
+  line-height: 1;
+}
+
+.profile-heading h2 {
+  margin: 0;
+  font-family: var(--exp-display, var(--font-display));
+  font-size: var(--text-6);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.profile-heading p {
+  margin: 6px 0 0;
+  color: var(--theme-muted-text);
+  font-size: var(--text-2);
+  line-height: 1.5;
+}
+
+.profile-numbers {
+  display: flex;
+  gap: 24px;
+  padding: 0;
+  margin: 0;
+  color: var(--theme-muted-text);
+  font-size: var(--text-2);
+  list-style: none;
+}
+
+.profile-numbers strong {
+  color: var(--theme-text);
+  font-size: var(--text-4);
+  font-weight: 650;
+}
+
+.profile-details {
+  display: grid;
+  margin: 0;
+  font-size: var(--text-2);
+}
+
+.profile-details > div {
+  display: grid;
+  min-height: 44px;
+  align-items: center;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 12px;
+  border-top: 1px solid var(--glass-line);
+}
+
+.profile-details dt {
+  color: var(--theme-muted-text);
+  font-weight: 500;
+}
+
+.profile-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-details a {
+  display: inline-block;
+  padding: 10px 0;
+  color: var(--theme-text);
+  text-underline-offset: 4px;
+}
+
+.profile-form {
+  display: grid;
+  gap: 14px;
+}
+
+.profile-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--text-2);
+  font-weight: 650;
+}
+
+.profile-field input[readonly] {
+  color: var(--theme-muted-text);
+}
+
+.profile-link-row {
+  display: grid;
+  align-items: end;
+  grid-template-columns: minmax(0, 1fr) 48px;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.profile-link-row > .profile-field:first-child {
+  grid-column: 1 / -1;
+}
+
+.profile-links .ui-button {
+  margin-top: 10px;
+}
+
+.profile-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.profile-status {
+  margin: 0;
+  color: var(--theme-muted-text);
+  font-size: var(--text-2);
+}
+
+.profile-status:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-anim~="modal"] .profile-popover {
+    animation: profile-in var(--time-2) var(--ease-out) backwards;
+    transform-origin: 24px 0;
+  }
+}
+
+@keyframes profile-in {
+  from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+}

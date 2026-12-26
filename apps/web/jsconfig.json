@@ -1,0 +1,6 @@
+{
+  "extends": "@portfolio/config/jsconfig.json",
+  "include": [
+    "src"
+  ]
+}

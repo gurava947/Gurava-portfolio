@@ -1,0 +1,76 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100%;
+  margin: 0;
+  overflow-x: clip;
+}
+
+/* The page has a thin scroll bar in the colours of the site, so a visitor sees how long it is. Strips and
+   small panes inside it have none: their buttons and cut-off edge already say that there is more. */
+html {
+  scrollbar-color: color-mix(in srgb, var(--theme-text) 34%, transparent) transparent;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
+body *,
+body *::before,
+body *::after {
+  scrollbar-width: none;
+}
+
+body {
+  font-family: 'DM Sans', 'DM Sans Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+img,
+svg,
+video,
+iframe {
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  max-width: 100%;
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+li,
+a {
+  overflow-wrap: anywhere;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+/* A prerendered page in the site's design, seen by someone with a design of their own: src/boot.js marks
+   it before the first paint, and it stays out of sight until React has drawn theirs. */
+:root[data-own-design] #root[data-page] {
+  visibility: hidden;
+}

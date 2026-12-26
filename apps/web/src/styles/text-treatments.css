@@ -1,0 +1,194 @@
+/*
+ * Text treatments.
+
+ * Two independent layers live here:
+ *   1. `[data-look-heading]` — a treatment on the display headings (section titles and page h1s).
+ *      The hero title is deliberately excluded: it already has ten entrance motions of its own in
+ *      site-look.css, and stacking a second paint on it fights the shimmer's own background.
+ *   2. `[data-look-text-fx]` — load, hover and press feedback on running text. Prose blocks get a
+ *      permanent film so they read as "a passage", and every treated block answers the pointer
+ *      with a highlighter sweep so plain text never feels inert.
+
+ * Both carriers are written as bare attribute selectors, so a part of a page can carry one too. Every
+ * rule animates `opacity`, `transform` or `background-size` only — nothing changes width, padding
+ * or margin on hover, because a reflowing paragraph under the cursor is what makes text feel jumpy.
+ */
+
+/* ---------- 1. Heading treatments ---------- */
+
+@keyframes look-heading-rule {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes look-heading-glow {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+/* Underline: a rule that draws itself once and brightens on hover. */
+[data-look-heading="underline"] :is(.section-title, .lab-hero h1, .lab-section-heading h2) {
+  position: relative;
+  padding-bottom: 0.26em;
+}
+
+[data-look-heading="underline"] :is(.section-title, .lab-hero h1, .lab-section-heading h2)::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: min(100%, 11em);
+  height: 3px;
+  border-radius: var(--radius-round);
+  background: linear-gradient(90deg,
+    var(--look-wash-a, var(--theme-primary)),
+    color-mix(in srgb, var(--look-wash-c, var(--theme-primary)) 70%, transparent));
+  content: "";
+  transform-origin: 0 50%;
+  animation: look-heading-rule 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: width var(--time-2) var(--ease-out), filter var(--time-1) ease;
+}
+
+[data-look-heading="underline"] :is(.section-title, .lab-hero h1, .lab-section-heading h2):hover::after {
+  width: 100%;
+  filter: saturate(1.35) brightness(1.08);
+}
+
+/* Marker: a soft swipe sitting behind the whole heading block. */
+[data-look-heading="marker"] :is(.section-title, .lab-hero h1, .lab-section-heading h2) {
+  padding-inline: 0.34em;
+  border-radius: 0.28em;
+  background-image: linear-gradient(94deg,
+    color-mix(in srgb, var(--look-wash-a, var(--theme-primary)) 26%, transparent),
+    color-mix(in srgb, var(--look-wash-c, var(--theme-primary)) 9%, transparent) 62%,
+    transparent);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+[data-look-heading="marker"] :is(.section-title, .lab-hero h1, .lab-section-heading h2):hover {
+  background-image: linear-gradient(94deg,
+    color-mix(in srgb, var(--look-wash-a, var(--theme-primary)) 40%, transparent),
+    color-mix(in srgb, var(--look-wash-b, var(--theme-primary)) 20%, transparent) 58%,
+    transparent);
+}
+
+/* Gradient fill: the heading is painted with the same three stops as the page wash. */
+[data-look-heading="gradient"] :is(.section-title, .lab-hero h1, .lab-section-heading h2) {
+  background-image: linear-gradient(96deg,
+    var(--look-wash-a, var(--theme-primary)) 4%,
+    var(--look-wash-b, var(--theme-primary)) 48%,
+    var(--look-wash-c, var(--theme-primary)) 96%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* A word-split title keeps each word in its own inline-block span, and an inline-block is its own
+ * paint box: an ancestor's `background-clip: text` never reaches glyphs that live inside one. With
+ * only the fill taken away, the headline painted nothing at all and the title vanished. So a span
+ * that has to opt out of the inherited colour also carries the same gradient and clips it to its
+ * own text — the sweep restarts per word, which is what makes it survive the word split. */
+[data-look-heading="gradient"] :is(.section-title, .lab-hero h1, .lab-section-heading h2) :is(span, .hero-word) {
+  background-image: linear-gradient(96deg,
+    var(--look-wash-a, var(--theme-primary)) 4%,
+    var(--look-wash-b, var(--theme-primary)) 48%,
+    var(--look-wash-c, var(--theme-primary)) 96%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Glow: a breathing halo behind the letters. */
+[data-look-heading="glow"] :is(.section-title, .lab-hero h1, .lab-section-heading h2) {
+  text-shadow:
+    0 0 18px color-mix(in srgb, var(--look-wash-a, var(--theme-primary)) 42%, transparent),
+    0 0 42px color-mix(in srgb, var(--look-wash-c, var(--theme-primary)) 24%, transparent);
+  animation: look-heading-glow 4200ms ease-in-out infinite;
+}
+
+[data-look-heading="glow"] :is(.section-title, .lab-hero h1, .lab-section-heading h2):hover {
+  animation-play-state: paused;
+  text-shadow:
+    0 0 22px color-mix(in srgb, var(--look-wash-a, var(--theme-primary)) 62%, transparent),
+    0 0 54px color-mix(in srgb, var(--look-wash-c, var(--theme-primary)) 34%, transparent);
+}
+
+/* Etched: a pressed edge — a light lip under the letters, or a dark one on a dark page. */
+[data-look-heading="etched"] :is(.section-title, .lab-hero h1, .lab-section-heading h2) {
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--theme-card-bg) 92%, white), 0 2px 10px rgb(12 20 30 / 16%);
+  transition: text-shadow var(--time-2) ease;
+}
+
+[data-look-heading="etched"] :is(.section-title, .lab-hero h1, .lab-section-heading h2):hover {
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--theme-card-bg) 92%, white),
+    0 0 20px color-mix(in srgb, var(--look-wash-a, var(--theme-primary)) 34%, transparent);
+}
+
+/* The theme class sits on the page wrapper, which is a descendant of the carrier. */
+[data-look-heading="etched"] .theme-dark :is(.section-title, .lab-hero h1, .lab-section-heading h2) {
+  text-shadow: 0 1px 0 rgb(0 0 0 / 62%), 0 -1px 0 rgb(255 255 255 / 8%);
+}
+
+/* ---------- 2. Reactive text ---------- */
+
+/* It moves and does not fade: this is the first text on most pages, so it can be read at once. */
+@keyframes text-block-rise {
+  from { transform: translate3d(0, 9px, 0); }
+  to { transform: none; }
+}
+
+/* The section note is right-aligned against the heading column, so a left rule would float away
+ * from the text it belongs to. */
+[data-look-text-fx="true"] .home-section-heading .section-note {
+  border-inline-start: 0;
+  border-radius: var(--radius-3);
+}
+
+/* Entrance: one rise per block. `both` keeps the final state, so a block whose animation never
+ * runs is still visible. */
+[data-look-text-fx="true"] :is(
+  .section-note,
+  .lab-section-note,
+  .lab-hero-summary,
+  .lab-lead,
+  .collection-folder-copy p
+) {
+  animation: text-block-rise 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+[data-look-text-fx="true"] .lab-hero-summary {
+  animation-delay: 180ms;
+}
+
+/* Scroll-driven where the browser supports it: the same rise, keyed to the block entering the
+ * viewport, so long pages assemble as you read them instead of all at load. */
+@supports (animation-timeline: view()) {
+  [data-look-text-fx="true"] :is(.section-note, .lab-section-note, .lab-lead, .lab-brief-note, .lab-tests-note, .collection-folder-copy p) {
+    animation-timeline: view();
+    animation-range: entry 2% cover 26%;
+    animation-fill-mode: both;
+  }
+}
+
+/* ---------- 3. Motion opt-outs ---------- */
+
+:root[data-reduced-motion="true"] :is(
+  .section-note,
+  .lab-section-note,
+  .home-hero-description,
+  .lab-hero-summary,
+  .lab-lead,
+  .lab-brief-note,
+  .lab-tests-note,
+  .collection-folder-copy p
+) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.section-note, .lab-section-note, .home-hero-description, .lab-hero-summary, .lab-lead, .lab-brief-note, .lab-tests-note, .collection-folder-copy p) {
+    animation: none;
+  }
+}
