@@ -10,7 +10,7 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 
 const root = resolve(process.argv[2] || "dist");
 const port = Number(process.argv[3] || 4180);
-const config = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+const config = JSON.parse(readFileSync(new URL("../../../vercel.json", import.meta.url), "utf8"));
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
