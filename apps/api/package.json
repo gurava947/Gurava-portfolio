@@ -1,0 +1,19 @@
+{
+  "name": "@portfolio/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "start": "node server.js",
+    "lint": "eslint .",
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "dependencies": {
+    "@portfolio/catalog": "*",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "@portfolio/config": "*"
+  }
+}

@@ -2,7 +2,7 @@
 
 ## Vercel deployment
 
-`vercel.json` selects the Vite build, uses `npm run build:vercel`, publishes `dist`, and rewrites direct SPA paths to `index.html`. The build exports all 35 project records and the certificate into `public/portfolio-data.json` using an in-memory database; no SQLite file is written to Vercel storage or required for requests. Theme/card settings remain visitor-specific in browser `localStorage`. The existing Express + SQLite API remains available for local `npm start`.
+`vercel.json` selects the Vite build, uses `npm run build:vercel`, publishes `dist`, and rewrites direct SPA paths to `index.html`. The build exports all 35 project records and the certificate into `apps/web/public/portfolio-data.json` using an in-memory database; no SQLite file is written to Vercel storage or required for requests. Theme/card settings remain visitor-specific in browser `localStorage`. The existing Express + SQLite API remains available for local `npm start`.
 
 ## Existing fixes and validation
 

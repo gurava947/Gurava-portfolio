@@ -14,15 +14,15 @@
 
 ## ప్రధానంగా నవీకరించిన files
 
-- `src/App.css`
-- `src/styles/theme.css`
-- `src/styles/portfolio-effects.css`
-- `src/hooks/useTheme.js`
-- `src/components/ProjectCard.jsx`
-- `src/components/ProfilePage/index.jsx` మరియు `index.css`
-- `src/App.jsx`
-- `backend/db/seed.js` మరియు `backend/db/schema.sql`
-- `backend/tests/api.test.js` — static-reference card defaults కోసం regression test
+- `apps/web/src/App.css`
+- `packages/ui/styles/theme.css`
+- `apps/web/src/styles/portfolio-effects.css`
+- `apps/web/src/hooks/useTheme.js`
+- `apps/web/src/components/ProjectCard.jsx`
+- `apps/web/src/components/ProfilePage/index.jsx` మరియు `index.css`
+- `apps/web/src/App.jsx`
+- `apps/api/db/seed.js` మరియు `apps/api/db/schema.sql`
+- `apps/api/tests/api.test.js` — static-reference card defaults కోసం regression test
 
 ## Security మరియు validation
 

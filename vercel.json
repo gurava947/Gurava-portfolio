@@ -3,7 +3,7 @@
   "framework": "vite",
   "installCommand": "npm ci",
   "buildCommand": "npm run build:vercel",
-  "outputDirectory": "dist",
+  "outputDirectory": "apps/web/dist",
   "rewrites": [
     { "source": "/projects", "destination": "/projects.html" },
     { "source": "/certificates", "destination": "/certificates.html" },

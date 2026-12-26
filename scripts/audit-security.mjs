@@ -37,13 +37,13 @@ const PLACEHOLDER_VALUE = /(your|example|placeholder|changeme|replace|dummy|samp
 
 // Vendored third-party bundles are minified noise for every pattern above; the catalogue JSON is
 // generated from the seeds and repeats project copy that reads like an assignment.
-const IGNORED_PATH = /(^|[/\\])(node_modules|dist|build|coverage|\.venv|venv|__pycache__|sweep-check)[/\\]|[/\\]pyodide[^/\\]*\.(?:js|data|whl)$|^public[/\\]playground[/\\]|\.min\.(?:js|css)$|\.map$|^data[/\\]|^src[/\\]data[/\\]|package-lock\.json$|[/\\]\.git[/\\]/;
+const IGNORED_PATH = /(^|[/\\])(node_modules|dist|build|coverage|\.turbo|\.venv|venv|__pycache__|sweep-check)[/\\]|[/\\]pyodide[^/\\]*\.(?:js|data|whl)$|^apps[/\\]web[/\\]public[/\\]playground[/\\]|\.min\.(?:js|css)$|\.map$|^apps[/\\]web[/\\]src[/\\]data[/\\]|package-lock\.json$|[/\\]\.git[/\\]/;
 const BINARY_SUFFIX = /\.(?:png|jpe?g|gif|webp|avif|ico|bmp|tiff?|pdf|woff2?|ttf|otf|eot|mp4|webm|mp3|wav|ogg|glb|gltf|zip|gz|tgz|whl|data|db|db-wal|db-shm|sqlite3?|pyc|so|dll|dylib|exe|node)$/i;
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 
 // Server-owned state and build output must never be in the repository: the SQLite file holds whatever
 // a local session wrote, and .env by definition holds the values that must not leave the machine.
-const FORBIDDEN_TRACKED = /(^|[/\\])\.env([.-]|$)|\.db(-wal|-shm)?$|\.sqlite3?$|(^|[/\\])logs?[/\\]|\.log$|^dist[/\\]|(^|[/\\])\.npmrc$|(^|[/\\])id_rsa$|\.pem$|\.key$/;
+const FORBIDDEN_TRACKED = /(^|[/\\])\.env([.-]|$)|\.db(-wal|-shm)?$|\.sqlite3?$|(^|[/\\])logs?[/\\]|\.log$|(^|[/\\])dist[/\\]|(^|[/\\])\.npmrc$|(^|[/\\])id_rsa$|\.pem$|\.key$/;
 
 function run(command, args, { input, ...options } = {}) {
   return new Promise((resolveRun) => {
@@ -162,7 +162,8 @@ async function scanHistory(findings) {
   const scoped = revisions.slice(-400);
   const args = ["grep", "-I", "-n", "--no-color", "-E"];
   for (const signature of SIGNATURES) args.push("-e", signature.grep);
-  args.push(...scoped, "--", ":(exclude)public/playground", ":(exclude,glob)**/pyodide*", ":(exclude,glob)*.min.js", ":(exclude)package-lock.json");
+  args.push(...scoped, "--", // The runtime lived in public/ until the move to apps/web, and history keeps both.
+    ":(exclude)public/playground", ":(exclude)apps/web/public/playground", ":(exclude,glob)**/pyodide*", ":(exclude,glob)*.min.js", ":(exclude)package-lock.json");
   const { code, stdout } = await run("git", args);
   if (code > 1) return { commits: scoped.length, skipped: "git grep could not run" };
 
@@ -195,9 +196,9 @@ async function scanTrackedPaths(findings) {
   }
   // A template is meant to be committed, so only a real .env (or .env.local, .env.production…) that
   // the ignore rules do not cover is a risk of accidentally publishing secrets.
-  const strayEnv = readdirSync(ROOT, { withFileTypes: true })
+  const strayEnv = ["", "apps/api/", "apps/web/"].flatMap((folder) => readdirSync(join(ROOT, folder), { withFileTypes: true })
     .filter((entry) => entry.isFile() && /^\.env(?:[.-][^.]*)?$/.test(entry.name) && !/(?:example|sample|template)$/i.test(entry.name))
-    .map((entry) => entry.name);
+    .map((entry) => `${folder}${entry.name}`));
   for (const fileName of strayEnv) {
     const { code } = await run("git", ["check-ignore", "--quiet", fileName]);
     if (code === 1) findings.push({ kind: "untracked environment file", repoPath: fileName, text: "present locally and not covered by .gitignore" });

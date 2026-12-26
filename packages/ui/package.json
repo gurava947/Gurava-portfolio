@@ -1,0 +1,31 @@
+{
+  "name": "@portfolio/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./styles/*": "./styles/*",
+    "./loaderSettings": "./src/loaderSettings.js",
+    "./motion": "./src/motion.js",
+    "./toast": "./src/toast.js",
+    "./*": "./src/*.jsx"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "lint": "eslint .",
+    "test": "vitest --run"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@portfolio/config": "*",
+    "@testing-library/react": "^16.3.3",
+    "@vitejs/plugin-react": "6.1.2",
+    "jsdom": "^26.1.0",
+    "vitest": "5.0.3"
+  }
+}
