@@ -1,13 +1,18 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useContext, useEffect, useMemo, useState } from "react";
 import ExternalLink from "@portfolio/ui/ExternalLink";
 import Icon from "@portfolio/ui/Icon";
+import { Segments } from "@portfolio/ui/controls";
 import Skeleton from "@portfolio/ui/Skeleton";
 import PageHead from "./site/PageHead";
 import { RESUME_CONTENT } from "../data/resume";
+import { ExperienceContext } from "../hooks/useAnimation";
+import { termsIn } from "../utils/jobMatch";
 import { listIsInAddress, readResumeFilters, writeResumeFilters } from "../utils/resumeAddress";
 import "../styles/resume-page.css";
 
 const ResumeLibrary = lazy(() => import("./ResumeLibrary"));
+const JobMatch = lazy(() => import("./JobMatch"));
+const PhotoPortrait = lazy(() => import("../portrait/PhotoPortrait"));
 
 const SECTIONS = [
   { id: "experience", label: "Experience" },
@@ -15,8 +20,22 @@ const SECTIONS = [
   { id: "projects", label: "Projects" },
   { id: "education", label: "Education" },
   { id: "certifications", label: "Certificates" },
+  { id: "job-match", label: "Check a job" },
   { id: "project-library", label: "All projects" },
 ];
+
+const LENGTHS = [
+  { id: "one", label: "One page", note: "Three projects, for most applications" },
+  { id: "full", label: "Full", note: "Every project and certificate, on two pages" },
+];
+
+// The projects behind a skill, by the names both sides use for it.
+function projectsUsing(skill) {
+  const terms = termsIn(skill);
+  return RESUME_CONTENT.projects
+    .filter(({ technologies }) => termsIn(technologies.join(", ")).some((term) => terms.includes(term)))
+    .map(({ title }) => title);
+}
 
 function safeWebUrl(value) {
   const raw = String(value || "").trim();
@@ -94,14 +113,12 @@ function Contact({ profile, onCopy }) {
 
 function Certificate({ certificate, onNavigate }) {
   const route = String(certificate.route || "").startsWith("/certificates/") ? certificate.route : "";
-  const credentialUrl = safeWebUrl(certificate.certificateUrl);
   const pdfUrl = certificate.certificatePdfUrl || certificate.pdfUrl;
   return (
     <article className="resume-certificate-card">
       <h3>{route ? <a href={route} onClick={(event) => onNavigate?.(event, route)}>{certificate.courseTitle}</a> : certificate.courseTitle}</h3>
       <p>{[certificate.issuer, certificate.issueDate].filter(Boolean).join(", ")}</p>
       <div className="resume-links">
-        {credentialUrl && <ExternalLink href={credentialUrl}>Verify credential</ExternalLink>}
         {pdfUrl && <ExternalLink href={pdfUrl}>Certificate PDF</ExternalLink>}
       </div>
     </article>
@@ -127,7 +144,12 @@ export default function ResumePage({
   const [status, setStatus] = useState("");
   const [isDownloading, setIsDownloading] = useState(false);
   const [listOpen, setListOpen] = useState(() => listIsInAddress(routeSearch));
+  const [length, setLength] = useState("one");
+  const [skill, setSkill] = useState("");
   const { experience } = RESUME_CONTENT;
+  const portrait = useContext(ExperienceContext).portrait !== "off";
+  const uses = useMemo(() => new Map(RESUME_CONTENT.skills.map((name) => [name, projectsUsing(name)])), []);
+  const shown = skill ? uses.get(skill) : null;
 
   // A link to the list opens it, also when the page is loaded with it. The ready-made page has it closed.
   useEffect(() => {
@@ -149,12 +171,23 @@ export default function ResumePage({
     }
   };
 
-  const createPdf = async () => {
+  const copyResume = async () => {
+    try {
+      const { buildResume, resumeText } = await import("../utils/resumeDocument");
+      await copyText(resumeText(buildResume({ profile, certificates, length })));
+      setStatus("Resume copied as text.");
+    } catch (error) {
+      console.error("Unable to copy the resume as text.", error);
+      setStatus("Could not copy the resume. Download the PDF instead.");
+    }
+  };
+
+  const createPdf = async (asked) => {
     setIsDownloading(true);
     setStatus("Making the PDF.");
     try {
       const { downloadResumePdf } = await import("../utils/resumePdf");
-      await downloadResumePdf({ profile, certificates });
+      await downloadResumePdf({ profile, certificates, length, ...(asked ? { asked } : {}) });
       setStatus("Your resume PDF has been downloaded.");
     } catch (error) {
       console.error("Unable to generate the resume PDF.", error);
@@ -172,10 +205,14 @@ export default function ResumePage({
         lead={RESUME_CONTENT.headline}
         back={{ href: backHref, label: "Back", onClick: onBack }}
         onNavigate={onNavigate}
+        gridClassName={portrait ? "has-portrait" : ""}
+        aside={portrait && <div className="resume-portrait"><Suspense fallback={null}><PhotoPortrait count={1300} /></Suspense></div>}
       >
         <p className="resume-summary">{RESUME_CONTENT.summary}</p>
         <div className="resume-actions">
-          <button type="button" className="ui-button is-primary" onClick={createPdf} disabled={isDownloading}>Download PDF</button>
+          <Segments label="Length of the PDF" hideLabel options={LENGTHS} value={length} onChange={setLength} />
+          <button type="button" className="ui-button is-primary" onClick={() => createPdf()} disabled={isDownloading}>Download PDF</button>
+          <button type="button" className="ui-button" onClick={copyResume}>Copy as text</button>
           <button type="button" className="ui-button" onClick={() => window.print()}>Print</button>
           <p role="status">{status}</p>
         </div>
@@ -204,11 +241,26 @@ export default function ResumePage({
         </Section>
 
         <Section id="skills" title="Skills">
+          <p className="resume-skill-hint" role="status">
+            {shown ? <>{skill}: {shown.join(", ")}. <a className="folio-link" href="#projects">See {shown.length === 1 ? "it" : "them"} below</a></> : "Tap a skill to see the projects built with it."}
+          </p>
           <div className="resume-skill-list">
             {RESUME_CONTENT.skillGroups.map((group) => (
               <div key={group.label}>
                 <h3 id={`resume-skills-${group.label}`}>{group.label}</h3>
-                <ul className="ui-chips" aria-label={group.label}>{group.skills.map((skill) => <li className="ui-chip" key={skill}>{skill}</li>)}</ul>
+                <ul className="ui-chips" aria-label={group.label}>
+                  {group.skills.map((name) => {
+                    const count = uses.get(name)?.length;
+                    if (!count) return <li className="ui-chip" key={name}>{name}</li>;
+                    return (
+                      <li key={name}>
+                        <button type="button" className="ui-chip" aria-pressed={skill === name} onClick={() => setSkill(skill === name ? "" : name)}>
+                          {name} <small>{count}<span className="visually-hidden">{count === 1 ? " project" : " projects"}</span></small>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             ))}
           </div>
@@ -217,10 +269,11 @@ export default function ResumePage({
         <Section id="projects" title="Projects">
           <div className="resume-project-grid">
             {RESUME_CONTENT.projects.map((project) => (
-              <article className="resume-project-card" key={project.title}>
+              <article className="resume-project-card" key={project.title} data-uses={shown ? shown.includes(project.title) : undefined}>
                 <h3>{project.title}</h3>
                 {project.dates && <p className="resume-entry-dates">{project.dates}</p>}
                 <p>{project.description}</p>
+                <ul>{project.points.map((point) => <li key={point}>{point}</li>)}</ul>
                 {project.technologies.length > 0 && <p className="resume-project-tech">{project.technologies.join(", ")}</p>}
                 {project.links.length > 0 && (
                   <div className="resume-links">
@@ -254,6 +307,12 @@ export default function ResumePage({
           <a className="ui-button resume-more" href="/certificates" onClick={(event) => onNavigate?.(event, "/certificates")}>
             All certificates <Icon name="right" />
           </a>
+        </Section>
+
+        <Section id="job-match" title="Check a job">
+          <Suspense fallback={<Skeleton label="Loading" lines={[60, 40]} />}>
+            <JobMatch busy={isDownloading} onDownload={createPdf} />
+          </Suspense>
         </Section>
 
         <Section id="project-library" title="All projects" className="resume-library-section">

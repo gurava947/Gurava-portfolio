@@ -302,31 +302,38 @@
   margin-top: auto !important;
 }
 
-.ui-deck-words p {
+:is(.ui-deck-words, .ui-ring-words) p {
   margin: 0;
 }
 
-.folio-section .ui-deck-words h3 {
+.folio-section :is(.ui-deck-words, .ui-ring-words) h3 {
   font-size: var(--text-7);
   font-weight: 600;
   letter-spacing: -0.045em;
   line-height: 1.04;
 }
 
-.ui-deck-words h3:focus:not(:focus-visible) {
+:is(.ui-deck-words, .ui-ring-words) h3:focus:not(:focus-visible) {
   outline: none;
 }
 
-.folio-section .ui-deck-words .folio-chips {
+.folio-section :is(.ui-deck-words, .ui-ring-words) .folio-chips {
   margin: 0;
 }
 
-.ui-deck-words .folio-points li {
+:is(.ui-deck-words, .ui-ring-words) .folio-points li {
   padding: 9px 0;
 }
 
-.ui-deck-words .folio-project-links {
+:is(.ui-deck-words, .ui-ring-words) .folio-project-links {
   padding-top: 2px;
+}
+
+/* What does not fit on a smaller card is in "How it works". */
+@media (max-width: 991.98px), (max-height: 740px) {
+  .ui-ring-words .folio-points {
+    display: none;
+  }
 }
 
 .folio-points li {

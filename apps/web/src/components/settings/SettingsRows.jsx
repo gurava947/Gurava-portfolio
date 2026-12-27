@@ -6,6 +6,7 @@ import { resolvePalette } from "../../config/experience";
 import { changedPaths, isShown, allRows, readPath, resetChanges, rowChanges } from "../../config/settingsCatalog";
 import { resolveThree3dPalette } from "../../config/three3d";
 import { normalizeHexColor } from "../../utils/stageColor";
+import OptionSketch from "./OptionSketch";
 import PatternArt from "./PatternArt";
 
 const noteOf = (options, value) => options.find(({ id }) => id === value)?.note;
@@ -136,6 +137,9 @@ function Row({ row, design, settings, change }) {
   }
   if (row.look === "pattern") {
     return <Tiles label={row.label} hideLabel={row.hideLabel} options={row.options} value={value} onChange={set} look="pattern" art={({ id }) => <PatternArt pattern={id} />} />;
+  }
+  if (row.look === "sketch") {
+    return <Tiles label={row.label} hint={row.hint} options={row.options} value={value} onChange={set} look="sketch" art={({ id }) => <OptionSketch path={row.path} id={id} />} />;
   }
   return <Choice row={row} value={value} onChange={set} />;
 }

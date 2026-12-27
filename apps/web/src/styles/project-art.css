@@ -40,7 +40,7 @@
 
 /* On the open card the drawing stands to the right of the words. */
 @media (min-width: 992px) {
-  .ui-deck-inside > .ui-deck-art .project-art-drawing {
+  :is(.ui-deck-inside > .ui-deck-art, .ui-ring-art) .project-art-drawing {
     transform: translate(120px, -64px) scale(0.86);
   }
 }

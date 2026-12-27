@@ -316,8 +316,20 @@
   margin: 0;
 }
 
+.certificate-view-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin: 0;
+}
+
 .certificate-view-link {
   display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
   min-height: 44px;
   align-items: center;
   gap: 8px;
@@ -371,6 +383,7 @@
 }
 
 .certificate-image-link {
+  cursor: zoom-in;
   position: relative;
   z-index: 2;
   display: block;
@@ -1937,4 +1950,19 @@
   .certificate-hero-grid::before {
     display: none;
   }
+}
+
+/* The certificate, as large as the screen allows. */
+.ui-dialog.certificate-dialog {
+  width: min(1180px, calc(100% - 24px));
+  max-width: none;
+}
+
+.certificate-dialog-image {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: calc(100svh - 230px);
+  margin-inline: auto;
+  border-radius: var(--radius-2);
 }

@@ -2,20 +2,29 @@ import Dialog from "@portfolio/ui/Dialog";
 import Icon from "@portfolio/ui/Icon";
 import { SITE_LINKS } from "../../config/siteLinks";
 
-// Every page of the site in one list, with the three shelves under Projects. Opened from the header on a
-// phone. A link closes the sheet by itself, because the page under it changes.
+// Every page of the site in one list, with a search and the three shelves under Projects. Beside the side menu
+// it is a panel of glass, on a phone a sheet. Whatever is chosen closes it, because the page under it changes.
 export default function SiteMenu({ active, collections, counts, email, contactLabel, onNavigate, onClose }) {
   const go = (href) => (event) => {
     event.currentTarget.closest("dialog").close();
     onNavigate(event, href);
   };
+  const search = (event) => {
+    const query = new FormData(event.currentTarget).get("q").trim();
+    go(query ? `/projects?${new URLSearchParams({ q: query })}` : "/projects")(event);
+  };
   const totals = { projects: counts.projects, certificates: counts.certificates };
   return (
     <Dialog title="Menu" className="site-menu" onClose={onClose}>
+      <form className="site-menu-search" role="search" action="/projects" onSubmit={search}>
+        <Icon name="search" />
+        <input className="ui-field" type="search" name="q" aria-label="Search projects" placeholder="Search projects" autoComplete="off" enterKeyHint="search" />
+      </form>
       <ul className="site-menu-list">
-        {[{ id: "home", href: "/", label: "Home" }, ...SITE_LINKS].map((link) => (
+        {[{ id: "home", href: "/", label: "Home", icon: "home" }, ...SITE_LINKS].map((link) => (
           <li key={link.id}>
             <a href={link.href} aria-current={active === link.id ? "page" : undefined} onClick={go(link.href)}>
+              <Icon name={link.icon} />
               {link.label}
               {totals[link.id] && <small>{totals[link.id]}</small>}
               <Icon name="out" />

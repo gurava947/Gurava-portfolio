@@ -53,6 +53,9 @@ export default function ProjectDialog({ project, title, previous, next, onShow, 
       )}
     >
       <Route key={project.title} project={project} />
+      <ul className="folio-points">
+        {project.points.map((point) => <li key={point}>{point}</li>)}
+      </ul>
     </Dialog>
   );
 }

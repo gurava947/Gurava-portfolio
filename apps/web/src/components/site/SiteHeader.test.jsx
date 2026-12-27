@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import catalog from "../../../public/data/catalog.json";
+import { DEFAULT_EXPERIENCE } from "../../config/experience";
+import { ExperienceContext } from "../../hooks/useAnimation";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
 
@@ -91,6 +93,48 @@ describe("SiteHeader", () => {
     fireEvent.click(within(menu).getByRole("link", { name: /^Resume/ }));
     expect(onNavigate).toHaveBeenCalledWith(expect.anything(), "/resume");
     expect(menu).not.toHaveAttribute("open");
+  });
+});
+
+describe("the owner's photo", () => {
+  const withPortrait = (portrait) => (
+    <ExperienceContext.Provider value={{ ...DEFAULT_EXPERIENCE, portrait }}>{header()}</ExperienceContext.Provider>
+  );
+
+  it("stands on the profile button, and the letter takes its place when the photo is hidden", () => {
+    const { rerender } = render(withPortrait("dots"));
+    const button = screen.getByRole("button", { name: "Open profile" });
+    expect(button.querySelector("img")).toBeInTheDocument();
+    rerender(withPortrait("off"));
+    expect(button.querySelector("img")).toBeNull();
+    expect(button).toHaveTextContent(site.navigation.profileInitial);
+  });
+});
+
+describe("the side menu", () => {
+  it("searches the projects from the open menu", async () => {
+    const onNavigate = vi.fn((event) => event.preventDefault());
+    render(header({ onNavigate }));
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    const menu = await screen.findByRole("dialog", { name: "Menu", hidden: true });
+    await settle();
+    fireEvent.change(within(menu).getByRole("searchbox", { name: "Search projects" }), { target: { value: " chat app " } });
+    fireEvent.submit(within(menu).getByRole("search"));
+    expect(onNavigate).toHaveBeenCalledWith(expect.anything(), "/projects?q=chat+app");
+    expect(menu).not.toHaveAttribute("open");
+  });
+
+  it("grows the icon the pointer is nearest to, down a column as well as along a row", () => {
+    render(header());
+    const items = [...within(screen.getByRole("navigation", { name: "Main" })).getAllByRole("listitem")];
+    items.forEach((item, index) => { item.getBoundingClientRect = () => ({ left: 20, top: 100 + index * 60, width: 48, height: 48 }); });
+    const move = new MouseEvent("pointermove", { bubbles: true, clientX: 44, clientY: 244 });
+    Object.defineProperty(move, "pointerType", { value: "mouse" });
+    fireEvent(items[0].parentElement, move);
+    const near = items.map((item) => Number(item.style.getPropertyValue("--near")));
+    expect(near[2]).toBe(1);
+    expect(near[1]).toBeLessThan(near[2]);
+    expect(near[0]).toBe(0);
   });
 });
 

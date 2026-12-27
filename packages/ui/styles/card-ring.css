@@ -1,0 +1,274 @@
+/* CardRing.jsx: cards on a ring around a column of light, turned by the scroll of the page. */
+
+.ui-ring {
+  --step: 62svh;
+  --card: min(900px, 66vw);
+  /* Wide enough that two cards never touch (ringPath.test.js). */
+  --ring: calc(var(--card) * 0.93);
+  /* One screen to look at, and a piece of scroll for each card after the first. */
+  height: calc(100svh + (var(--count) - 1) * var(--step));
+  margin-inline: calc(-1 * clamp(12px, 2vw, 24px));
+}
+
+.ui-ring-stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  overflow: clip;
+  height: 100svh;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 14px;
+  padding: calc(var(--header-height, 0px) + 6px) clamp(12px, 2vw, 24px) calc(var(--dock-height, 0px) + 18px);
+  touch-action: pan-y;
+}
+
+.ui-ring-scene {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  perspective: 1500px;
+  perspective-origin: 50% 44%;
+  place-items: center;
+}
+
+.ui-ring-scene,
+.ui-ring-cards {
+  transform-style: preserve-3d;
+}
+
+.ui-ring-scene > * {
+  grid-area: 1 / 1;
+}
+
+.ui-ring :is(ol, ul) {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.ui-ring-cards {
+  display: grid;
+  width: min(100%, var(--card));
+}
+
+/* These two are flat planes through the front of the ring. A card that has turned a little lies behind them,
+   and a tap meant for its buttons would land on the plane. */
+.ui-ring-scene,
+.ui-ring-cards {
+  pointer-events: none;
+}
+
+.ui-ring-cards > [data-front] {
+  pointer-events: auto;
+}
+
+/* Solid, so the words of one card never show through another. */
+.ui-ring-cards > li {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  min-width: 0;
+  min-height: min(600px, 100svh - var(--header-height, 0px) - var(--dock-height, 0px) - 118px);
+  grid-area: 1 / 1;
+  border: 1px solid var(--glass-line);
+  border-radius: calc(var(--radius-4) + 8px);
+  background: var(--glass-solid);
+  box-shadow: var(--glass-edge), 0 0 70px -22px color-mix(in srgb, var(--theme-primary) 60%, transparent);
+  backface-visibility: hidden;
+}
+
+/* Light along the upper edge of the glass. */
+.ui-ring-cards > li::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(118deg, var(--glass-shine), transparent 24%, transparent 78%, color-mix(in srgb, var(--theme-primary) 24%, transparent));
+  content: "";
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.ui-ring-art {
+  position: absolute;
+  inset: 0;
+}
+
+.ui-ring-art > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ui-ring-words {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  display: flex;
+  width: min(62%, 560px);
+  min-width: 0;
+  flex-direction: column;
+  align-self: end;
+  gap: 16px;
+  padding: clamp(24px, 3.2vw, 46px);
+}
+
+/* The words stand on the card's own colour, whatever the drawing does. */
+.ui-ring-words::before {
+  position: absolute;
+  z-index: -1;
+  right: -40%;
+  bottom: 0;
+  left: 0;
+  height: max(100%, 100svh);
+  background: linear-gradient(90deg, var(--glass-solid) 60%, color-mix(in srgb, var(--glass-solid) 72%, transparent) 78%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+/* ---------- Behind the cards ---------- */
+
+.ui-ring-column {
+  width: clamp(70px, 9vw, 130px);
+  height: 118%;
+  border-radius: var(--radius-round);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--theme-primary) 70%, transparent) 34%, color-mix(in srgb, var(--theme-primary) 30%, #ffffff) 50%, color-mix(in srgb, var(--theme-primary) 70%, transparent) 66%, transparent);
+  box-shadow: 0 0 130px 26px color-mix(in srgb, var(--theme-primary) 44%, transparent);
+  transform: translate3d(0, 0, calc(var(--ring) * -1));
+}
+
+.ui-ring-dots {
+  position: absolute;
+  inset: -30% 0;
+  background-image:
+    radial-gradient(circle at 18% 24%, color-mix(in srgb, var(--theme-accent) 80%, transparent) 1.2px, transparent 2px),
+    radial-gradient(circle at 72% 61%, color-mix(in srgb, var(--theme-primary) 80%, transparent) 1.4px, transparent 2.2px),
+    radial-gradient(circle at 44% 88%, color-mix(in srgb, var(--theme-secondary) 70%, transparent) 1px, transparent 1.8px);
+  background-size: 210px 260px;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.ui-ring-dots[data-layer="1"] {
+  background-size: 390px 430px;
+  opacity: 0.9;
+}
+
+/* A device that runs short of time keeps the ring and leaves out what is around it. */
+:root[data-glass="flat"] .ui-ring-dots {
+  display: none;
+}
+
+:root[data-glass="flat"] .ui-ring-cards > li {
+  box-shadow: none;
+}
+
+:root[data-glass="flat"] .ui-ring-column {
+  box-shadow: none;
+}
+
+/* ---------- The names under it ---------- */
+
+.ui-ring-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.ui-ring-names {
+  display: flex;
+  min-width: 0;
+  gap: 2px;
+}
+
+.ui-ring-names button {
+  display: flex;
+  min-width: 34px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: none;
+  color: var(--theme-muted-text);
+  font: inherit;
+  font-size: var(--text-2);
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ui-ring-names button:hover,
+.ui-ring-names [aria-current="true"] {
+  color: var(--theme-text);
+}
+
+.ui-ring-names button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+}
+
+.ui-ring-names i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--theme-text) 42%, transparent);
+}
+
+.ui-ring-names [aria-current="true"] i {
+  background: var(--theme-primary);
+  scale: 1.5;
+}
+
+/* No room for the words of six names: the marks stay. */
+@media (max-width: 1199.98px) {
+  .ui-ring-names span {
+    display: none;
+  }
+
+  .ui-ring-names button {
+    padding: 0;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .ui-ring {
+    --step: 56svh;
+    --card: min(560px, 82vw);
+  }
+
+  .ui-ring-scene {
+    perspective: 1000px;
+  }
+
+  .ui-ring-cards > li {
+    min-height: 0;
+    grid-template-rows: clamp(120px, 21svh, 240px) 1fr;
+  }
+
+  .ui-ring-art {
+    position: relative;
+    overflow: hidden;
+    inset: auto;
+  }
+
+  .ui-ring-words {
+    width: auto;
+    align-self: start;
+    gap: 13px;
+    padding: 4px clamp(18px, 4vw, 30px) clamp(18px, 4vw, 28px);
+  }
+
+  .ui-ring-words::before {
+    content: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-anim~="micro"] .ui-ring-names i {
+    transition: scale var(--time-1) var(--ease-out), background-color var(--time-1) ease;
+  }
+}

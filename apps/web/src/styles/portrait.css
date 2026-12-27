@@ -1,0 +1,15 @@
+/* The owner's photo (portrait/PhotoPortrait.jsx). The place is kept free from the first paint. */
+.photo-portrait {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.photo-portrait canvas {
+  position: absolute;
+  top: -22%;
+  left: -22%;
+  width: 144%;
+  height: 144%;
+}

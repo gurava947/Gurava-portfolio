@@ -27,6 +27,14 @@ describe("animations", () => {
   });
 });
 
+describe("the menu", () => {
+  it("stands at the side unless the other place is chosen", () => {
+    expect(getExperienceAttributes({})["data-exp-menu"]).toBe("side");
+    expect(getExperienceAttributes({ menu: "top" })["data-exp-menu"]).toBe("top");
+    expect(getExperienceAttributes({ menu: "ceiling" })["data-exp-menu"]).toBe("side");
+  });
+});
+
 describe("normalizeExperience", () => {
   it("replaces anything it does not know with the default", () => {
     expect(normalizeExperience({ palette: "nope", speed: "fast", off: ["nope"], glass: 9999, colors: { primary: "red" } }))

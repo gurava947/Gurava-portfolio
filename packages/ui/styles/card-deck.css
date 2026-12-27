@@ -190,7 +190,18 @@
   transform-origin: 0 0;
 }
 
-/* Room for three small cards beside the words. */
+/* Room for three small cards beside the words. The rest wait out of sight until their turn is near. */
+@media (min-width: 992px) {
+  .ui-deck-waiting {
+    width: calc((min(var(--count), 4) - 1) * (var(--deck-card) + var(--deck-gap)) - var(--deck-gap));
+  }
+
+  .ui-deck-waiting li:not([data-place="0"], [data-place="1"], [data-place="2"]) {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 @media (min-width: 992px) and (max-width: 1199.98px) {
   .ui-deck {
     --deck-card: 138px;

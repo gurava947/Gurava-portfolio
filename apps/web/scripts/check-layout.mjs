@@ -363,6 +363,29 @@ async function journey(screen, slow) {
     await page.waitForFunction(() => !document.querySelector("dialog[open]"), null, { timeout: 3000 });
     expect(await page.evaluate(() => document.activeElement?.textContent.includes("How it works") || document.activeElement?.getAttribute("aria-label")?.includes("How it works")), "focus did not return");
   });
+  await step("every button on every project card takes the tap", async () => {
+    const next = page.locator('#projects .ui-round[aria-label="Next"]');
+    const missed = [];
+    let tried = 0;
+    for (let card = await page.locator(".ui-deck-cards > li").count(); card > 0; card -= 1) {
+      await press(next);
+      await page.waitForTimeout(1100);
+      const buttons = page.locator('.ui-deck-cards > [data-state="active"] :is(a, button)');
+      for (let index = 0; index < await buttons.count(); index += 1) {
+        tried += 1;
+        // To the middle of the screen: at its edge the button could stand behind the bar that stays there.
+        const name = await buttons.nth(index).evaluate(async (node) => {
+          node.scrollIntoView({ block: "center", behavior: "instant" });
+          await new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); });
+          const box = node.getBoundingClientRect();
+          const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+          return node.contains(hit) ? "" : `${node.getAttribute("aria-label") || node.textContent}, under ${hit?.tagName} ${hit?.className}`;
+        });
+        if (name) missed.push(name);
+      }
+    }
+    expect(tried > 0 && missed.length === 0, `${tried} tried, not reached: ${missed.join("; ")}`);
+  });
   if (screen.width < 768) {
     await step("the menu holds the page still, and a pull closes it", async () => {
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));

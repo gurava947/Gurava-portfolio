@@ -2,6 +2,7 @@ import { Suspense, lazy, useState } from "react";
 import { LoadSpinner } from "@portfolio/ui/LoadSpinner";
 import Skeleton from "@portfolio/ui/Skeleton";
 import Icon from "@portfolio/ui/Icon";
+import photo from "../../assets/profile/guravaiah-kukka.webp?no-inline";
 import { PORTFOLIO } from "../../data/portfolio";
 import { resolveThree3dPalette } from "../../config/three3d";
 import CertificateCard from "../CertificateCard";
@@ -9,24 +10,36 @@ import CollectionShelf from "../CollectionShelf";
 import FeatureRail from "../FeatureRail";
 import ProjectCard from "../ProjectCard";
 import HeroSketch from "./HeroSketch";
+import OptionSketch from "./OptionSketch";
 import ResumeArt from "./ResumeArt";
 
 const Three3DStage = lazy(() => import("../Three3DStage"));
 
-// The top of the home page in small, with a heading, text and a button in the type and surface that are on.
-function Sample({ settings }) {
-  const { hero } = settings.experience;
+// The top of the home page in small: the menu in its place, the photo, and a heading, text and a button in the
+// type and surface that are on.
+function Sample({ settings, children }) {
+  const { hero, menu, portrait } = settings.experience;
   const [first, last] = PORTFOLIO.hero.name;
   return (
-    <div className="settings-sample">
-      <HeroSketch hero={hero} words={PORTFOLIO.hero.name} count={300} />
+    <div className="settings-sample" data-menu={menu}>
+      <span className="settings-sample-menu" aria-hidden="true"><i /><i /><i /><i /></span>
+      <div className="settings-sample-hero">
+        <HeroSketch hero={hero} words={PORTFOLIO.hero.name} count={300} />
+        {hero === "lights" && portrait !== "off" && <img src={photo} alt="" width="720" height="720" />}
+      </div>
       <div className="settings-sample-panel">
         <h3>{first} <span className="folio-gradient-text">{last}</span></h3>
         <p>{PORTFOLIO.about.status}</p>
         <span className="ui-button is-primary is-small">{PORTFOLIO.hero.resumeAction || "Resume"}</span>
       </div>
+      {children}
     </div>
   );
+}
+
+// The home page from its top down to the projects.
+function Pages({ settings }) {
+  return <Sample settings={settings}><OptionSketch path="experience.projects" id={settings.experience.projects} /></Sample>;
 }
 
 function MotionSample({ settings }) {
@@ -85,7 +98,7 @@ const PREVIEWS = {
   designs: Sample,
   colour: Sample,
   type: Sample,
-  pages: Sample,
+  pages: Pages,
   motion: MotionSample,
   light: Scene,
   cards: Cards,

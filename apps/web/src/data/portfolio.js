@@ -1,4 +1,4 @@
-import { RESUME_CONTENT } from "./resume";
+import { CAREER } from "./career";
 
 // Everything the home page says about Guravaiah lives here, in data/resume.js (experience, education,
 // skills) and in catalog/source/site.json (email and profile links). Components hold no personal text.
@@ -31,7 +31,7 @@ export const PORTFOLIO = {
     // The line that types itself. Each phrase describes a project further down the page.
     typedLabel: "Recently built:",
     typed: [
-      "a chat room with live calls",
+      "a messaging app with live calls",
       "certificates you can check by QR code",
       "a Python editor that runs in the browser",
     ],
@@ -65,15 +65,15 @@ export const PORTFOLIO = {
       form: "cube",
       label: "API",
       tools: ["Node.js", "Express"],
-      detail: "Every read, write and join is checked on the server against the room's members.",
+      detail: "The server checks the sign-in on every request and limits how often one address can ask.",
       project: "InChat",
     },
     {
       id: "realtime",
       form: "bubble",
       label: "Real time",
-      tools: ["Socket.IO", "WebRTC", "Redis"],
-      detail: "Live messages, presence and calls. Redis keeps several servers in step.",
+      tools: ["Supabase Realtime", "WebRTC", "Socket.IO"],
+      detail: "Live messages, and calls that go from device to device.",
       project: "InChat",
     },
     {
@@ -88,8 +88,8 @@ export const PORTFOLIO = {
       id: "delivery",
       form: "infinity",
       label: "Delivery",
-      tools: ["Docker", "Kubernetes", "GitHub Actions"],
-      detail: "Containers behind Nginx, Kubernetes files, and a pipeline that tests each change.",
+      tools: ["Docker", "GitHub Actions", "Vercel"],
+      detail: "A pipeline builds and tests each change, and Docker runs the whole app on one server.",
       project: "InChat",
     },
   ],
@@ -110,29 +110,31 @@ export const PORTFOLIO = {
   },
 
   projectsTitle: "Projects",
-  projectsNote: "The source for each one is on GitHub.",
+  projectsNote: "Each one is live now. Open it, or see how it works.",
   projectHowAction: "How it works",
   projectHowTitle: "How {title} works",
-  // `art` picks the drawing in components/home/ProjectArt.jsx: chat, certificate, code or library.
+  // `art` picks the drawing in components/home/ProjectArt.jsx: chat, certificate,
+  // code, form, wallet or library. Only projects that are live belong here. `source` is left out when the
+  // code is not public.
   projects: [
     {
       art: "chat",
       title: "InChat",
-      summary: "A real-time chat room for two people, with messages, voice notes, file sharing and calls.",
+      summary: "A messaging app with chats, groups, voice and video calls, posts and stories.",
       flow: [
-        { name: "React client", note: "Messages, voice notes, files and calls for two people." },
-        { name: "Nginx", note: "Stands in front of the containers and passes requests on." },
-        { name: "Express and Socket.IO", note: "Checks every read, write and join against the room's members." },
-        { name: "Redis", note: "Keeps several servers in step on who is in the room." },
+        { name: "React app", note: "Chats, calls, posts and stories. It can be installed on a phone." },
+        { name: "Express API", note: "Checks the sign-in on every request." },
+        { name: "PostgreSQL", note: "Keeps accounts, messages and groups. Photos and videos go to private S3 storage." },
+        { name: "Supabase Realtime", note: "Brings new messages and calls to the other person straight away." },
       ],
       points: [
-        "A pairing code admits the second person, and the server enforces the two-person limit.",
-        "Several servers share room state through Redis.",
-        "Docker, Kubernetes files and a CI/CD pipeline are in the repository.",
+        "Calls go from device to device over WebRTC.",
+        "Photos and videos stay in private storage and open through links that expire.",
+        "Two-step sign-in, and a list of signed-in devices.",
       ],
-      tools: ["React", "Node.js", "Express", "Socket.IO", "WebRTC", "Redis", "Docker"],
-      live: "https://chat-main-final-app.vercel.app",
-      source: `${GITHUB}/ChatMainFinalApp`,
+      tools: ["React", "TypeScript", "Express", "PostgreSQL", "Supabase", "WebRTC"],
+      live: "https://barth-in-chat-app.vercel.app",
+      source: `${GITHUB}/BarthInChatApp`,
     },
     {
       art: "certificate",
@@ -176,6 +178,46 @@ export const PORTFOLIO = {
       source: `${GITHUB}/python-playground`,
     },
     {
+      art: "form",
+      title: "Good Hands Candidate Information System",
+      short: "Good Hands",
+      status: "Prototype, uses sample data",
+      summary: "A joining form for facility-management staff, with a signature, a printed copy and a list of records.",
+      flow: [
+        { name: "Candidate form", note: "Personal, family, work and contact details. The draft saves in the browser." },
+        { name: "Signature pad", note: "The candidate signs on the screen." },
+        { name: "Print preview", note: "Lays the record out for paper." },
+        { name: "Records", note: "Search by name, employee number or qualification." },
+      ],
+      points: [
+        "An unfinished form is still there after the page is closed.",
+        "Records can be shown as a table or as cards.",
+        "Everything stays in the visitor's own browser.",
+      ],
+      tools: ["React", "TypeScript", "Tailwind CSS", "Vite"],
+      live: "https://good-hands-candidate-information-sy.vercel.app",
+    },
+    {
+      art: "wallet",
+      title: "Digital Card Wallet",
+      short: "Card Wallet",
+      status: "Prototype, uses sample cards",
+      summary: "A wallet that keeps ID, bank and other cards in one place, with their numbers masked.",
+      flow: [
+        { name: "Card form", note: "Add a card, or change one that is there." },
+        { name: "Browser storage", note: "The cards are kept in the visitor's own browser." },
+        { name: "Masked cards", note: "Only the last four digits of a number show." },
+        { name: "Dashboard", note: "Charts of the cards in the wallet." },
+      ],
+      points: [
+        "Cards can be marked as favourites or put in the archive.",
+        "Each card can carry a QR code.",
+        "Reading a card from a photo is written, but not connected in the live demo.",
+      ],
+      tools: ["React", "TypeScript", "Tailwind CSS", "D3"],
+      live: "https://card-wallet-ai.vercel.app",
+    },
+    {
       art: "library",
       title: "Practice.folio",
       status: "This website",
@@ -198,8 +240,7 @@ export const PORTFOLIO = {
 
   repositoriesTitle: "More on GitHub",
   repositories: [
-    { name: "BarthInChatApp", summary: "Messaging app with accounts, two-step sign-in and calls", language: "TypeScript", url: `${GITHUB}/BarthInChatApp` },
-    { name: "Certificate-Editor-Demo", summary: "Certificate editor with form checks and QR codes", language: "TypeScript", url: `${GITHUB}/Certificate-Editor-Demo` },
+    { name: "App", summary: "InChat for two accounts on one computer, with SQLite", language: "TypeScript", url: `${GITHUB}/App` },
     { name: "responsive-portfolio", summary: "Responsive design builds, exported as a static site", language: "JavaScript", url: `${GITHUB}/responsive-portfolio` },
     { name: "static-portfolio", summary: "Static web design builds", language: "JavaScript", url: `${GITHUB}/static-portfolio` },
   ],
@@ -214,18 +255,18 @@ export const PORTFOLIO = {
     Data: ["Certificate Management System", "InChat"],
     "Tools and delivery": ["InChat", "Practice.folio"],
   },
-  skillGroups: RESUME_CONTENT.skillGroups,
+  skillGroups: CAREER.skillGroups,
 
   timelineTitle: "Experience and education",
   timeline: [
     {
       kind: "Work",
-      title: RESUME_CONTENT.experience.title,
-      place: `${RESUME_CONTENT.experience.company}, ${RESUME_CONTENT.experience.location}`,
-      dates: RESUME_CONTENT.experience.dates,
-      points: RESUME_CONTENT.experience.highlights,
+      title: CAREER.experience.title,
+      place: `${CAREER.experience.company}, ${CAREER.experience.location}`,
+      dates: CAREER.experience.dates,
+      points: CAREER.experience.highlights,
     },
-    ...RESUME_CONTENT.education.map((item) => ({
+    ...CAREER.education.map((item) => ({
       kind: "Education",
       title: item.qualification,
       place: item.institution,

@@ -60,6 +60,19 @@ describe("HomeHero", () => {
     expect([...document.querySelectorAll("[data-lights-line]")].map((line) => line.textContent)).toEqual(PORTFOLIO.hero.name);
   });
 
+  it("shows the photo with the lights, and not when it is hidden", async () => {
+    const page = (portrait) => (
+      <ExperienceContext.Provider value={{ ...DEFAULT_EXPERIENCE, hero: "lights", portrait }}>
+        <HomeHero copy={PORTFOLIO.hero} stack={PORTFOLIO.stack} projects={PORTFOLIO.projects} links={[]} counts={{ builds: 463 }} onNavigate={() => {}} />
+      </ExperienceContext.Provider>
+    );
+    const { rerender } = render(page("dots"));
+    expect(await screen.findByRole("img", { name: `Photo of ${RESUME_CONTENT.name}` })).toBeInTheDocument();
+    rerender(page("off"));
+    expect(screen.queryByRole("img", { name: /^Photo of/ })).not.toBeInTheDocument();
+    expect(document.querySelector(".hero-portrait")).toBeNull();
+  });
+
   it("leaves out a number that is not known yet", () => {
     render(hero({ builds: 0, live: 3, certificates: 8 }));
     expect(document.querySelectorAll(".hero-stats dd")).toHaveLength(2);
@@ -122,14 +135,32 @@ describe("HeroStack", () => {
 });
 
 describe("HomeProjects", () => {
-  it("links every project to its source, and to a demo when there is one", () => {
+  // The cards that wait are in the page but not shown, so they are found by their place in it.
+  const cardOf = (project) => [...document.querySelectorAll(".ui-deck-words")].find((card) => card.querySelector("h3").textContent === project.title);
+
+  it("links every project to its source and its demo, where it has them", () => {
     render(<HomeProjects copy={PORTFOLIO} githubUrl="https://github.com/gurava947" />);
-    PORTFOLIO.projects.forEach((project, index) => {
-      if (index) fireEvent.click(screen.getByRole("button", { name: "Next" }));
-      const card = within(screen.getByRole("heading", { name: project.title }).closest(".ui-deck-words"));
-      expect(card.getByRole("link", { name: /source code/ })).toHaveAttribute("href", project.source);
-      if (project.live) expect(card.getByRole("link", { name: /live demo/ })).toHaveAttribute("href", project.live);
-      else expect(card.queryByRole("link", { name: /live demo/ })).toBeNull();
+    PORTFOLIO.projects.forEach((project) => {
+      const links = [...cardOf(project).querySelectorAll("a")].map((link) => link.getAttribute("href"));
+      expect(links).toEqual([project.live, project.source].filter(Boolean));
+    });
+  });
+
+  const withProjects = (changes) => (
+    <ExperienceContext.Provider value={{ ...DEFAULT_EXPERIENCE, ...changes }}>
+      <HomeProjects copy={PORTFOLIO} githubUrl="https://github.com/gurava947" />
+    </ExperienceContext.Provider>
+  );
+
+  it("shows the cards that open, and turns them on a ring only when a visitor chose that and allows it", async () => {
+    const { rerender } = render(withProjects({}));
+    const isDeck = () => Boolean(document.querySelector(".ui-deck")) && !document.querySelector(".ui-ring");
+    expect(isDeck()).toBe(true);
+    rerender(withProjects({ projects: "round" }));
+    await waitFor(() => expect(document.querySelector(".ui-ring")).not.toBeNull());
+    [{ off: ["three-d"] }, { off: ["sticky"] }, { motion: "off" }].forEach((changes) => {
+      rerender(withProjects({ projects: "round", ...changes }));
+      expect(isDeck()).toBe(true);
     });
   });
 
@@ -142,17 +173,25 @@ describe("HomeProjects", () => {
     expect(document.querySelector(".ui-deck")).toBeNull();
     PORTFOLIO.projects.forEach((project) => {
       const card = within(screen.getByRole("heading", { name: project.title }).closest("article"));
-      expect(card.getByRole("link", { name: /source code/ })).toHaveAttribute("href", project.source);
+      expect(card.queryAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([project.live, project.source].filter(Boolean));
     });
+  });
+
+  it("explains the right project when several have no public source", async () => {
+    const projects = PORTFOLIO.projects.map((project) => ({ ...project, source: undefined }));
+    render(<HomeProjects copy={{ ...PORTFOLIO, projects }} githubUrl="https://github.com/gurava947" />);
+    fireEvent.click(cardOf(projects[1]).querySelector("button"));
+    await waitFor(() => expect(document.querySelector("dialog")).toHaveTextContent(projects[1].flow[0].note));
   });
 });
 
 describe("How a project works", () => {
-  it("opens with the first step and explains the one that is picked", () => {
+  it("opens with the first step and explains the one that is picked", async () => {
     render(<HomeProjects copy={PORTFOLIO} githubUrl="https://github.com/gurava947" />);
     expect(document.querySelector("dialog")).toBeNull();
     const [project] = PORTFOLIO.projects;
     fireEvent.click(screen.getByRole("button", { name: `How it works: ${project.title}` }));
+    await waitFor(() => expect(document.querySelector("dialog")).not.toBeNull());
 
     const steps = within(document.querySelector("dialog ol")).getAllByRole("button", { hidden: true });
     expect(steps[0]).toHaveAttribute("aria-current", "step");
@@ -160,12 +199,15 @@ describe("How a project works", () => {
     expect(steps[2]).toHaveAttribute("aria-current", "step");
     expect(steps[0]).not.toHaveAttribute("aria-current");
     expect(steps[2]).toHaveTextContent(project.flow[2].note);
+    // A phone has no room for these on the card itself.
+    project.points.forEach((point) => expect(document.querySelector("dialog")).toHaveTextContent(point));
   });
 
-  it("goes on to the next project in the same window, from its first step", () => {
+  it("goes on to the next project in the same window, from its first step", async () => {
     render(<HomeProjects copy={PORTFOLIO} githubUrl="https://github.com/gurava947" />);
     const [first, second] = PORTFOLIO.projects;
     fireEvent.click(screen.getByRole("button", { name: `How it works: ${first.title}` }));
+    await waitFor(() => expect(document.querySelector("dialog")).not.toBeNull());
     const opened = document.querySelector("dialog");
     fireEvent.click(within(opened).getAllByRole("button", { hidden: true }).find((node) => node.getAttribute("aria-label") === `Next: ${second.title}`));
     expect(document.querySelector("dialog")).toBe(opened);

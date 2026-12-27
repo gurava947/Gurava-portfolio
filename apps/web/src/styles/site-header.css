@@ -4,6 +4,8 @@
 :root {
   --header-height: 84px;
   --dock-height: 0px;
+  /* What the side menu takes from the width of the page (side-menu.css). */
+  --side-width: 0px;
 }
 
 @media (max-width: 767.98px) {
@@ -110,6 +112,24 @@ main:focus {
   font-size: var(--text-3);
   font-weight: 700;
   cursor: pointer;
+}
+
+.brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* The words beside an icon. In the side menu they come out next to it. */
+.site-tip {
+  display: contents;
+}
+
+:is(.site-name, .site-contact) > .ui-icon,
+.site-name > .site-tip {
+  display: none;
 }
 
 .site-name {
@@ -255,6 +275,26 @@ main:focus {
 }
 
 /* ---------- The sheet with every page ---------- */
+
+.site-menu-search {
+  position: relative;
+}
+
+.site-menu-search .ui-icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  color: var(--theme-muted-text);
+  pointer-events: none;
+  translate: 0 -50%;
+}
+
+.site-menu-search .ui-field {
+  width: 100%;
+  min-height: 48px;
+  padding-left: 44px;
+  border-radius: var(--radius-round);
+}
 
 .site-menu-list,
 .site-menu-shelves {
@@ -456,6 +496,23 @@ main:focus {
 }
 
 /* ---------- Movement ---------- */
+
+/* The narrowest phones: one half of the theme switch, so the name has room. */
+@media (max-width: 359.98px) {
+  .theme-toggle {
+    width: 42px;
+    grid-template-columns: 1fr;
+  }
+
+  .theme-toggle[data-mode]::before {
+    transform: none;
+  }
+
+  .theme-toggle[data-mode="light"] .ui-icon:last-child,
+  .theme-toggle[data-mode="dark"] .ui-icon:first-child {
+    display: none;
+  }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .site-link .ui-icon {
