@@ -373,10 +373,13 @@ async function journey(screen, slow) {
       const buttons = page.locator('.ui-deck-cards > [data-state="active"] :is(a, button)');
       for (let index = 0; index < await buttons.count(); index += 1) {
         tried += 1;
-        await buttons.nth(index).scrollIntoViewIfNeeded();
-        const name = await buttons.nth(index).evaluate((node) => {
+        // To the middle of the screen: at its edge the button could stand behind the bar that stays there.
+        const name = await buttons.nth(index).evaluate(async (node) => {
+          node.scrollIntoView({ block: "center", behavior: "instant" });
+          await new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); });
           const box = node.getBoundingClientRect();
-          return node.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)) ? "" : node.getAttribute("aria-label") || node.textContent;
+          const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+          return node.contains(hit) ? "" : `${node.getAttribute("aria-label") || node.textContent}, under ${hit?.tagName} ${hit?.className}`;
         });
         if (name) missed.push(name);
       }
