@@ -249,4 +249,9 @@ describe("the lights engine", () => {
     expect(lights.tap(900, 700)).toBeNull();
     lights.dispose();
   });
+
+  // The page can drop the canvas while this file is still on its way.
+  it("does nothing when its canvas is already gone", () => {
+    expect(createLights({ canvas: null, projects: [{ route: "/projects/p1" }], readColors: () => ({ dark: true, tones: [] }) })).toBeNull();
+  });
 });

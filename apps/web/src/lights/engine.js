@@ -60,7 +60,8 @@ function describe(node, box, members, projects) {
 
 export function createLights({ canvas, projects, readColors, picked, onHover, amount = 1, pace = 1, strands: strandsOn = false }) {
   const count = projects.length;
-  const painter = count ? createPainter(canvas) : null;
+  // The canvas may be gone by the time this file has loaded.
+  const painter = count && canvas ? createPainter(canvas) : null;
   if (!painter) return null;
 
   const x = new Float32Array(count);
