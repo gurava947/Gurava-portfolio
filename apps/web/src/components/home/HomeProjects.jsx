@@ -1,11 +1,33 @@
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
-import CardDeck from "@portfolio/ui/CardDeck";
+import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from "react";
+import CardRing from "@portfolio/ui/CardRing";
 import { ExperienceContext, useAnimation } from "../../hooks/useAnimation";
 import ExternalLink from "@portfolio/ui/ExternalLink";
 import HomeSection from "./HomeSection";
 import ProjectArt from "./ProjectArt";
 import ProjectDialog from "./ProjectDialog";
 import { usePointerVars } from "./usePointerVars";
+
+// The ring is what a visitor sees first. The deck loads when Settings or the device asks for it.
+const CardDeck = lazy(() => import("@portfolio/ui/CardDeck"));
+
+// The least height of a window in which a card and the names under it fit, in pixels.
+const RING_FITS = "(min-height: 600px)";
+
+function useRing() {
+  const chosen = useContext(ExperienceContext).projects === "ring";
+  const turns = useAnimation("three-d");
+  const stays = useAnimation("sticky");
+  const [fits, setFits] = useState(true);
+  useEffect(() => {
+    const query = window.matchMedia?.(RING_FITS);
+    if (!query?.addEventListener) return undefined;
+    const onChange = () => setFits(query.matches);
+    onChange();
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+  return chosen && turns && stays && fits;
+}
 
 function ProjectLinks({ project, howAction, onExplain }) {
   return (
@@ -77,6 +99,8 @@ export default function HomeProjects({ copy, githubUrl }) {
   const [explained, setExplained] = useState(null);
   const beside = (step) => copy.projects[(copy.projects.indexOf(explained) + step + copy.projects.length) % copy.projects.length];
   const { projects: layout } = useContext(ExperienceContext);
+  const ring = useRing();
+  const Cards = ring ? CardRing : CardDeck;
   const items = useMemo(() => copy.projects.map((project) => ({ ...project, id: project.title, note: project.tools.slice(0, 2).join(", ") })), [copy.projects]);
   return (
     <HomeSection id="projects" title={copy.projectsTitle} note={copy.projectsNote} form="loop">
@@ -94,9 +118,11 @@ export default function HomeProjects({ copy, githubUrl }) {
           ))}
         </ol>
       ) : (
-        <CardDeck label={copy.projectsTitle} items={items} art={(project) => <ProjectArt name={project.art} />}>
-          {(project) => <DeckProject project={project} howAction={copy.projectHowAction} onExplain={() => setExplained(copy.projects.find(({ title }) => title === project.title))} />}
-        </CardDeck>
+        <Suspense fallback={null}>
+          <Cards label={copy.projectsTitle} items={items} art={(project) => <ProjectArt name={project.art} />}>
+            {(project) => <DeckProject project={project} howAction={copy.projectHowAction} onExplain={() => setExplained(copy.projects.find(({ title }) => title === project.title))} />}
+          </Cards>
+        </Suspense>
       )}
       <details className="folio-accordion folio-glass">
         <summary>

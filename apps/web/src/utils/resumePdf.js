@@ -1,159 +1,121 @@
-import { RESUME_CONTENT } from "../data/resume";
+import { buildResume, SITE } from "./resumeDocument";
 
-const PAGE_MARGIN = 44;
-const BOTTOM_MARGIN = 48;
-const BODY_LINE_HEIGHT = 12;
+// One column of real text in a font every reader knows, with the usual section names. Programs that read
+// resumes follow it from top to bottom.
+const SIDE = 48;
+const TOP = 46;
+const BOTTOM = 40;
+const INK = [24, 26, 32];
+const QUIET = [78, 82, 92];
+const LINK = [36, 64, 142];
+const LEADING = 1.3;
 
-function pdfText(value) {
-  return String(value || "")
-    .replace(/[–—]/g, "-")
-    .replace(/[’‘]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/[•·]/g, "-")
-    .replace(/\u00a0/g, " ");
-}
+export function drawResume(doc, resume) {
+  const width = doc.internal.pageSize.getWidth() - SIDE * 2;
+  const end = doc.internal.pageSize.getHeight() - BOTTOM;
+  let y = TOP;
 
-function validLink(value) {
-  const raw = String(value || "").trim();
-  if (!raw) return "";
-  try {
-    const url = new URL(/^[a-z][a-z\d+.-]*:/i.test(raw) ? raw : `https://${raw}`);
-    return url.protocol === "http:" || url.protocol === "https:" || url.protocol === "mailto:" || url.protocol === "tel:"
-      ? url.href
-      : "";
-  } catch {
-    return "";
-  }
-}
-
-function makeDocument(data) {
-  const { jsPDF } = data.pdfModule;
-  const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4", compress: true });
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
-  const contentWidth = pageWidth - PAGE_MARGIN * 2;
-  let y = PAGE_MARGIN;
-
-  const ensureSpace = (height) => {
-    if (y + height > pageHeight - BOTTOM_MARGIN) {
-      doc.addPage();
-      y = PAGE_MARGIN;
-    }
+  const room = (height) => {
+    if (y + height <= end) return;
+    doc.addPage();
+    y = TOP;
   };
-
-  const writeLine = (value, { fontSize = 9, bold = false, indent = 0, color = [35, 43, 38], url = "" } = {}) => {
-    const safeText = pdfText(value);
-    const safeUrl = validLink(url);
+  const style = (size, { bold = false, color = INK } = {}) => {
     doc.setFont("helvetica", bold ? "bold" : "normal");
-    doc.setFontSize(fontSize);
+    doc.setFontSize(size);
     doc.setTextColor(...color);
-    const lines = doc.splitTextToSize(safeText, contentWidth - indent);
-    lines.forEach((line) => {
-      ensureSpace(BODY_LINE_HEIGHT);
-      doc.text(line, PAGE_MARGIN + indent, y);
-      if (safeUrl) {
-        doc.link(PAGE_MARGIN + indent, y - fontSize, Math.min(doc.getTextWidth(line), contentWidth - indent), BODY_LINE_HEIGHT, { url: safeUrl });
-      }
-      y += BODY_LINE_HEIGHT;
+  };
+  const write = (text, size, { indent = 0, ...look } = {}) => {
+    style(size, look);
+    doc.splitTextToSize(text, width - indent).forEach((line) => {
+      room(size * LEADING);
+      y += size;
+      doc.text(line, SIDE + indent, y);
+      y += size * (LEADING - 1);
     });
   };
-
-  const section = (title) => {
-    ensureSpace(28);
-    y += 7;
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
-    doc.setTextColor(72, 76, 80);
-    doc.text(pdfText(title.toUpperCase()), PAGE_MARGIN, y);
-    y += 15;
+  // Short pieces on one line, each with its own link. A piece that does not fit starts a new line.
+  const row = (pieces, size, look) => {
+    style(size, look);
+    const gap = doc.getTextWidth("  |  ");
+    let x = 0;
+    room(size * LEADING);
+    y += size;
+    pieces.forEach(({ text, url }, index) => {
+      const wide = doc.getTextWidth(text);
+      if (index && x + gap + wide > width) {
+        x = 0;
+        y += size * LEADING;
+      } else if (index) {
+        doc.text("  |  ", SIDE + x, y);
+        x += gap;
+      }
+      doc.text(text, SIDE + x, y);
+      if (url) doc.link(SIDE + x, y - size, wide, size * LEADING, { url });
+      x += wide;
+    });
+    y += size * (LEADING - 1);
+  };
+  // A bold name and what belongs to it, as one paragraph.
+  const labelled = ({ label, text }, size) => {
+    const head = `${label}: `;
+    style(size, { bold: true });
+    const indent = doc.getTextWidth(head);
+    room(size * LEADING);
+    y += size;
+    doc.text(head, SIDE, y);
+    style(size);
+    const [first] = doc.splitTextToSize(text, width - indent);
+    doc.text(first, SIDE + indent, y);
+    y += size * (LEADING - 1);
+    const rest = text.slice(first.length).trim();
+    if (rest) write(rest, size);
   };
 
-  const entry = (title, meta, description) => {
-    ensureSpace(32);
-    writeLine(title, { fontSize: 9.5, bold: true });
-    if (meta) writeLine(meta, { fontSize: 8, color: [92, 99, 95] });
-    if (description) writeLine(description, { fontSize: 8.5 });
-    y += 4;
-  };
+  doc.setProperties({ title: `${resume.name} - Resume`, subject: resume.title, author: resume.name, creator: SITE });
+  write(resume.name, 20, { bold: true });
+  write(resume.title, 11.5, { color: QUIET });
+  y += 3;
+  row(resume.contact, 9.5, { color: LINK });
 
-  doc.setProperties({
-    title: `${RESUME_CONTENT.name} - Resume`,
-    subject: "ATS-friendly professional resume",
-    author: RESUME_CONTENT.name,
-    creator: "Practice.folio",
+  // How much of the page an entry takes, so that it is not split over two pages.
+  const tall = ({ title, note, points = [], links }) => [[title, 10.5, 0, true], [note, 9.5, 0], ...points.map((point) => [point, 10, 12])]
+    .reduce((sum, [text, size, indent, bold]) => {
+      style(size, { bold });
+      return sum + size * LEADING * doc.splitTextToSize(text || "", width - indent).length;
+    }, links ? 9.5 * LEADING * 2 : 0);
+
+  resume.sections.forEach(({ title, text, lines = [], entries = [] }) => {
+    // A heading is never the last thing on a page.
+    room(28 + (entries.length ? tall(entries[0]) : 30));
+    y += 9;
+    write(title.toUpperCase(), 11, { bold: true });
+    doc.setDrawColor(176, 180, 190);
+    doc.setLineWidth(0.6);
+    doc.line(SIDE, y + 1, SIDE + width, y + 1);
+    y += 5;
+    if (text) write(text, 10);
+    lines.forEach((line) => labelled(line, 10));
+    entries.forEach((entry, index) => {
+      if (index) y += 4;
+      room(tall(entry));
+      write(entry.title, 10.5, { bold: true });
+      write(entry.note, 9.5, { color: QUIET });
+      (entry.points || []).forEach((point) => {
+        style(10);
+        room(10 * LEADING * doc.splitTextToSize(point, width - 12).length);
+        doc.text("-", SIDE + 2, y + 10);
+        write(point, 10, { indent: 12 });
+      });
+      if (entry.links) row(entry.links, 9.5, { color: LINK });
+    });
   });
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(21);
-  doc.setTextColor(25, 34, 29);
-  doc.text(pdfText(RESUME_CONTENT.name), PAGE_MARGIN, y);
-  y += 24;
-  writeLine(RESUME_CONTENT.headline, { fontSize: 10, bold: true, color: [93, 72, 178] });
-
-  const profile = data.profile || {};
-  const email = String(profile.email || "").trim();
-  const phone = String(profile.mobile || "").trim();
-  const linkedin = validLink(profile.linkedin);
-  const github = validLink(profile.github);
-  if (email) writeLine(`Email: ${email}`, { fontSize: 8, url: `mailto:${email}` });
-  if (phone) writeLine(`Phone: ${phone}`, { fontSize: 8, url: `tel:${phone.replace(/[^\d+]/g, "")}` });
-  if (linkedin) writeLine(`LinkedIn: ${linkedin}`, { fontSize: 8, url: linkedin });
-  if (github) writeLine(`GitHub: ${github}`, { fontSize: 8, url: github });
-
-  section("Professional summary");
-  writeLine(RESUME_CONTENT.summary, { fontSize: 8.5 });
-
-  section("Technical skills");
-  writeLine(RESUME_CONTENT.skills.join(" | "), { fontSize: 8.5 });
-
-  section("Experience");
-  const role = RESUME_CONTENT.experience;
-  writeLine(`${role.title} - ${role.company}`, { fontSize: 9.5, bold: true });
-  writeLine(`${role.dates} | ${role.location} | ${role.workMode}`, { fontSize: 8, color: [92, 99, 95] });
-  role.highlights.forEach((highlight) => writeLine(`- ${highlight}`, { fontSize: 8.5, indent: 8 }));
-  y += 4;
-
-  section("Selected projects");
-  RESUME_CONTENT.projects.slice(0, 3).forEach((project) => {
-    entry(project.title, project.dates, project.description);
-    if (project.technologies.length) writeLine(`Technologies: ${project.technologies.join(", ")}`, { fontSize: 8, color: [72, 76, 80] });
-    project.links.forEach((link) => writeLine(`${link.label}: ${link.url}`, { fontSize: 7.5, url: link.url }));
-  });
-
-  doc.addPage();
-  y = PAGE_MARGIN;
-  section("Additional projects");
-  RESUME_CONTENT.projects.slice(3).forEach((project) => {
-    entry(project.title, project.dates, project.description);
-    if (project.technologies.length) writeLine(`Technologies: ${project.technologies.join(", ")}`, { fontSize: 8, color: [72, 76, 80] });
-    project.links.forEach((link) => writeLine(`${link.label}: ${link.url}`, { fontSize: 7.5, url: link.url }));
-  });
-
-  section("Education");
-  RESUME_CONTENT.education.forEach((education) => {
-    writeLine(education.qualification, { fontSize: 9.5, bold: true });
-    writeLine(education.institution, { fontSize: 8.5 });
-    writeLine(`${education.focus} | ${education.dates}`, { fontSize: 8, color: [92, 99, 95] });
-    y += 4;
-  });
-
-  section("Certifications");
-  (data.certificates || []).forEach((certificate) => {
-    const title = certificate.courseTitle || "Certificate";
-    const issuer = [certificate.issuer, certificate.issueDate].filter(Boolean).join(" | ");
-    const certificateRoute = typeof window !== "undefined" && certificate.route
-      ? new URL(certificate.route, window.location.origin).href
-      : "";
-    const credentialUrl = validLink(certificate.certificateUrl);
-    entry(title, issuer, "");
-    if (certificateRoute) writeLine(`Portfolio record: ${certificateRoute}`, { fontSize: 7.5, url: certificateRoute });
-    if (credentialUrl) writeLine(`Verify: ${credentialUrl}`, { fontSize: 7.5, url: credentialUrl });
-  });
-
   return doc;
 }
 
-export async function downloadResumePdf({ profile, certificates = [] } = {}) {
-  const pdfModule = await import("jspdf");
-  const doc = makeDocument({ pdfModule, profile, certificates });
+export async function downloadResumePdf(choice, library = null) {
+  const { jsPDF } = library || await import("jspdf");
+  const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4", compress: true });
+  drawResume(doc, buildResume(choice));
   doc.save("Guravaiah-Kukka-Resume.pdf");
 }

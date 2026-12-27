@@ -1,9 +1,12 @@
-import { Suspense, lazy, startTransition, useEffect, useRef, useState } from "react";
+import "../../styles/side-menu.css";
+import { Suspense, lazy, startTransition, useContext, useEffect, useRef, useState } from "react";
 import Icon from "@portfolio/ui/Icon";
 import { afterNextPaint, animates, whenIdle } from "@portfolio/ui/motion";
 import { useSlidingPill } from "@portfolio/ui/slidingPill";
 import { SITE_LINKS } from "../../config/siteLinks";
 import { PORTFOLIO } from "../../data/portfolio";
+import photo from "../../assets/profile/guravaiah-kukka-small.webp";
+import { ExperienceContext } from "../../hooks/useAnimation";
 
 const ProfilePopover = lazy(() => import("../ProfilePopover"));
 const loadMenu = () => import("./SiteMenu");
@@ -22,10 +25,11 @@ function useDock() {
       if (event.pointerType !== "mouse" || !animates("hover")) return;
       places.current ||= [...event.currentTarget.children].map((node) => {
         const box = node.getBoundingClientRect();
-        return { node, x: box.left + box.width / 2 };
+        return { node, x: box.left + box.width / 2, y: box.top + box.height / 2 };
       });
-      places.current.forEach(({ node, x }) => {
-        node.style.setProperty("--near", Math.max(0, 1 - Math.abs(event.clientX - x) / REACH).toFixed(2));
+      places.current.forEach(({ node, x, y }) => {
+        const away = Math.hypot(event.clientX - x, event.clientY - y);
+        node.style.setProperty("--near", Math.max(0, 1 - away / REACH).toFixed(2));
       });
     },
     onPointerLeave() {
@@ -105,9 +109,11 @@ function ThemeSwitch({ mode, onChange, copy }) {
   );
 }
 
-// The menu of every page. On a desktop it is one glass bar. On a phone the name stays on top and the four
-// links move to the bottom, where a thumb reaches them.
+// The menu of every page. On a desktop and a tablet it is a glass column at the side, or a bar on top when
+// Settings says so (side-menu.css). On a phone the name stays on top and the four links move to the bottom,
+// where a thumb reaches them.
 export default function SiteHeader({ active = "", site, profile, collections, counts, mode, onMode, onNavigate }) {
+  const { portrait } = useContext(ExperienceContext);
   const [profileOpen, setProfileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const scrollState = useScrollState();
@@ -167,9 +173,15 @@ export default function SiteHeader({ active = "", site, profile, collections, co
             title="Open profile"
             onClick={() => setProfileOpen((open) => !open)}
           >
-            <span aria-hidden="true">{site.navigation.profileInitial}</span>
+            {portrait === "off"
+              ? <span aria-hidden="true">{site.navigation.profileInitial}</span>
+              : <img src={photo} alt="" width="44" height="44" />}
           </button>
-          <a className="site-name" href="/" aria-current={active === "home" ? "page" : undefined} onClick={(event) => onNavigate(event, "/")}>{NAME}</a>
+          <a className="site-name" href="/" aria-current={active === "home" ? "page" : undefined} onClick={(event) => onNavigate(event, "/")}>
+            <span className="site-name-full">{NAME}</span>
+            <Icon name="home" />
+            <span className="site-tip">Home</span>
+          </a>
         </div>
 
         <nav className="site-nav" aria-label="Main">
@@ -185,8 +197,7 @@ export default function SiteHeader({ active = "", site, profile, collections, co
                   onClick={(event) => onNavigate(event, link.href)}
                 >
                   <Icon name={link.icon} />
-                  <span>{link.label}</span>
-                  <kbd aria-hidden="true">Alt Shift {link.key}</kbd>
+                  <span className="site-tip"><span>{link.label}</span><kbd aria-hidden="true">Alt Shift {link.key}</kbd></span>
                 </a>
               </li>
             ))}
@@ -195,7 +206,7 @@ export default function SiteHeader({ active = "", site, profile, collections, co
 
         <div className="site-tools">
           <ThemeSwitch mode={mode} onChange={onMode} copy={site.navigation} />
-          {profile.email && <a className="ui-button is-small site-contact" href={`mailto:${profile.email}`}>{site.navigation.contactLabel}</a>}
+          {profile.email && <a className="ui-button is-small site-contact" href={`mailto:${profile.email}`}><Icon name="mail" /><span className="site-tip">{site.navigation.contactLabel}</span></a>}
           <button type="button" className="ui-round site-menu-button" aria-haspopup="dialog" aria-label="Open menu" onPointerDown={loadMenu} onClick={() => setMenuOpen(true)}>
             <Icon name="menu" />
           </button>

@@ -1,0 +1,309 @@
+/* The menu as a column of glass at the side of the page (components/site/SiteHeader.jsx): the design of the
+   site on a desktop and a tablet. The icons grow as the pointer comes near, the open page has a light disc,
+   and the button at the end opens the same menu with words. A phone, and a screen too low for the column,
+   keep the bars of site-header.css. */
+
+@media screen and (min-width: 768px) and (min-height: 540px) {
+  :root[data-exp-menu="side"] {
+    --side-width: 82px;
+    /* Nothing stands above the page any more. */
+    --header-height: 20px;
+  }
+
+  [data-exp-menu="side"] :is(.portfolio-home, .project-detail-page) {
+    padding-left: var(--side-width);
+  }
+
+  [data-exp-menu="side"] .site-header {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 10px;
+    display: grid;
+    width: 64px;
+    align-items: center;
+    padding: 0;
+  }
+
+  [data-exp-menu="side"] .site-bar {
+    height: auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px;
+  }
+
+  [data-exp-menu="side"] .site-nav::before {
+    content: none;
+  }
+
+  [data-exp-menu="side"] :is(.site-identity, .site-nav ul, .site-tools) {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  [data-exp-menu="side"] .site-nav {
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--glass-line);
+    margin-bottom: 2px;
+  }
+
+  [data-exp-menu="side"] .brand-mark {
+    width: 46px;
+    height: 46px;
+    margin-bottom: 4px;
+  }
+
+  /* ---------- One round place for each icon ---------- */
+
+  [data-exp-menu="side"] :is(.site-name, .site-link, .site-contact) {
+    position: relative;
+    display: grid;
+    width: 46px;
+    min-width: 0;
+    height: 46px;
+    min-height: 0;
+    overflow: visible;
+    place-items: center;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  [data-exp-menu="side"] .site-name {
+    color: var(--theme-muted-text);
+  }
+
+  [data-exp-menu="side"] :is(.site-name:hover, .site-name[aria-current="page"]) {
+    color: var(--theme-text);
+  }
+
+  [data-exp-menu="side"] .site-name[aria-current="page"] {
+    isolation: isolate;
+    color: var(--on-chosen);
+  }
+
+  [data-exp-menu="side"] .site-name[aria-current="page"]::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--chosen);
+    box-shadow: var(--shadow-1);
+    content: "";
+  }
+
+  [data-exp-menu="side"] .site-name-full {
+    display: none;
+  }
+
+  [data-exp-menu="side"] :is(.site-name, .site-link, .site-contact) > .ui-icon {
+    display: block;
+  }
+
+  /* The dot beside the open page. */
+  [data-exp-menu="side"] :is(.site-name, .site-link)[aria-current="page"]::after {
+    position: absolute;
+    top: 50%;
+    right: -7px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--theme-primary);
+    content: "";
+    translate: 0 -50%;
+  }
+
+  [data-exp-menu="side"] .site-link .ui-icon {
+    transform: scale(calc(1 + var(--near, 0) * 0.42));
+  }
+
+  /* ---------- The words, which come out beside the icon ---------- */
+
+  [data-exp-menu="side"] .site-bar .site-tip {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 16px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border: 1px solid var(--glass-line);
+    border-radius: var(--radius-round);
+    background: var(--glass-solid);
+    box-shadow: var(--shadow-2);
+    color: var(--theme-text);
+    font-family: var(--font-body);
+    font-size: var(--text-2);
+    font-weight: 650;
+    letter-spacing: 0;
+    line-height: 1.3;
+    opacity: 0;
+    pointer-events: none;
+    translate: -8px -50%;
+    white-space: nowrap;
+  }
+
+  [data-exp-menu="side"] :is(.site-name, .site-link, .site-contact):focus-visible .site-tip {
+    opacity: 1;
+    translate: 0 -50%;
+  }
+
+  [data-exp-menu="side"] .site-link kbd {
+    position: static;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--theme-muted-text);
+    font-weight: 500;
+    opacity: 1;
+    translate: none;
+  }
+
+  /* ---------- Theme, contact and the button that opens it ---------- */
+
+  [data-exp-menu="side"] .site-tools {
+    gap: 6px;
+  }
+
+  [data-exp-menu="side"] .theme-toggle {
+    width: 44px;
+    height: 80px;
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+    padding: 4px 0;
+  }
+
+  [data-exp-menu="side"] .theme-toggle[data-mode="dark"]::before {
+    transform: translateY(36px);
+  }
+
+  [data-exp-menu="side"] .site-contact {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+    color: var(--theme-muted-text);
+  }
+
+  [data-exp-menu="side"] .site-menu-button {
+    display: inline-flex;
+    width: 46px;
+    height: 46px;
+  }
+
+  [data-exp-menu="side"] .profile-popover {
+    position: fixed;
+    top: 12px;
+    left: var(--side-width);
+    max-height: calc(100svh - 24px);
+  }
+
+  /* ---------- The open menu: a panel of glass ---------- */
+
+  [data-exp-menu="side"] .site-menu {
+    width: 340px;
+    height: calc(100svh - 24px);
+    max-height: none;
+    margin: 12px auto 12px 10px;
+    background: color-mix(in srgb, var(--glass-solid) 86%, transparent);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
+  }
+
+  [data-exp-menu="side"][data-glass="flat"] .site-menu {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  [data-exp-menu="side"] .site-menu::backdrop {
+    background: rgb(4 6 14 / 42%);
+  }
+
+  [data-exp-menu="side"] .site-menu .ui-dialog-body {
+    gap: 18px;
+    padding: 22px 18px;
+  }
+
+  [data-exp-menu="side"] .site-menu-list > li {
+    border: 0;
+  }
+
+  [data-exp-menu="side"] .site-menu a:not(.ui-button) {
+    min-height: 48px;
+    gap: 14px;
+    padding: 0 14px;
+    border-radius: var(--radius-round);
+    font-family: var(--font-body);
+    font-size: var(--text-3);
+    letter-spacing: 0;
+  }
+
+  [data-exp-menu="side"] .site-menu a:not(.ui-button):hover {
+    background: var(--glass-control);
+  }
+
+  [data-exp-menu="side"] .site-menu-list > li > a[aria-current="page"] {
+    background: var(--chosen);
+    color: var(--on-chosen);
+  }
+
+  [data-exp-menu="side"] .site-menu-list > li > a[aria-current="page"] small {
+    color: inherit;
+  }
+
+  [data-exp-menu="side"] .site-menu a small {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-exp-menu="side"] .site-menu a > .ui-icon:last-child {
+    display: none;
+  }
+
+  [data-exp-menu="side"] .site-menu .site-menu-shelves {
+    padding-left: 12px;
+    margin: 4px 0 10px;
+  }
+
+  [data-exp-menu="side"] .site-menu .site-menu-shelves a {
+    min-height: 44px;
+  }
+}
+
+@media screen and (min-width: 768px) and (min-height: 540px) and (hover: hover) {
+  [data-exp-menu="side"] :is(.site-name, .site-link, .site-contact):hover .site-tip {
+    opacity: 1;
+    translate: 0 -50%;
+  }
+}
+
+@media screen and (min-width: 768px) and (min-height: 540px) and (prefers-reduced-motion: no-preference) {
+  :root[data-exp-menu="side"][data-anim~="micro"] .site-tip {
+    transition: opacity var(--time-1) ease, translate var(--time-1) var(--ease-out);
+  }
+
+  /* The links come in from the edge of the screen instead of from above. */
+  :root[data-exp-menu="side"][data-anim~="timeline"] .site-nav li {
+    animation-name: site-link-in-side;
+  }
+
+  :root[data-exp-menu="side"][data-anim~="modal"] .site-menu {
+    transform: translateX(-32px);
+    transition: opacity var(--time-1) ease, transform var(--time-2) var(--ease-out), display var(--time-2) allow-discrete, overlay var(--time-2) allow-discrete;
+  }
+
+  :root[data-exp-menu="side"][data-anim~="modal"] .site-menu[open] {
+    transform: none;
+  }
+
+  @starting-style {
+    :root[data-exp-menu="side"][data-anim~="modal"] .site-menu[open] {
+      transform: translateX(-32px);
+    }
+  }
+}
+
+@keyframes site-link-in-side {
+  from { opacity: 0; transform: translateX(-18px); }
+}

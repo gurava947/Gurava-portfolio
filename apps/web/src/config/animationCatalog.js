@@ -17,7 +17,7 @@ export const ANIMATION_CATALOG = [
     label: "Scroll",
     items: [
       { id: "reveal", label: "Scroll reveal", where: "Panels, skill cards and resume entries arrive as you scroll" },
-      { id: "parallax", label: "Parallax", where: "The hero moves at different speeds as you scroll" },
+      { id: "parallax", label: "Parallax", where: "The hero and the dots behind the project cards move at different speeds" },
       { id: "sticky", label: "Sticky / pinned", where: "The app layers and the project cards hold while you scroll" },
       { id: "progress", label: "Scroll progress", where: "The bar at the top, and the line beside the section names" },
     ],
@@ -48,8 +48,8 @@ export const ANIMATION_CATALOG = [
     items: [
       { id: "timeline", label: "Timeline", where: "The opening, the hero, the menu and the counters" },
       { id: "morph", label: "Morphing", where: "A project card opens from its place, and the 3D shape changes with each section" },
-      { id: "three-d", label: "3D", where: "The layer stack, the skills globe and the shelf" },
-      { id: "particle", label: "Particles", where: "The project lights, and sparks where you tap" },
+      { id: "three-d", label: "3D", where: "The ring of project cards, the layer stack, the skills globe and the shelf" },
+      { id: "particle", label: "Particles", where: "The project lights, the dots that become your photo, and sparks where you tap" },
       { id: "webgl", label: "WebGL / Three.js", where: "The live 3D scene behind the page" },
       { id: "lottie", label: "Lottie", where: "The message drawing in Contact" },
     ],

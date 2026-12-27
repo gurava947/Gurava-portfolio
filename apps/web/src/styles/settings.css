@@ -420,6 +420,51 @@
   stroke-width: 0.6;
 }
 
+.settings-tiles.is-sketch {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr));
+}
+
+/* The drawing of an option: the page in thin lines, what the option is about in the main colour. */
+.option-sketch {
+  display: block;
+  width: 100%;
+  fill: color-mix(in srgb, var(--theme-text) 8%, transparent);
+  stroke: color-mix(in srgb, var(--theme-text) 42%, transparent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1;
+}
+
+.option-sketch :is(.is-page, .is-line) {
+  fill: none;
+}
+
+.option-sketch .is-page {
+  stroke: var(--glass-line);
+}
+
+.option-sketch .is-fill {
+  fill: color-mix(in srgb, var(--theme-primary) 34%, var(--theme-background));
+  stroke: var(--theme-primary);
+}
+
+.option-sketch .is-line {
+  stroke: var(--theme-secondary);
+  stroke-width: 1.6;
+}
+
+.option-sketch .is-dot {
+  fill: var(--theme-primary);
+  stroke: none;
+}
+
+.settings-tile > :is(.option-sketch, .hero-sketch) {
+  padding: 6px;
+  border-radius: var(--radius-2);
+  margin-bottom: 6px;
+  background: color-mix(in srgb, var(--theme-background) 70%, transparent);
+}
+
 .settings-design-art {
   display: block;
   overflow: hidden;
@@ -561,7 +606,68 @@
   background: var(--theme-background);
 }
 
-.settings-sample > .hero-sketch {
+.settings-sample {
+  position: relative;
+}
+
+.settings-sample[data-menu="side"] {
+  padding-left: calc(var(--space-4) + 34px);
+}
+
+.settings-sample[data-menu="top"] {
+  padding-top: calc(var(--space-4) + 28px);
+}
+
+.settings-sample-menu {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-round);
+  background: var(--glass-panel);
+  box-shadow: var(--shadow-1), var(--glass-edge);
+}
+
+[data-menu="side"] > .settings-sample-menu {
+  flex-direction: column;
+}
+
+[data-menu="top"] > .settings-sample-menu {
+  right: 12px;
+}
+
+.settings-sample-menu i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--theme-text) 36%, transparent);
+}
+
+.settings-sample-menu i:first-child {
+  background: var(--chosen);
+}
+
+.settings-sample-hero {
+  position: relative;
+}
+
+.settings-sample-hero img {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 34%;
+  height: auto;
+  translate: -50% 0;
+}
+
+.settings-sample-hero > .hero-sketch {
+  position: relative;
+  z-index: 1;
   margin-block: var(--space-2) var(--space-4);
   filter: drop-shadow(0 0 calc(var(--exp-glow, 0.5) * 14px) var(--theme-primary));
 }

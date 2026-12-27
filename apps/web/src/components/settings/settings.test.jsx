@@ -6,6 +6,7 @@ import { getEffectVariables } from "../../config/cardEffects";
 import { getShelfMotionStyles } from "../../config/cardMotion";
 import { DESIGN_GROUPS, completeDesign } from "../../config/design";
 import { DESIGN_WORLDS } from "../../config/designWorlds";
+import OptionSketch from "./OptionSketch";
 import { PALETTES } from "../../config/experience";
 import { SETTINGS_SECTIONS, allRows, readPath, resetChanges, sectionPaths } from "../../config/settingsCatalog";
 import { getShelf3dAttributes, getShelf3dStyles } from "../../config/shelf3d";
@@ -412,4 +413,29 @@ it("can put every section back at once", () => {
   act(() => theme.change({ experience: { corners: 4, off: ["grain"] }, resume: { layout: "tree" }, loader: { style: "bar" } }));
   SETTINGS_SECTIONS.forEach((section) => act(() => theme.change(resetChanges(sectionPaths(section)))));
   expect(theme.design).toEqual(pickDesign(SITE_SETTINGS));
+});
+
+describe("small drawings of the choices", () => {
+  const drawn = SETTINGS_SECTIONS.flatMap(({ groups }) => groups.flatMap(({ rows }) => allRows(rows))).filter((row) => row.look === "sketch");
+
+  it("covers the choices that change the shape of the page", () => {
+    expect(drawn.map((row) => row.path)).toEqual(expect.arrayContaining([
+      "experience.menu", "experience.portrait", "experience.hero", "experience.projects", "experience.reveal", "experience.page", "cardUI.cardLayout",
+    ]));
+  });
+
+  it.each(drawn)("$label has a drawing of its own for every option", (row) => {
+    const drawings = row.options.map(({ id }) => {
+      const { container, unmount } = render(<OptionSketch path={row.path} id={id} />);
+      const drawing = container.querySelector("svg")?.innerHTML || "";
+      unmount();
+      return drawing;
+    });
+    expect(drawings.every(Boolean)).toBe(true);
+    expect(new Set(drawings).size).toBe(row.options.length);
+  });
+});
+
+it("puts what people change first at the top of the list", () => {
+  expect(SETTINGS_SECTIONS.slice(0, 4).map(({ id }) => id)).toEqual(["designs", "colour", "pages", "motion"]);
 });

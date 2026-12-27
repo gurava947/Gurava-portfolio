@@ -1,5 +1,11 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import "./CertificateShowcase.css";
+
+const Dialog = lazy(() => import("@portfolio/ui/Dialog"));
+
+// The address to pass on is the page of this site: it shows the certificate. The provider's page shows
+// visitors an advert for the course.
+const pageAddress = (data) => new URL(data.route, window.location.origin).href;
 
 function CertificateIcon({ name, className = "certificate-action-icon" }) {
   const sharedProps = {
@@ -47,12 +53,12 @@ function CertificateActions({ data, copy }) {
       if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
         throw new Error(copy.clipboardUnavailable);
       }
-      await navigator.clipboard.writeText(data.certificateUrl);
+      await navigator.clipboard.writeText(pageAddress(data));
       setCopyStatus(copy.copied);
     } catch (clipboardError) {
       try {
         const field = document.createElement("textarea");
-        field.value = data.certificateUrl;
+        field.value = pageAddress(data);
         field.setAttribute("readonly", "");
         field.style.position = "fixed";
         field.style.opacity = "0";
@@ -71,7 +77,7 @@ function CertificateActions({ data, copy }) {
   const handleShare = async () => {
     if (typeof navigator.share === "function") {
       try {
-        await navigator.share({ title: data.courseTitle, url: data.certificateUrl });
+        await navigator.share({ title: data.courseTitle, url: pageAddress(data) });
         return;
       } catch (error) {
         if (error.name === "AbortError") return;
@@ -80,7 +86,7 @@ function CertificateActions({ data, copy }) {
     await handleCopy();
   };
 
-  const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(data.shareMessage)}&url=${encodeURIComponent(data.certificateUrl)}`;
+  const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(data.shareMessage)}&url=${encodeURIComponent(pageAddress(data))}`;
 
   return (
     <div className="certificate-actions" aria-label={copy.actionsAria}>
@@ -112,6 +118,7 @@ function CertificateHeader({ data, copy, onBack }) {
   const titleWords = (data.courseTitle || "").trim().split(/\s+/).filter(Boolean);
   const titleAccent = titleWords.length > 1 ? titleWords.pop() : "";
   const titleLead = titleWords.join(" ");
+  const [open, setOpen] = useState(false);
 
   return (
     <header className="certificate-hero">
@@ -133,14 +140,20 @@ function CertificateHeader({ data, copy, onBack }) {
             {titleAccent && <span className="certificate-title-accent">{titleAccent}</span>}
           </h1>
           <CertificateActions data={data} copy={copy} />
-          <a className="certificate-view-link" href={data.certificateUrl} target="_blank" rel="noreferrer" aria-label={copy.viewOnProvider} title={copy.viewOnProvider}>
-            <CertificateIcon name="external" />
-            <span>{copy.viewOnProvider}</span>
-          </a>
+          <p className="certificate-view-links">
+            <button type="button" className="certificate-view-link" onClick={() => setOpen(true)}>
+              <CertificateIcon name="award" />
+              <span>{copy.view}</span>
+            </button>
+            <a className="certificate-view-link" href={data.certificateUrl} target="_blank" rel="noreferrer">
+              <CertificateIcon name="external" />
+              <span>{copy.viewOnProvider}</span>
+            </a>
+          </p>
         </div>
         <div className="certificate-image-stage">
           <span className="certificate-image-backdrop" aria-hidden="true" />
-          <a className="certificate-image-link" href={data.certificateUrl} target="_blank" rel="noreferrer" aria-label={copy.openCertificate.replace("{title}", data.courseTitle)}>
+          <button type="button" className="certificate-image-link" onClick={() => setOpen(true)} aria-label={copy.openCertificate.replace("{title}", data.courseTitle)}>
             {image ? (
               <img className="certificate-image" src={image.url} alt={image.alt_text || ""} fetchPriority="high" decoding="async" />
             ) : (
@@ -150,7 +163,7 @@ function CertificateHeader({ data, copy, onBack }) {
                 <span className="certificate-image-record-id">{copy.certificateId} · {data.certificateId}</span>
               </span>
             )}
-          </a>
+          </button>
           <span className="certificate-image-seal" aria-hidden="true">
             <CertificateIcon name="award" className="certificate-image-seal-icon" />
           </span>
@@ -190,6 +203,18 @@ function CertificateHeader({ data, copy, onBack }) {
             )}
           </dl>
         </div>
+      )}
+      {open && (
+        <Suspense fallback={null}>
+          <Dialog
+            title={data.courseTitle}
+            className="certificate-dialog"
+            onClose={() => setOpen(false)}
+            footer={data.certificatePdfUrl && <a className="ui-button is-primary" href={data.certificatePdfUrl} target="_blank" rel="noreferrer">{copy.openPdf}</a>}
+          >
+            {image && <img className="certificate-dialog-image" src={image.url} alt={image.alt_text || ""} decoding="async" />}
+          </Dialog>
+        </Suspense>
       )}
     </header>
   );

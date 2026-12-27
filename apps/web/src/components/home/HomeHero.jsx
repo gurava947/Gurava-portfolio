@@ -10,6 +10,7 @@ import Typewriter from "./Typewriter";
 const HeroFlow = lazy(() => import("./HeroFlow"));
 const HeroStack = lazy(() => import("./HeroStack"));
 const HeroShelves = lazy(() => import("./HeroShelves"));
+const PhotoPortrait = lazy(() => import("../../portrait/PhotoPortrait"));
 const ParticleForm = lazy(() => import("../motion/ParticleForm"));
 
 // One word of the name, moving the way Settings says. "Decode" draws signs over the letters; every other
@@ -94,10 +95,10 @@ function HeroFoot({ copy, links, counts, onNavigate }) {
 // The name, written by one light for each project at the end of a strand of glass. It is printed first; the
 // lights take its place once they have arrived (motion/ProjectLights.jsx), and without them it simply stays
 // printed. The strands come in below it, in the space the stylesheet keeps free there.
-function LightsHero({ copy, links, counts, decode, onNavigate }) {
+function LightsHero({ copy, links, counts, decode, portrait, onNavigate }) {
   const letters = Math.max(...copy.name.map((word) => word.length));
   return (
-    <section className="home-hero folio-hero is-lights" data-three3d-surface="hero" data-three3d-form="halo">
+    <section className={`home-hero folio-hero is-lights${portrait ? " has-portrait" : ""}`} data-three3d-surface="hero" data-three3d-form="halo">
       <div className="container hero-lights-layout">
         <div className="hero-lights-stage">
           <span className="hero-lights-halo" data-three3d-anchor aria-hidden="true" />
@@ -109,6 +110,7 @@ function LightsHero({ copy, links, counts, decode, onNavigate }) {
               </Fragment>
             ))}
           </h1>
+          {portrait && <div className="hero-portrait"><Suspense fallback={null}><PhotoPortrait /></Suspense></div>}
           <div className="hero-lights-intro">
             <p className="folio-role"><Decode text={copy.role} /></p>
             <p className="folio-statement folio-enter is-solid" style={{ "--step": 1 }}>{copy.statement}</p>
@@ -152,7 +154,7 @@ function OrbHero({ copy, links, counts, decode, onNavigate }) {
 // The home-hero* class names are also what the design settings page targets for its hero layouts.
 // --step is each element's turn in the entrance.
 export default function HomeHero({ copy, stack, projects, links, counts, layout, shelves, decode, onNavigate }) {
-  const { hero } = useContext(ExperienceContext);
+  const { hero, portrait } = useContext(ExperienceContext);
   if (hero === "shelves") {
     return (
       <Suspense fallback={<div className="home-hero" />}>
@@ -160,7 +162,7 @@ export default function HomeHero({ copy, stack, projects, links, counts, layout,
       </Suspense>
     );
   }
-  if (hero === "lights") return <LightsHero copy={copy} links={links} counts={counts} decode={decode} onNavigate={onNavigate} />;
+  if (hero === "lights") return <LightsHero copy={copy} links={links} counts={counts} decode={decode} portrait={portrait !== "off"} onNavigate={onNavigate} />;
   if (hero === "orb") return <OrbHero copy={copy} links={links} counts={counts} decode={decode} onNavigate={onNavigate} />;
   return (
     <section className="home-hero folio-hero" data-three3d-surface="hero" data-three3d-form="core">

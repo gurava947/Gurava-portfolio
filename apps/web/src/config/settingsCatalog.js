@@ -43,6 +43,9 @@ const preset = (id, label, options, extra) => ({ kind: "preset", id, label, opti
 // One layout wherever it fits. The other places go back to the standard one, or two layouts could be on at once.
 const layoutEverywhere = (id) => ({ ...DEFAULT_LAYOUT_SETTINGS, ...Object.fromEntries(getPatternAreas(id).map((area) => [area, id])) });
 
+// Drawn with a small picture of each option (settings/OptionSketch.jsx).
+const SKETCH = { look: "sketch" };
+
 /* ---------- Conditions ---------- */
 
 const OWN_COLOURS = { "experience.palette": ["custom"] };
@@ -156,7 +159,7 @@ const MOTION = {
           rise: ["Rise", "They come up from below"],
           unfold: ["Unfold", "They open from the top edge"],
           grow: ["Grow", "They grow from half their size"],
-        })),
+        }), SKETCH),
         choice("look.heroText", "The name on the home page", HERO_TEXT_STYLES, { menu: true }),
         choice("experience.page", "Between pages", named({
           depth: ["Depth", "The old page sinks, the new one comes forward"],
@@ -164,7 +167,7 @@ const MOTION = {
           wipe: ["Wipe", "The new page uncovers from the top"],
           iris: ["Iris", "The new page opens through a growing circle"],
           fade: ["Fade", "Pages blend"],
-        })),
+        }), SKETCH),
         choice("experience.pointer", "Mouse pointer", named({ glow: "Soft light", ring: "Ring", none: "None" })),
         range("experience.tilt", "Card tilt", RANGES.tilt, { unit: "°", hint: "How far every card leans towards the pointer" }),
       ],
@@ -248,7 +251,7 @@ const CARDS = {
           editorial: ["Editorial", "A list with fine lines"],
           poster: ["Poster", "Large pictures"],
           depth: ["3D shelf", "Leaning cards in one row"],
-        })),
+        }), SKETCH),
         choice("cardUI.shadowDepth", "Shadow", named({ none: "None", soft: "Soft", raised: "Raised", floating: "Floating" })),
         choice("cardUI.cardGap", "Space between cards", named({ compact: "Compact", cozy: "Cozy", spacious: "Spacious" })),
       ],
@@ -391,10 +394,24 @@ const AREA_NOTES = {
 
 const PAGES = {
   id: "pages",
-  label: "Page layouts",
+  label: "Menu and pages",
   icon: "pages",
   page: "/",
   groups: [
+    {
+      title: "On every page",
+      rows: [
+        choice("experience.menu", "Menu", named({
+          side: ["At the side", "A column of glass. Its icons grow under the pointer"],
+          top: ["On top", "One bar with words"],
+        }), { ...SKETCH, hint: "A phone keeps its bar at the bottom" }),
+        choice("experience.portrait", "Your photo", named({
+          dots: ["Made of dots", "Dots fly in and become the photo"],
+          plain: ["Plain", "The photo at once"],
+          off: ["Hidden", "Your initial in its place"],
+        }), { ...SKETCH, hint: "On the home page with Project lights, on the resume and in the menu" }),
+      ],
+    },
     {
       title: "Home page",
       rows: [
@@ -406,10 +423,14 @@ const PAGES = {
           ring: ["Turning ring", "The layers on a ring"],
           deck: ["Fanned deck", "The layers as a fan of cards"],
           shelves: ["Project shelves", "The first design of this site"],
-        })),
-        choice("experience.projects", "Projects", named({ deck: ["One deck", "Cards that open to the full width"], stack: ["One by one", "Each project pins while you scroll"] })),
+        }), SKETCH),
+        choice("experience.projects", "Projects", named({
+          ring: ["Turning ring", "Scrolling turns the cards around a column of light"],
+          deck: ["One deck", "Cards that open to the full width"],
+          stack: ["One by one", "Each project pins while you scroll"],
+        }), SKETCH),
         choice("look.featured", "Featured builds", FEATURED_STYLES),
-        choice("experience.results", "Certificates", named({ scores: ["Scores", "A list of courses with results"], cards: ["Cards", "Pictures of the certificates"] })),
+        choice("experience.results", "Certificates", named({ scores: ["Scores", "A list of courses with results"], cards: ["Cards", "Pictures of the certificates"] }), SKETCH),
         choice("experience.game", "Ball game", named({ on: "Show", off: "Hide" })),
       ],
     },
@@ -470,7 +491,8 @@ const LOADING = {
 
 export const SETTINGS_SECTIONS = [
   { id: "designs", label: "Designs", icon: "designs", page: "/", groups: [] },
-  COLOUR, LIGHT, MOTION, TYPE, CARDS, SHELVES, PAGES, RESUME, LOADING,
+  // What most people change comes first, the fine tuning after it.
+  COLOUR, PAGES, MOTION, LIGHT, TYPE, CARDS, SHELVES, RESUME, LOADING,
 ];
 
 /* ---------- Reading and changing a row ---------- */

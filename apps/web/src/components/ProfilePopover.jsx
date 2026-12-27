@@ -1,7 +1,9 @@
 import "../styles/profile-card.css";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import Icon from "@portfolio/ui/Icon";
+import photo from "../assets/profile/guravaiah-kukka.webp?no-inline";
 import { PORTFOLIO } from "../data/portfolio";
+import { ExperienceContext } from "../hooks/useAnimation";
 import { externalProfileUrl, PROFILE_STORAGE_KEY, profileLinkLabel, readSavedProfile } from "../utils/profile";
 
 const initials = (name) => (name || "").trim().split(/\s+/).filter(Boolean).map((word) => word[0].toUpperCase()).slice(0, 2).join("");
@@ -34,6 +36,7 @@ export default function ProfilePopover({
   counts,
   defaultProfile,
 }) {
+  const { portrait } = useContext(ExperienceContext);
   const [profile, setProfile] = useState(() => readSavedProfile(defaultProfile));
   const [draft, setDraft] = useState(profile);
   const [editing, setEditing] = useState(false);
@@ -137,7 +140,7 @@ export default function ProfilePopover({
   return (
     <section className="profile-popover" id="guravva-profile" role="dialog" aria-labelledby="guravva-profile-title" aria-describedby="profile-status">
       <button className="ui-round is-small profile-close" type="button" aria-label={copy.close} onClick={onClose}><Icon name="close" size={18} /></button>
-      {!editing && <span className="profile-picture" aria-hidden="true">{initials(profile.name)}</span>}
+      {!editing && <span className="profile-picture" aria-hidden="true">{portrait === "off" ? initials(profile.name) : <img src={photo} alt="" width="720" height="720" />}</span>}
       <div className="profile-heading">
         <h2 id="guravva-profile-title">{editing ? copy.editTitle : profile.name}</h2>
         <p>{editing ? "Your changes show only in this browser, until you close the tab." : PORTFOLIO.hero.role}</p>

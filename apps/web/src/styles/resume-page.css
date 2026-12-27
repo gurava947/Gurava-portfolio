@@ -25,6 +25,31 @@
   color: var(--theme-text);
 }
 
+/* The photo stands beside the name, on a phone in a smaller place. Its dots fly past the edge of the page. */
+.resume-hero {
+  overflow-x: clip;
+}
+
+.resume-hero .has-portrait {
+  grid-template-columns: minmax(0, 1fr) clamp(104px, 18vw, 230px);
+  gap: 14px clamp(16px, 5vw, 80px);
+}
+
+.resume-portrait {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+@media (max-width: 899.98px) {
+  .resume-portrait {
+    grid-row: 1;
+  }
+
+  .resume-hero .has-portrait .lab-hero-summary {
+    grid-column: 1 / -1;
+  }
+}
+
 .resume-summary {
   max-width: 62rem;
   margin: clamp(18px, 2.6vw, 30px) 0 0;
@@ -46,6 +71,13 @@
   margin: 0;
   color: var(--theme-muted-text);
   font-size: var(--text-2);
+}
+
+.resume-actions .ui-row {
+  width: auto;
+  padding: 0;
+  border: 0;
+  margin: 0;
 }
 
 .resume-contact {
@@ -231,6 +263,155 @@
   font-size: var(--text-2);
 }
 
+.resume-skill-list button.ui-chip {
+  cursor: pointer;
+}
+
+.resume-skill-list .ui-chip small {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.resume-section-body .resume-skill-hint {
+  min-height: 1.65em;
+  margin: 0 0 18px;
+}
+
+.resume-project-card {
+  transition: opacity var(--time-2) ease, border-color var(--time-2) ease;
+}
+
+.resume-project-card > ul {
+  display: grid;
+  gap: 6px;
+  padding-left: 1.1rem;
+  margin: 12px 0 0;
+}
+
+.resume-section-body .resume-project-card li {
+  font-size: var(--text-2);
+}
+
+/* A skill is chosen: its projects stand out, the words of the others stay readable. */
+.resume-project-card[data-uses="true"] {
+  border-color: var(--theme-primary);
+  box-shadow: 0 0 0 1px var(--theme-primary), var(--shadow-2);
+}
+
+.resume-project-card[data-uses="false"] {
+  opacity: 0.72;
+}
+
+/* ---------- A job post against the resume ---------- */
+
+.job-match {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 40px);
+}
+
+.job-match-ask {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.job-match-ask label {
+  color: var(--theme-text);
+  font-size: var(--text-3);
+  font-weight: 600;
+}
+
+.job-match-ask textarea {
+  width: 100%;
+  min-height: 220px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--theme-text) 48%, transparent);
+  border-radius: var(--radius-3);
+  background: var(--glass-solid);
+  color: var(--theme-text);
+  font: inherit;
+  font-size: var(--text-3);
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.job-match-ask textarea::placeholder {
+  color: var(--theme-muted-text);
+  opacity: 1;
+}
+
+.job-match-ask textarea:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.resume-section-body .job-match-ask p {
+  margin: 0;
+  font-size: var(--text-2);
+}
+
+.job-match-result {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.resume-section-body .job-match-sum strong {
+  color: var(--theme-text);
+  font-size: var(--text-6);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.job-match-bar {
+  overflow: hidden;
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: var(--glass-line);
+}
+
+.job-match-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--theme-primary);
+  transform-origin: 0 0;
+}
+
+.job-match-group {
+  display: grid;
+  gap: 8px;
+}
+
+.job-match-group h3 {
+  font-size: var(--text-3);
+}
+
+.job-match-group[data-result="have"] .ui-chip {
+  border-color: var(--good);
+}
+
+.job-match-group[data-result="missing"] .ui-chip {
+  border-style: dashed;
+}
+
+.job-match-pdf .ui-button {
+  margin-top: 6px;
+}
+
+@media (max-width: 767.98px) {
+  .job-match {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-anim~="progress"] .job-match-bar i {
+    transition: transform var(--time-3) var(--ease-out);
+  }
+}
+
 .resume-more {
   margin-top: 18px;
 }
@@ -357,10 +538,14 @@
   .page-back,
   .resume-actions,
   .resume-section-nav,
+  .resume-portrait,
   .resume-contact .ui-button,
   .resume-links,
   .resume-more,
   .resume-library-section,
+  .resume-skill-hint,
+  .resume-skill-list small,
+  #job-match,
   .resume-page .visually-hidden {
     display: none !important;
   }
@@ -387,6 +572,10 @@
   }
 
   .resume-page .page-head-grid {
+    display: block;
+  }
+
+  .resume-hero .has-portrait {
     display: block;
   }
 

@@ -11,8 +11,9 @@ const PHONE = { name: "phone", width: 390, height: 844, touch: true };
 const TABLET = { name: "tablet", width: 768, height: 1024, touch: true };
 const DESKTOP = { name: "desktop", width: 1440, height: 900 };
 
-// Each stop is the part of the page to bring to the middle of the screen; "top" is the page as it opens.
-const HOME = ["top", "#stack", "#about .folio-about-text", ".kinetic", ".folio-skills", "#projects", ".folio-accordion", "#experience .folio-timeline", ".library-map-discs", "#achievements", ".game-field", ".doorway", ".folio-contact"];
+// Each stop is the part of the page to bring to the middle of the screen; "top" is the page as it opens,
+// "press x" goes to the top and presses x, and "down n" scrolls n pixels further.
+const HOME = ["top", "#stack", "#about .folio-about-text", ".kinetic", ".folio-skills", "#projects", "down 900", "down 700", ".folio-accordion", "#experience .folio-timeline", ".library-map-discs", "#achievements", ".game-field", ".doorway", ".folio-contact"];
 const STOPS = [
   [PHONE, "/", HOME],
   [DESKTOP, "/", HOME],
@@ -21,15 +22,19 @@ const STOPS = [
   [DESKTOP, "/projects", ["top"]],
   [PHONE, "/projects/python-three-hashes", ["top"]],
   [DESKTOP, "/projects/responsive-color-palette", ["top"]],
-  [PHONE, "/resume", ["top"]],
-  [DESKTOP, "/resume", ["top"]],
+  [PHONE, "/resume", ["top", ".job-match"]],
+  [DESKTOP, "/resume", ["top", ".job-match", "press .site-menu-button"]],
   [PHONE, "/certificates/programming-foundations-with-python", ["top"]],
-  [PHONE, "/settings", ["top"]],
+  [PHONE, "/certificates", ["top"]],
+  [DESKTOP, "/certificates", ["top"]],
+  [PHONE, "/settings", ["top", "press .site-menu-button"]],
   [PHONE, "/settings?section=colour", ["top", ".settings-panel-rows"]],
   [DESKTOP, "/settings", ["top"]],
   [DESKTOP, "/settings?section=light", ["top"]],
+  [DESKTOP, "/settings?section=pages", ["top", ".settings-panel-rows"]],
+  [PHONE, "/settings?section=pages", ["top"]],
   [DESKTOP, "/settings?section=cards", ["top", ".settings-panel-rows"]],
-  [TABLET, "/", ["top", "#projects"]],
+  [TABLET, "/", ["top", "#projects", "down 900"]],
   [TABLET, "/projects", ["top"]],
   [TABLET, "/settings?section=type", ["top"]],
   [PHONE, "/no-such-page", ["top"]],
@@ -166,7 +171,17 @@ for (const [screen, path, stops] of STOPS) {
   if (screen.light) await page.getByRole("button", { name: /light/i }).first().click();
   await page.waitForTimeout(4500);
   for (const [index, stop] of stops.entries()) {
-    if (stop !== "top") {
+    if (stop.startsWith("press ")) {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await page.locator(stop.slice(6)).first().click();
+      await page.waitForTimeout(1500);
+    } else if (stop.startsWith("down ")) {
+      for (let left = Number(stop.slice(5)); left > 0; left -= 300) {
+        await page.mouse.wheel(0, Math.min(left, 300));
+        await page.waitForTimeout(140);
+      }
+      await page.waitForTimeout(1200);
+    } else if (stop !== "top") {
       const target = page.locator(stop).first();
       if (!(await target.count())) {
         console.log(`MISSING ${label} ${stop}`);
