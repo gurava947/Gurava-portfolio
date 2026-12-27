@@ -163,6 +163,15 @@ describe("Dialog", () => {
       expect(onClose).not.toHaveBeenCalled();
     });
 
+    // The browser reads this before any script runs, so a busy phone cannot scroll the page behind either.
+    it("tells the browser when there is nothing in it to scroll", () => {
+      const sheet = openSheet();
+      expect(sheet.dataset.fits).toBe("");
+      Object.defineProperties(sheet, { scrollHeight: { value: 1200 }, clientHeight: { value: 600 } });
+      act(() => { window.dispatchEvent(new Event("resize")); });
+      expect(sheet.dataset.fits).toBeUndefined();
+    });
+
     it("still scrolls its own long content, and is only pulled from the top of it", () => {
       const sheet = openSheet(<p>Many choices</p>);
       sheet.style.overflowY = "auto";

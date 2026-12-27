@@ -565,6 +565,11 @@ button.ui-chip:hover {
   overscroll-behavior: contain;
 }
 
+/* Nothing in it can scroll, so a finger on it must not scroll the page behind. Two fingers still zoom. */
+.ui-dialog[data-fits] {
+  touch-action: pinch-zoom;
+}
+
 .ui-dialog::backdrop {
   background: rgb(4 6 14 / 66%);
 }

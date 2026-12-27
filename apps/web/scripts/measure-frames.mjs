@@ -57,20 +57,36 @@ async function open(browser, { screen, path, slow, origin }) {
   return { context, page, session };
 }
 
-// Four seconds of steady scrolling, after a first short one that wakes up whatever waits for use.
-async function scroll({ page, session }, screen) {
-  const speed = 1000;
-  const gesture = (distance) => session.send("Input.synthesizeScrollGesture", {
-    x: Math.round(screen.width / 2),
-    y: Math.round(screen.height / 2),
-    yDistance: -distance,
-    speed,
-    preventFling: true,
-    gestureSourceType: screen.touch ? "touch" : "mouse",
-  });
-  await gesture(300);
+// Scrolls for this long with a real finger or a real wheel. The browser's own "scroll gesture" command does
+// nothing in a test browser without a window, which is why the distance is checked at the end.
+async function travel({ page, session }, screen, ms) {
+  const x = Math.round(screen.width / 2);
+  const until = Date.now() + ms;
+  if (!screen.touch) {
+    while (Date.now() < until) {
+      await session.send("Input.dispatchMouseEvent", { type: "mouseWheel", x, y: Math.round(screen.height / 2), deltaX: 0, deltaY: 60 });
+      await page.waitForTimeout(50);
+    }
+    return;
+  }
+  const touch = (type, y) => session.send("Input.dispatchTouchEvent", { type, touchPoints: y === undefined ? [] : [{ x, y }] });
+  const low = Math.round(screen.height * 0.8);
+  while (Date.now() < until) {
+    await touch("touchStart", low);
+    for (let i = 1; i <= 30 && Date.now() < until; i += 1) {
+      await touch("touchMove", low - i * 16);
+      await page.waitForTimeout(12);
+    }
+    await touch("touchEnd");
+  }
+}
+
+// Four seconds of scrolling, after a first short one that wakes up whatever waits for use.
+async function scroll(opened, screen) {
+  const { page } = opened;
+  await travel(opened, screen, 400);
   await page.waitForTimeout(2500);
-  await page.evaluate(() => {
+  const from = await page.evaluate(() => {
     window.frameTimes = [];
     let last = 0;
     const tick = (now) => {
@@ -79,17 +95,19 @@ async function scroll({ page, session }, screen) {
       window.frameLoop = window.requestAnimationFrame(tick);
     };
     window.frameLoop = window.requestAnimationFrame(tick);
+    return window.scrollY;
   });
-  const from = await page.evaluate(() => window.scrollY);
-  await gesture((speed * MEASURED_MS) / 1000);
-  const travelled = (await page.evaluate(() => window.scrollY)) - from;
-  if (travelled < 500) say(`WARNING: the page moved only ${Math.round(travelled)} px, so these frames are not scrolling`);
-  return page.evaluate(() => {
+  await travel(opened, screen, MEASURED_MS);
+  const [times, to] = await page.evaluate(() => {
     window.cancelAnimationFrame(window.frameLoop);
-    return window.frameTimes;
+    return [window.frameTimes, window.scrollY];
   });
+  if (to - from < 1000) say(`WARNING: the page moved only ${Math.round(to - from)} px, so these frames are not scrolling`);
+  else if (!distances.has(screen.name)) distances.set(screen.name, Math.round(to - from));
+  return times;
 }
 
+const distances = new Map();
 const nameOf = ({ screen, path, slow, label }) => `${label}: ${screen.name} ${path}${slow > 1 ? `, processor ${slow}x slower` : ""}`;
 const ALL = CASES.flatMap((item) => BUILDS.map((build) => ({ ...item, ...build })));
 
@@ -323,4 +341,5 @@ await reach();
 await work();
 await recolor();
 await answer();
+say(`\nScrolled in the measured ${MEASURED_MS / 1000} seconds: ${[...distances].map(([name, px]) => `${name} ${px} px`).join(", ")}`);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n`);

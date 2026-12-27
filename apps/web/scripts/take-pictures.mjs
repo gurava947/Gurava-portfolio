@@ -133,12 +133,22 @@ function report(page, name) {
   await print(page, "moment-flying");
   await page.waitForTimeout(2500);
   await print(page, "moment-next");
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.waitForTimeout(3000);
   await page.locator(".site-menu-button").tap();
   await print(page, "moment-menu-1");
   await page.waitForTimeout(900);
   await print(page, "moment-menu-2");
+  const sheet = () => page.evaluate(() => {
+    const node = document.querySelector("dialog[open]");
+    return node ? `open, ${node.scrollHeight - node.clientHeight} px too long, touch-action ${getComputedStyle(node).touchAction}` : "closed";
+  });
+  console.log(`STATE moment: menu ${await sheet()}`);
+  await swipe(300);
+  console.log(`STATE moment: menu ${await sheet()}`);
+  await swipe(-200);
+  await page.waitForTimeout(1200);
+  console.log(`STATE moment: menu ${await sheet()}`);
   await context.close();
 }
 

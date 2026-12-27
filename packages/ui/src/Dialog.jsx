@@ -55,9 +55,21 @@ function holdPage(sheet, close) {
   const onWheel = (event) => {
     if (!event.ctrlKey && !canScroll(event.target, sheet, Math.sign(event.deltaY))) event.preventDefault();
   };
+  // The browser itself holds a sheet with nothing to scroll (controls.css). It decides that before the
+  // listeners above get their turn, which on a busy phone is too late.
+  const fit = () => sheet.toggleAttribute("data-fits", sheet.scrollHeight - sheet.clientHeight < 2);
+  const size = window.ResizeObserver && new ResizeObserver(fit);
+  size?.observe(sheet);
+  if (sheet.firstElementChild) size?.observe(sheet.firstElementChild);
+  window.addEventListener("resize", fit);
+  fit();
   const listeners = { touchstart: onStart, touchmove: onMove, touchend: onEnd, touchcancel: onEnd, wheel: onWheel };
   Object.entries(listeners).forEach(([type, run]) => sheet.addEventListener(type, run, { passive: false }));
-  return () => Object.entries(listeners).forEach(([type, run]) => sheet.removeEventListener(type, run));
+  return () => {
+    size?.disconnect();
+    window.removeEventListener("resize", fit);
+    Object.entries(listeners).forEach(([type, run]) => sheet.removeEventListener(type, run));
+  };
 }
 
 // A window over the page. It rises tilted and lies flat; on a phone it is a sheet that can be pulled down.

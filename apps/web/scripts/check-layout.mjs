@@ -365,7 +365,7 @@ async function journey(screen, slow) {
   });
   if (screen.width < 768) {
     await step("the menu holds the page still, and a pull closes it", async () => {
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
       await page.waitForTimeout(500);
       await press(page.locator(".site-menu-button"));
       await page.locator("dialog[open]").waitFor({ timeout: 3000 });
@@ -384,12 +384,15 @@ async function journey(screen, slow) {
         await page.waitForTimeout(60);
         await touch("touchEnd");
       };
+      const place = () => page.evaluate(() => Math.round(window.scrollY));
+      const before = await place();
       await swipe(-300);
-      expect((await page.evaluate(() => window.scrollY)) === 0, "the page behind the menu scrolled");
+      const after = await place();
+      expect(after === before, `the page behind the menu scrolled from ${before} to ${after}`);
       expect(await page.evaluate(() => Boolean(document.querySelector("dialog[open]"))), "a swipe up closed the menu");
       await swipe(260);
       await page.waitForFunction(() => !document.querySelector("dialog"), null, { timeout: 3000 });
-      expect((await page.evaluate(() => window.scrollY)) === 0, "the page moved while the menu closed");
+      expect((await place()) === before, `the page moved from ${before} to ${await place()} while the menu closed`);
     });
   }
   await step("the menu opens Projects", async () => {
