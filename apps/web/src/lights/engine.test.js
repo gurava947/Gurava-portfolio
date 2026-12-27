@@ -6,15 +6,20 @@ const boxOf = (left, top, width, height) => () => ({ left, top, width, height, r
 
 let turn;
 let drawn;
+let shone;
 
 beforeEach(() => {
   drawn = [];
+  shone = [];
   const context = {
     createRadialGradient: () => ({ addColorStop: () => {} }),
     fillRect: () => {},
     setTransform: () => {},
-    clearRect: () => { drawn = []; },
-    drawImage: (_, x, y, size) => drawn.push([x + size / 2, y + size / 2]),
+    clearRect: () => { drawn = []; shone = []; },
+    drawImage(_, x, y, size) {
+      drawn.push([x + size / 2, y + size / 2]);
+      shone.push(this.globalAlpha);
+    },
   };
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation((kind) => (kind === "2d" ? context : null));
   vi.stubGlobal("requestAnimationFrame", (task) => { turn = task; return 1; });
@@ -65,6 +70,36 @@ describe("the lights engine", () => {
     name.getBoundingClientRect = boxOf(100, -60, 400, 200);
     run(now, 3, 60);
     expect(name.hasAttribute("data-lit")).toBe(false);
+    lights.dispose();
+  });
+
+  it("stands still while a window covers the page", () => {
+    const lights = start();
+    let now = run(1000, 1, 60);
+    document.body.insertAdjacentHTML("beforeend", "<dialog open></dialog>");
+    const before = drawn;
+    now = run(now, 1, 60);
+    expect(drawn).toBe(before);
+    document.querySelector("dialog").remove();
+    run(now, 0.1, 60);
+    expect(drawn).not.toBe(before);
+    lights.dispose();
+  });
+
+  it("dims the lights that fly over the words of a phone, until they have arrived", () => {
+    vi.stubGlobal("innerWidth", 390);
+    document.querySelector("h1").getBoundingClientRect = boxOf(10, 200, 370, 120);
+    document.querySelector("span").getBoundingClientRect = boxOf(10, 200, 370, 100);
+    const lights = start();
+    let now = run(1000, 4, 60);
+    const average = () => shone.reduce((sum, value) => sum + value, 0) / shone.length;
+    const arrived = average();
+    // The next place is far down the page, with the words in between.
+    document.querySelector("h1").getBoundingClientRect = boxOf(10, 700, 370, 120);
+    now = run(now, 0.25, 60);
+    expect(average()).toBeLessThan(arrived * 0.7);
+    run(now, 4, 60);
+    expect(average()).toBeGreaterThan(arrived * 0.9);
     lights.dispose();
   });
 
@@ -213,5 +248,10 @@ describe("the lights engine", () => {
     expect(lights.tap(x, y).project.route).toMatch(/^\/projects\/p\d+$/);
     expect(lights.tap(900, 700)).toBeNull();
     lights.dispose();
+  });
+
+  // The page can drop the canvas while this file is still on its way.
+  it("does nothing when its canvas is already gone", () => {
+    expect(createLights({ canvas: null, projects: [{ route: "/projects/p1" }], readColors: () => ({ dark: true, tones: [] }) })).toBeNull();
   });
 });

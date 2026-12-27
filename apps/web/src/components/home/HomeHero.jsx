@@ -14,9 +14,10 @@ const ParticleForm = lazy(() => import("../motion/ParticleForm"));
 
 // One word of the name, moving the way Settings says. "Decode" draws signs over the letters; every other
 // style is a rule for .hero-word in site-look.css.
-function NameWord({ text, index = 0, decode }) {
-  if (!decode) return <HeroWords text={text} offset={index} />;
-  return <span className="hero-word" style={{ "--word-index": index }}><Decode text={text} /></span>;
+// `exact` is a word without the space after it, for lines that are measured (lights/engine.js).
+function NameWord({ text, index = 0, decode, exact = false }) {
+  if (!decode && !exact) return <HeroWords text={text} offset={index} />;
+  return <span className="hero-word" style={{ "--word-index": index }}>{decode ? <Decode text={text} /> : text}</span>;
 }
 
 function HeroTitle({ name: [firstName, lastName], decode }) {
@@ -104,7 +105,7 @@ function LightsHero({ copy, links, counts, decode, onNavigate }) {
             {copy.name.map((word, index) => (
               <Fragment key={word}>
                 {index > 0 && " "}
-                <span className="lights-line" data-lights-line><NameWord text={word} index={index} decode={decode} /></span>
+                <span className="lights-line" data-lights-line><NameWord text={word} index={index} decode={decode} exact /></span>
               </Fragment>
             ))}
           </h1>

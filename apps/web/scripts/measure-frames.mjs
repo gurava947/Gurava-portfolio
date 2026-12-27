@@ -57,20 +57,36 @@ async function open(browser, { screen, path, slow, origin }) {
   return { context, page, session };
 }
 
-// Four seconds of steady scrolling, after a first short one that wakes up whatever waits for use.
-async function scroll({ page, session }, screen) {
-  const speed = 1000;
-  const gesture = (distance) => session.send("Input.synthesizeScrollGesture", {
-    x: Math.round(screen.width / 2),
-    y: Math.round(screen.height / 2),
-    yDistance: -distance,
-    speed,
-    preventFling: true,
-    gestureSourceType: screen.touch ? "touch" : "mouse",
-  });
-  await gesture(300);
+// Scrolls for this long with a real finger or a real wheel. The browser's own "scroll gesture" command does
+// nothing in a test browser without a window, which is why the distance is checked at the end.
+async function travel({ page, session }, screen, ms) {
+  const x = Math.round(screen.width / 2);
+  const until = Date.now() + ms;
+  if (!screen.touch) {
+    while (Date.now() < until) {
+      await session.send("Input.dispatchMouseEvent", { type: "mouseWheel", x, y: Math.round(screen.height / 2), deltaX: 0, deltaY: 60 });
+      await page.waitForTimeout(50);
+    }
+    return;
+  }
+  const touch = (type, y) => session.send("Input.dispatchTouchEvent", { type, touchPoints: y === undefined ? [] : [{ x, y }] });
+  const low = Math.round(screen.height * 0.8);
+  while (Date.now() < until) {
+    await touch("touchStart", low);
+    for (let i = 1; i <= 30 && Date.now() < until; i += 1) {
+      await touch("touchMove", low - i * 16);
+      await page.waitForTimeout(12);
+    }
+    await touch("touchEnd");
+  }
+}
+
+// Four seconds of scrolling, after a first short one that wakes up whatever waits for use.
+async function scroll(opened, screen) {
+  const { page } = opened;
+  await travel(opened, screen, 400);
   await page.waitForTimeout(2500);
-  await page.evaluate(() => {
+  const from = await page.evaluate(() => {
     window.frameTimes = [];
     let last = 0;
     const tick = (now) => {
@@ -79,14 +95,19 @@ async function scroll({ page, session }, screen) {
       window.frameLoop = window.requestAnimationFrame(tick);
     };
     window.frameLoop = window.requestAnimationFrame(tick);
+    return window.scrollY;
   });
-  await gesture((speed * MEASURED_MS) / 1000);
-  return page.evaluate(() => {
+  await travel(opened, screen, MEASURED_MS);
+  const [times, to] = await page.evaluate(() => {
     window.cancelAnimationFrame(window.frameLoop);
-    return window.frameTimes;
+    return [window.frameTimes, window.scrollY];
   });
+  if (to - from < 1000) say(`WARNING: the page moved only ${Math.round(to - from)} px, so these frames are not scrolling`);
+  else if (!distances.has(screen.name)) distances.set(screen.name, Math.round(to - from));
+  return times;
 }
 
+const distances = new Map();
 const nameOf = ({ screen, path, slow, label }) => `${label}: ${screen.name} ${path}${slow > 1 ? `, processor ${slow}x slower` : ""}`;
 const ALL = CASES.flatMap((item) => BUILDS.map((build) => ({ ...item, ...build })));
 
@@ -212,6 +233,7 @@ async function answer() {
   const browser = await chromium.launch({ channel: "chrome" });
   const items = ALL.filter(({ path }) => path === "/");
   const rounds = new Map(items.map((item) => [nameOf(item), [[], [], []]]));
+  const busy = [];
   for (let round = 0; round < 5; round += 1) {
     for (const item of items) {
       const opened = await open(browser, item);
@@ -221,6 +243,14 @@ async function answer() {
         new PerformanceObserver((list) => list.getEntries().forEach((entry) => {
           if (entry.interactionId) window.taps.push([entry.interactionId, entry.duration]);
         })).observe({ type: "event", durationThreshold: 16 });
+        // What kept the page busy around the first tap, by script.
+        window.busy = [];
+        try {
+          new PerformanceObserver((list) => list.getEntries().forEach((frame) => {
+            const scripts = frame.scripts.map((script) => `${script.sourceURL.split("/").pop()} ${script.sourceFunctionName || script.invoker} ${Math.round(script.duration)}`);
+            window.busy.push(`${Math.round(frame.duration)} ms (styles and layout ${Math.round(frame.startTime + frame.duration - (frame.styleAndLayoutStart || frame.startTime + frame.duration))}): ${scripts.join(", ") || "no script"}`);
+          })).observe({ type: "long-animation-frame" });
+        } catch { /* An older browser. */ }
       });
       const button = page.locator(".theme-toggle").first();
       const tap = () => (item.screen.touch ? button.tap() : button.click());
@@ -236,6 +266,7 @@ async function answer() {
       const [first, later, pair] = rounds.get(nameOf(item));
       await tap();
       first.push((await waits()).at(-1) ?? 0);
+      if (round === 0) busy.push(`- ${nameOf(item)}: ${(await page.evaluate(() => window.busy.splice(0))).slice(0, 5).join("; ") || "nothing over 50 ms"}`);
       await tap();
       later.push((await waits()).at(-1) ?? 0);
       const theme = await page.evaluate(() => document.documentElement.dataset.theme);
@@ -254,10 +285,61 @@ async function answer() {
     });
     say(`| ${name} | ${cells.join(" | ")} |`);
   });
+  say("\nLong frames after the first tap, first round:");
+  busy.forEach((line) => say(line));
 }
 
+// The menu of a phone: how long after the tap its sheet stands still, and the longest wait between two frames
+// on the way there. The page behind it is long, so this is where a window can make a phone stop.
+async function menu() {
+  say("\n## From a tap on the phone's menu button until the menu stands still, in ms (middle of five rounds, least to most)");
+  say("| page | menu ready | longest wait between frames | styles | layout | paint |");
+  say("|---|---|---|---|---|---|");
+  const browser = await chromium.launch({ channel: "chrome" });
+  const items = ALL.filter(({ path, screen }) => path === "/" && screen.touch);
+  const rounds = new Map(items.map((item) => [nameOf(item), [[], [], [], [], []]]));
+  for (let round = 0; round < 5; round += 1) {
+    for (const item of items) {
+      const opened = await open(browser, item);
+      const { page } = opened;
+      await page.waitForTimeout(2500);
+      await browser.startTracing(page, { categories: ["devtools.timeline"] });
+      const times = await page.evaluate(() => new Promise((done) => {
+        const from = performance.now();
+        let last = from;
+        let longest = 0;
+        const turn = () => {
+          const now = performance.now();
+          longest = Math.max(longest, now - last);
+          last = now;
+          const sheet = document.querySelector("dialog[open]");
+          const moving = !sheet || getComputedStyle(sheet).transform !== "none" || getComputedStyle(sheet).opacity !== "1";
+          if (moving && now - from < 8000) requestAnimationFrame(turn);
+          else done([now - from, longest]);
+        };
+        document.querySelector(".site-menu-button").click();
+        requestAnimationFrame(turn);
+      }));
+      const { traceEvents } = JSON.parse((await browser.stopTracing()).toString());
+      const spent = (name) => traceEvents.reduce((sum, event) => (event.ph === "X" && event.name === name ? sum + event.dur / 1000 : sum), 0);
+      [...times, spent("UpdateLayoutTree"), spent("Layout"), spent("Paint")].forEach((value, i) => rounds.get(nameOf(item))[i].push(value));
+      await opened.context.close();
+    }
+  }
+  await browser.close();
+  rounds.forEach((columns, name) => {
+    const cells = columns.map((all) => {
+      all.sort((a, b) => a - b);
+      return `${all[2].toFixed(0)} (${all[0].toFixed(0)} to ${all.at(-1).toFixed(0)})`;
+    });
+    say(`| ${name} | ${cells.join(" | ")} |`);
+  });
+}
+
+await menu();
 await reach();
 await work();
 await recolor();
 await answer();
+say(`\nScrolled in the measured ${MEASURED_MS / 1000} seconds: ${[...distances].map(([name, px]) => `${name} ${px} px`).join(", ")}`);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n`);

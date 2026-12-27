@@ -6,7 +6,7 @@
 import { createFrameGovernor } from "../utils/frameGovernor";
 import { buildFormation, isReady, mixOrder } from "./formations";
 import { createPainter, PER_SPOT } from "./painter";
-import { createStrands, leaving, slant, strandsEvery } from "./strands";
+import { createStrands, isNarrow, leaving, slant, strandsEvery } from "./strands";
 
 // Pixels per CSS pixel. The picture gets coarser when the screen has to wait for it (frameGovernor.js).
 // The lights are soft, so more than one and a half pixels cost time without looking any sharper.
@@ -21,6 +21,13 @@ const CHOOSE_INTERVAL = 90;
 const PUSH_RADIUS = 96;
 const NEAR = 24;
 const LENS = 900;
+// On a phone the lights cross the words on their way. This far from its place, in pixels, a light is as
+// dim as the sky behind the words, and it brightens as it arrives.
+const FAR = 110;
+const DIM = 0.16;
+// The printed name steps back when the lights are this near, and returns when they have left by this share.
+const WRITTEN = 60;
+const LEFT = 0.12;
 
 const TONES = { python: 0, responsive: 1, static: 2 };
 
@@ -53,7 +60,8 @@ function describe(node, box, members, projects) {
 
 export function createLights({ canvas, projects, readColors, picked, onHover, amount = 1, pace = 1, strands: strandsOn = false }) {
   const count = projects.length;
-  const painter = count ? createPainter(canvas) : null;
+  // The canvas may be gone by the time this file has loaded.
+  const painter = count && canvas ? createPainter(canvas) : null;
   if (!painter) return null;
 
   const x = new Float32Array(count);
@@ -96,6 +104,12 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
   let plainer = 0;
   const pointer = { x: -999, y: -999, on: false, mouse: false };
   const root = document.documentElement;
+  // Kept up to date by the browser. While one of them is open the lights behind it wait.
+  const windows = document.getElementsByTagName("dialog");
+  const covered = () => {
+    for (let i = 0; i < windows.length; i += 1) if (windows[i].open) return true;
+    return false;
+  };
 
   // Marks the name once the lights have written it, so the printed one can step back (lights.css).
   const setLit = (node) => {
@@ -203,6 +217,12 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
 
   const step = (now) => {
     frame = window.requestAnimationFrame(step);
+    if (covered()) {
+      turned = 0;
+      last = 0;
+      busyUntil = now + 900;
+      return;
+    }
     if (turned) governor.sample(now - turned);
     turned = now;
     if (now < busyUntil || pointer.on || now - last >= CALM_INTERVAL) draw(now);
@@ -244,6 +264,7 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
     let off = 0;
     let nearest = -1;
     let closest = NEAR;
+    const narrow = isNarrow(width);
     const away = box && threaded(active) === "name" ? leaving(box) : 0;
     const water = box && formation.water ? box.top + formation.water : 0;
 
@@ -276,6 +297,10 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
         goalY = box.top + (spin ? cy + (py - cy) * near : py);
         goalSize = formation.size * near;
         goalAlpha = spin ? 0.35 + 0.55 * Math.min(1, Math.max(0, near - 0.6)) : 1;
+        if (narrow) {
+          const distance = Math.abs(goalX - x[i]) + Math.abs(goalY - y[i] + moved);
+          goalAlpha *= Math.max(DIM, 1 - Math.max(away * 3, (distance - NEAR) / FAR));
+        }
         y[i] -= moved;
       } else {
         // At rest they are the night sky of the page: the near ones pass quicker than the far ones.
@@ -321,7 +346,8 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
         x[i] += vx[i] * delta;
         y[i] += vy[i] * delta;
       }
-      const ease = Math.min(1, elapsed * 5);
+      // Dimming is quicker than brightening: the words must be readable before the lights cross them.
+      const ease = Math.min(1, elapsed * (goalAlpha < alpha[i] ? 12 : 5));
       size[i] += (goalSize - size[i]) * ease;
       alpha[i] += (goalAlpha - alpha[i]) * ease;
       if (i % 8 === 0) off += Math.min(200, Math.abs(goalX - x[i]) + Math.abs(goalY - y[i]));
@@ -348,17 +374,17 @@ export function createLights({ canvas, projects, readColors, picked, onHover, am
     const settled = off / Math.ceil(count / 8);
     const every = strandsEvery(governor.level, width);
     let threads = null;
-    if (strands && every) {
-      if (strands.step(box ? threaded(active) : "", elapsed / pace)) busyUntil = Math.max(busyUntil, now + 120);
-      threads = strands.build({ spots: ends, box, every, time: time / pace });
+    if (strands) {
+      if (strands.step(box ? threaded(active) : "", elapsed / pace, every)) busyUntil = Math.max(busyUntil, now + 120);
+      threads = strands.build({ spots: ends, box, narrow, time: time / pace });
       // They sway and carry light, so they are drawn on every frame while they can be seen.
       if (threads) busyUntil = Math.max(busyUntil, now + 120);
     }
     painter.paint(spots, seen, threads);
 
     if (box && active.dataset.lights === "name") {
-      if (away > 0.3) setLit(null);
-      else if (settled < 26) setLit(active);
+      if (away > LEFT) setLit(null);
+      else if (settled < WRITTEN) setLit(active);
     }
     if (pointer.mouse) hover(nearest);
     // A shape that keeps moving is drawn on every frame the screen shows. The sky at rest is not.

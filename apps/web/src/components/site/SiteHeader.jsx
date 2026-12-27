@@ -1,16 +1,18 @@
 import { Suspense, lazy, startTransition, useEffect, useRef, useState } from "react";
 import Icon from "@portfolio/ui/Icon";
-import { afterNextPaint, animates } from "@portfolio/ui/motion";
+import { afterNextPaint, animates, whenIdle } from "@portfolio/ui/motion";
 import { useSlidingPill } from "@portfolio/ui/slidingPill";
 import { SITE_LINKS } from "../../config/siteLinks";
 import { PORTFOLIO } from "../../data/portfolio";
 
 const ProfilePopover = lazy(() => import("../ProfilePopover"));
-const SiteMenu = lazy(() => import("./SiteMenu"));
+const loadMenu = () => import("./SiteMenu");
+const SiteMenu = lazy(loadMenu);
 
 const NAME = PORTFOLIO.hero.name.join(" ");
 // How far from the pointer an icon still grows, in pixels.
 const REACH = 110;
+const MENU_AFTER_MS = 5000;
 
 // Icons grow as the pointer comes near, like a dock. The places are measured once per visit.
 function useDock() {
@@ -115,6 +117,18 @@ export default function SiteHeader({ active = "", site, profile, collections, co
   const dock = useDock();
   useShortcuts(onNavigate);
 
+  // Fetched ahead on a phone, so the first tap on the button does not wait for the connection. The first
+  // seconds belong to the page itself, and a tap in them must not wait for this.
+  useEffect(() => {
+    if (!window.matchMedia?.("(max-width: 767.98px)").matches) return undefined;
+    let cancel = () => {};
+    const later = window.setTimeout(() => { cancel = whenIdle(loadMenu); }, MENU_AFTER_MS);
+    return () => {
+      window.clearTimeout(later);
+      cancel();
+    };
+  }, []);
+
   const closeProfile = () => {
     setProfileOpen(false);
     profileButton.current?.focus();
@@ -182,7 +196,7 @@ export default function SiteHeader({ active = "", site, profile, collections, co
         <div className="site-tools">
           <ThemeSwitch mode={mode} onChange={onMode} copy={site.navigation} />
           {profile.email && <a className="ui-button is-small site-contact" href={`mailto:${profile.email}`}>{site.navigation.contactLabel}</a>}
-          <button type="button" className="ui-round site-menu-button" aria-haspopup="dialog" aria-label="Open menu" onClick={() => setMenuOpen(true)}>
+          <button type="button" className="ui-round site-menu-button" aria-haspopup="dialog" aria-label="Open menu" onPointerDown={loadMenu} onClick={() => setMenuOpen(true)}>
             <Icon name="menu" />
           </button>
         </div>

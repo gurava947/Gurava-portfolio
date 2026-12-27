@@ -363,6 +363,48 @@ async function journey(screen, slow) {
     await page.waitForFunction(() => !document.querySelector("dialog[open]"), null, { timeout: 3000 });
     expect(await page.evaluate(() => document.activeElement?.textContent.includes("How it works") || document.activeElement?.getAttribute("aria-label")?.includes("How it works")), "focus did not return");
   });
+  if (screen.width < 768) {
+    await step("the menu holds the page still, and a pull closes it", async () => {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await page.waitForTimeout(500);
+      await press(page.locator(".site-menu-button"));
+      await page.locator("dialog[open]").waitFor({ timeout: 3000 });
+      await page.waitForTimeout(900);
+      const session = await context.newCDPSession(page);
+      // One real finger, moved in steps. It rests before it lifts, so nothing runs on.
+      const swipe = async (distance) => {
+        const x = Math.round(screen.width / 2);
+        const from = Math.round(screen.height * 0.6);
+        const touch = (type, y) => session.send("Input.dispatchTouchEvent", { type, touchPoints: y === undefined ? [] : [{ x, y }] });
+        await touch("touchStart", from);
+        for (let i = 1; i <= 10; i += 1) {
+          await touch("touchMove", from + (distance * i) / 10);
+          await page.waitForTimeout(16);
+        }
+        await page.waitForTimeout(60);
+        await touch("touchEnd");
+      };
+      const place = () => page.evaluate(() => Math.round(window.scrollY));
+      const before = await place();
+      await swipe(-300);
+      const after = await place();
+      expect(after === before, `the page behind the menu scrolled from ${before} to ${after}`);
+      expect(await page.evaluate(() => Boolean(document.querySelector("dialog[open]"))), "a swipe up closed the menu");
+      await swipe(260);
+      await page.waitForFunction(() => !document.querySelector("dialog"), null, { timeout: 3000 });
+      expect((await place()) === before, `the page moved from ${before} to ${await place()} while the menu closed`);
+    });
+    await step("a finger on a link in the menu opens that page", async () => {
+      await press(page.locator(".site-menu-button"));
+      const link = page.locator('dialog[open] a[href="/resume"]').first();
+      await link.waitFor({ timeout: 3000 });
+      await page.waitForTimeout(900);
+      await link.tap({ timeout: 3000 });
+      await page.waitForURL("**/resume", { timeout: 5000 });
+      await page.goBack();
+      await page.waitForURL((url) => url.pathname === "/", { timeout: 5000 });
+    });
+  }
   await step("the menu opens Projects", async () => {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(500);

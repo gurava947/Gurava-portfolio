@@ -69,7 +69,7 @@
   background-image: radial-gradient(80px circle at var(--shine-x, -200px) var(--shine-y, 0), rgb(255 255 255 / 18%), transparent);
 }
 
-/* The main button has light running round its rim: the brightest thing on the screen after the name. */
+/* The main button has light along its rim: the brightest thing on the screen after the name. */
 .ui-button.is-primary {
   border-color: transparent;
   background: var(--theme-primary);
@@ -88,6 +88,13 @@
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   opacity: 0.75;
   pointer-events: none;
+}
+
+/* Without a mouse to move over it, the light on one side of a small button looks like a printing fault. */
+@media (hover: none) {
+  .ui-button.is-primary::after {
+    content: none;
+  }
 }
 
 .ui-button.is-primary:hover {
@@ -556,6 +563,13 @@ button.ui-chip:hover {
   box-shadow: var(--shadow-4), var(--glass-edge);
   color: var(--theme-text);
   overscroll-behavior: contain;
+  /* It may open inside a part that lets touches through, like the header. */
+  pointer-events: auto;
+}
+
+/* Nothing in it can scroll, so a finger on it must not scroll the page behind. Two fingers still zoom. */
+.ui-dialog[data-fits] {
+  touch-action: pinch-zoom;
 }
 
 .ui-dialog::backdrop {
@@ -609,6 +623,8 @@ button.ui-chip:hover {
     border-width: 1px 0 0;
     border-radius: calc(var(--radius-4) + 6px) calc(var(--radius-4) + 6px) 0 0;
     margin: auto 0 0;
+    /* The sheet goes on under the edge of the screen, for the moment the phone's own bars slide away. */
+    box-shadow: 0 90px 0 var(--glass-solid), var(--glass-edge);
   }
 
   .ui-dialog-body {
@@ -618,7 +634,6 @@ button.ui-chip:hover {
   .ui-dialog-head {
     position: relative;
     padding-top: 12px;
-    touch-action: none;
   }
 
   /* The handle to pull it down by. */
@@ -743,6 +758,19 @@ button.ui-chip:hover {
   opacity: 0;
 }
 
+.ui-decode-play [data-sign] {
+  position: relative;
+  visibility: hidden;
+}
+
+.ui-decode-play [data-sign]::after {
+  position: absolute;
+  left: 50%;
+  visibility: visible;
+  content: attr(data-sign);
+  translate: -50% 0;
+}
+
 /* ---------- Movement. Each block follows its own switch in Settings ---------- */
 
 /* A button that comes out of a dot. --step is its turn. */
@@ -791,6 +819,33 @@ button.ui-chip:hover {
     :root[data-anim~="modal"] .ui-dialog[open] {
       opacity: 0;
       transform: perspective(1100px) translateY(70px) rotateX(calc(var(--exp-amount, 1) * 16deg));
+    }
+  }
+
+  /* A phone's sheet comes up from the edge of the screen, solid all the way. Tilting it, or letting the page
+     shine through, cost a real phone more than a second and laid two texts over each other. */
+  @media (max-width: 767.98px) {
+    :root[data-anim~="modal"] .ui-dialog {
+      opacity: 1;
+      transform: translateY(102%);
+      transition: transform var(--time-1) ease-in, display var(--time-1) allow-discrete, overlay var(--time-1) allow-discrete;
+    }
+
+    :root[data-anim~="modal"] .ui-dialog[open] {
+      transform: none;
+      transition: transform var(--time-2) var(--ease-out), display var(--time-2) allow-discrete, overlay var(--time-2) allow-discrete;
+    }
+
+    /* Under a finger it moves with the finger, not after it. */
+    :root[data-anim~="modal"] .ui-dialog[data-pulled] {
+      transition: none;
+    }
+
+    @starting-style {
+      :root[data-anim~="modal"] .ui-dialog[open] {
+        opacity: 1;
+        transform: translateY(102%);
+      }
     }
   }
 

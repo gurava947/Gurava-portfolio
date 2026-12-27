@@ -100,6 +100,58 @@ function report(page, name) {
   await context.close();
 }
 
+// What a visitor's own recording showed on 2026-12-27: the first moment of a second visit, the first turn of
+// a scroll, and the menu while it opens. A slow processor stretches them enough to be seen.
+{
+  const context = await open(PHONE);
+  await context.addInitScript(() => sessionStorage.setItem("portfolio-intro-seen", "1"));
+  const page = await context.newPage();
+  report(page, "moments");
+  const session = await context.newCDPSession(page);
+  await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  // One finger, moved in steps. It rests before it lifts, so the page does not run on.
+  const swipe = async (distance) => {
+    const touch = (type, y) => session.send("Input.dispatchTouchEvent", { type, touchPoints: y === undefined ? [] : [{ x: 195, y }] });
+    await touch("touchStart", 600);
+    for (let i = 1; i <= 10; i += 1) {
+      await touch("touchMove", 600 - (distance * i) / 10);
+      await page.waitForTimeout(16);
+    }
+    await page.waitForTimeout(60);
+    await touch("touchEnd");
+    console.log(`STATE moment: a swipe of ${distance} left the page at ${await page.evaluate(() => Math.round(window.scrollY))}`);
+  };
+  await page.goto(`${origin}/`, { waitUntil: "commit" });
+  await page.locator("main h1").first().waitFor();
+  await print(page, "moment-start");
+  await page.waitForTimeout(7000);
+  await print(page, "moment-written");
+  await swipe(90);
+  await print(page, "moment-leaving");
+  await swipe(170);
+  await page.waitForTimeout(400);
+  await print(page, "moment-flying");
+  await page.waitForTimeout(2500);
+  await print(page, "moment-next");
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForTimeout(3000);
+  await page.locator(".site-menu-button").tap();
+  await print(page, "moment-menu-1");
+  await page.waitForTimeout(900);
+  await print(page, "moment-menu-2");
+  const sheet = () => page.evaluate(() => {
+    const node = document.querySelector("dialog[open]");
+    return node ? `open, ${node.scrollHeight - node.clientHeight} px too long, touch-action ${getComputedStyle(node).touchAction}` : "closed";
+  });
+  console.log(`STATE moment: menu ${await sheet()}`);
+  await swipe(300);
+  console.log(`STATE moment: menu ${await sheet()}`);
+  await swipe(-200);
+  await page.waitForTimeout(1200);
+  console.log(`STATE moment: menu ${await sheet()}`);
+  await context.close();
+}
+
 for (const [screen, path, stops] of STOPS) {
   const context = await open(screen);
   await context.addInitScript(() => {

@@ -116,7 +116,7 @@ describe("ResumePage", () => {
 
     fireEvent.click(toggle);
     expect(await screen.findByRole("link", { name: "Python project 1" })).toHaveAttribute("href", "/projects/python-project-1");
-    expect(window.location.search).toBe("?resume_page=1");
+    await waitFor(() => expect(window.location.search).toBe("?resume_page=1"));
 
     fireEvent.click(screen.getByRole("button", { name: "Close the list" }));
     expect(screen.queryByRole("link", { name: "Python project 1" })).not.toBeInTheDocument();
