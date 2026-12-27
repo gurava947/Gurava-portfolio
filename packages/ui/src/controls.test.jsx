@@ -125,24 +125,59 @@ describe("Dialog", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("closes when a phone pulls it down far enough", () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: true }));
-    document.documentElement.dataset.reducedMotion = "true";
-    const onClose = vi.fn();
-    render(<Dialog title="Filters" onClose={onClose}>Choices</Dialog>);
-    act(() => { vi.runAllTimers(); });
-    const head = screen.getByRole("heading", { name: "Filters" }).closest("header");
-    // jsdom's own pointer events carry no position.
-    const pull = (type, clientY) => fireEvent(head, new MouseEvent(type, { bubbles: true, clientY }));
-    pull("pointerdown", 100);
-    pull("pointermove", 140);
-    pull("pointerup", 140);
-    expect(onClose).not.toHaveBeenCalled();
-    pull("pointerdown", 100);
-    pull("pointermove", 240);
-    pull("pointerup", 240);
-    expect(onClose).toHaveBeenCalledTimes(1);
-    delete document.documentElement.dataset.reducedMotion;
+  describe("on a phone", () => {
+    const at = (clientY, clientX = 50) => ({ touches: [{ clientX, clientY }] });
+    let onClose;
+    const openSheet = (content = "Choices") => {
+      vi.stubGlobal("matchMedia", () => ({ matches: true }));
+      document.documentElement.dataset.reducedMotion = "true";
+      onClose = vi.fn();
+      render(<Dialog title="Filters" onClose={onClose}>{content}</Dialog>);
+      act(() => { vi.runAllTimers(); });
+      return screen.getByRole("dialog", { name: "Filters" });
+    };
+    afterEach(() => { delete document.documentElement.dataset.reducedMotion; });
+
+    it("closes when it is pulled down far enough, wherever the finger is", () => {
+      const sheet = openSheet();
+      const words = screen.getByText("Choices");
+      fireEvent.touchStart(words, at(100));
+      fireEvent.touchMove(words, at(120));
+      expect(sheet.style.transform).toBe("translateY(20px)");
+      fireEvent.touchEnd(words, { touches: [] });
+      expect(sheet.style.transform).toBe("");
+      expect(onClose).not.toHaveBeenCalled();
+      fireEvent.touchStart(words, at(100));
+      fireEvent.touchMove(words, at(240));
+      fireEvent.touchEnd(words, { touches: [] });
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    // fireEvent gives back false when the browser was told not to act, here: not to scroll the page behind.
+    it("keeps the page behind it still", () => {
+      const sheet = openSheet();
+      fireEvent.touchStart(sheet, at(300));
+      expect(fireEvent.touchMove(sheet, at(200))).toBe(false);
+      fireEvent.touchEnd(sheet, { touches: [] });
+      expect(fireEvent.wheel(sheet, { deltaY: 90 })).toBe(false);
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it("still scrolls its own long content, and is only pulled from the top of it", () => {
+      const sheet = openSheet(<p>Many choices</p>);
+      sheet.style.overflowY = "auto";
+      Object.defineProperties(sheet, { scrollHeight: { value: 1200 }, clientHeight: { value: 600 } });
+      const words = screen.getByText("Many choices");
+      fireEvent.touchStart(words, at(300));
+      expect(fireEvent.touchMove(words, at(200))).toBe(true);
+      fireEvent.touchEnd(words, { touches: [] });
+      sheet.scrollTop = 200;
+      fireEvent.touchStart(words, at(300));
+      expect(fireEvent.touchMove(words, at(500))).toBe(true);
+      expect(sheet.style.transform).toBe("");
+      fireEvent.touchEnd(words, { touches: [] });
+      expect(onClose).not.toHaveBeenCalled();
+    });
   });
 });
 
@@ -159,18 +194,33 @@ describe("ToastHost", () => {
 });
 
 describe("Decode", () => {
-  it("keeps the real words in the page while the letters settle", () => {
+  afterEach(() => { vi.unstubAllGlobals(); delete window.folioReady; document.body.innerHTML = ""; });
+
+  it("draws signs over the letters without moving a word", () => {
     const frames = [];
     vi.stubGlobal("requestAnimationFrame", (callback) => frames.push(callback));
-    const { container } = render(<h1><Decode text="Projects" /></h1>);
+    const { container } = render(<h1><Decode text="My projects" /></h1>);
     const play = container.querySelector("[aria-hidden]");
     act(() => frames.shift()(1000));
     act(() => frames.shift()(1200));
-    expect(play.textContent).toHaveLength(8);
-    expect(play.textContent).not.toBe("Projects");
-    expect(screen.getByRole("heading", { name: "Projects" })).toBeTruthy();
+    // The real letters hold every place, so a wide sign cannot push the line into a second one.
+    expect(play.textContent).toBe("My projects");
+    expect(play.querySelectorAll("[data-sign]").length).toBeGreaterThan(3);
+    expect(screen.getByRole("heading", { name: "My projects" })).toBeTruthy();
     act(() => frames.shift()(3000));
     expect(play.textContent).toBe("");
-    vi.unstubAllGlobals();
+  });
+
+  it("leaves words alone that the visitor has been reading since the page arrived", () => {
+    const frames = [];
+    vi.stubGlobal("requestAnimationFrame", (callback) => frames.push(callback));
+    const arrived = document.createElement("div");
+    arrived.dataset.page = "/";
+    document.body.append(arrived);
+    render(<Decode text="Projects" />, { container: arrived });
+    expect(frames).toHaveLength(0);
+    window.folioReady = true;
+    render(<Decode text="Resume" />, { container: arrived.appendChild(document.createElement("div")) });
+    expect(frames).toHaveLength(1);
   });
 });

@@ -561,6 +561,16 @@
 }
 
 @media (max-width: 767.98px) {
+  /* The section keeps room for the bar on top, which under the hero is an empty strip. */
+  .home-hero.is-lights + .layer-tour {
+    margin-top: calc(10px - var(--header-height));
+  }
+
+  .home-hero.is-lights {
+    position: relative;
+    z-index: 1;
+  }
+
   .home-hero.is-orb {
     min-height: 0;
   }
@@ -684,6 +694,16 @@
 
   :root[data-opening][data-anim~="timeline"] .count-up {
     animation-delay: 560ms;
+  }
+
+  /* A phone is still busy when it shows the page for the first time. An entrance that starts from nothing
+     would leave the screen half empty until it catches up, so there the page is simply complete. Behind the
+     doors of the opening nobody sees it wait. */
+  @media (max-width: 767.98px) {
+    :root:root:not([data-opening]) :is(.folio-enter:nth-child(n), .ui-grow, .count-up),
+    :root:not([data-opening]) .folio-hero.is-lights .hero-word {
+      animation: none;
+    }
   }
 
   @supports (animation-timeline: scroll()) {

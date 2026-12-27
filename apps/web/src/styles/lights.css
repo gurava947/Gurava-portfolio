@@ -96,7 +96,8 @@
   height: 0.7em;
   line-height: 0.7em;
   white-space: nowrap;
-  transition: opacity var(--time-3) ease;
+  /* Short, so the two names are never seen side by side. */
+  transition: opacity var(--time-1) ease;
 }
 
 /* The first line goes right across. The second stands at the right, with the introduction beside it. */

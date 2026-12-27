@@ -100,6 +100,36 @@ function report(page, name) {
   await context.close();
 }
 
+// What a visitor's own recording showed on 2026-12-27: the first moment of a second visit, the first turn of
+// a scroll, and the menu while it opens. A slow processor stretches them enough to be seen.
+{
+  const context = await open(PHONE);
+  await context.addInitScript(() => sessionStorage.setItem("portfolio-intro-seen", "1"));
+  const page = await context.newPage();
+  report(page, "moments");
+  const session = await context.newCDPSession(page);
+  await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await page.goto(`${origin}/`, { waitUntil: "commit" });
+  await page.locator("main h1").first().waitFor();
+  await print(page, "moment-start");
+  await page.waitForTimeout(7000);
+  await print(page, "moment-written");
+  await session.send("Input.synthesizeScrollGesture", { x: 195, y: 500, yDistance: -90, speed: 500, preventFling: true, gestureSourceType: "touch" });
+  await print(page, "moment-leaving");
+  await session.send("Input.synthesizeScrollGesture", { x: 195, y: 500, yDistance: -170, speed: 500, preventFling: true, gestureSourceType: "touch" });
+  await page.waitForTimeout(400);
+  await print(page, "moment-flying");
+  await page.waitForTimeout(2500);
+  await print(page, "moment-next");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(3000);
+  await page.locator(".site-menu-button").tap();
+  await print(page, "moment-menu-1");
+  await page.waitForTimeout(900);
+  await print(page, "moment-menu-2");
+  await context.close();
+}
+
 for (const [screen, path, stops] of STOPS) {
   const context = await open(screen);
   await context.addInitScript(() => {

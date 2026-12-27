@@ -433,6 +433,21 @@ main:focus {
     transition: transform var(--time-2) var(--ease-out);
   }
 
+  /* The page fades out before it reaches the bar. Otherwise it shows again in the gap above it. */
+  .site-header::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(var(--theme-background) 55%, transparent);
+    content: "";
+    opacity: 0;
+    transition: opacity var(--time-1) ease;
+  }
+
+  .site-header.is-scrolled:not(.is-tucked)::before {
+    opacity: 1;
+  }
+
   /* While reading down, the row on top makes room. It comes back on the way up. */
   .site-header.is-tucked:not(:focus-within) :is(.site-tools, .site-identity),
   .site-header.is-tucked:not(:focus-within) .site-bar::before {
@@ -448,8 +463,10 @@ main:focus {
   }
 
   /* The links drop in one by one, once: the header stays in place from page to page. */
-  :root[data-anim~="timeline"] .site-nav li {
-    animation: site-link-in 450ms var(--ease-out) calc(var(--item) * 60ms) backwards;
+  @media (min-width: 768px) {
+    :root[data-anim~="timeline"] .site-nav li {
+      animation: site-link-in 450ms var(--ease-out) calc(var(--item) * 60ms) backwards;
+    }
   }
 }
 

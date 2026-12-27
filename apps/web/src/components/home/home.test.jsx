@@ -56,7 +56,8 @@ describe("HomeHero", () => {
     )));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(PORTFOLIO.hero.name.join(" "));
     expect(screen.getByText(/^463 lights/)).toBeInTheDocument();
-    expect(document.querySelectorAll("[data-lights-line]")).toHaveLength(PORTFOLIO.hero.name.length);
+    // The lights write each word as wide as its line, so a space after it would pull the two apart.
+    expect([...document.querySelectorAll("[data-lights-line]")].map((line) => line.textContent)).toEqual(PORTFOLIO.hero.name);
   });
 
   it("leaves out a number that is not known yet", () => {

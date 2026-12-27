@@ -363,6 +363,25 @@ async function journey(screen, slow) {
     await page.waitForFunction(() => !document.querySelector("dialog[open]"), null, { timeout: 3000 });
     expect(await page.evaluate(() => document.activeElement?.textContent.includes("How it works") || document.activeElement?.getAttribute("aria-label")?.includes("How it works")), "focus did not return");
   });
+  if (screen.width < 768) {
+    await step("the menu holds the page still, and a pull closes it", async () => {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(500);
+      await press(page.locator(".site-menu-button"));
+      await page.locator("dialog[open]").waitFor({ timeout: 3000 });
+      await page.waitForTimeout(900);
+      const session = await context.newCDPSession(page);
+      const swipe = (yDistance) => session.send("Input.synthesizeScrollGesture", {
+        x: Math.round(screen.width / 2), y: Math.round(screen.height * 0.6), yDistance, speed: 900, preventFling: true, gestureSourceType: "touch",
+      });
+      await swipe(-300);
+      expect((await page.evaluate(() => window.scrollY)) === 0, "the page behind the menu scrolled");
+      expect(await page.evaluate(() => Boolean(document.querySelector("dialog[open]"))), "a swipe up closed the menu");
+      await swipe(260);
+      await page.waitForFunction(() => !document.querySelector("dialog"), null, { timeout: 3000 });
+      expect((await page.evaluate(() => window.scrollY)) === 0, "the page moved while the menu closed");
+    });
+  }
   await step("the menu opens Projects", async () => {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(500);

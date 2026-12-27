@@ -59,6 +59,23 @@ describe("the glass strands", () => {
     expect(grown("name").build({ spots, box, every: 2, time: 0 }).count).toBe(3);
   });
 
+  it("fade away instead of vanishing when the screen can no longer afford them", () => {
+    const strands = grown("name");
+    const full = strands.build({ spots, box, every: 2, time: 0 }).data[8];
+    strands.step("name", 0.1, 0);
+    const fading = strands.build({ spots, box, every: 0, time: 0 });
+    expect(fading.data[8]).toBeLessThan(full);
+    expect(fading.data[8]).toBeGreaterThan(0);
+    strands.step("name", 0.3, 0);
+    expect(strands.build({ spots, box, every: 0, time: 0 })).toBeNull();
+  });
+
+  it("are dimmer on a phone, where the whole cable runs through a few pixels", () => {
+    const strands = grown("name");
+    const start = (narrow) => strands.build({ spots, box, narrow, time: 0 }).glow[0];
+    expect(start(true)).toBeLessThan(start(false) / 2);
+  });
+
   it("takes the name apart only once it leaves the top of the screen", () => {
     expect(leaving({ top: 150, height: 300 })).toBe(0);
     expect(leaving({ top: -80, height: 300 })).toBeGreaterThan(0.3);

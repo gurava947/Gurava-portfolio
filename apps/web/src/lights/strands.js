@@ -13,7 +13,8 @@ const FADE_S = 0.24;
 // Every strand, or every second or third one: by how short of time the screen is. On a phone the name is so
 // narrow that half of them already fill it. 0 is none.
 const PHONE = 768;
-export const strandsEvery = (level, width) => (width < PHONE ? [2, 3] : [1, 2])[level] || 0;
+export const isNarrow = (width) => width < PHONE;
+export const strandsEvery = (level, width) => (isNarrow(width) ? [2, 3] : [1, 2])[level] || 0;
 
 const mix = (a, b, share) => a + (b - a) * share;
 const clamp = (value) => Math.min(1, Math.max(0, value));
@@ -59,8 +60,9 @@ function fan({ out, at, x, y, seed, box }) {
 }
 
 // `glow` is how bright a strand is at its start and at its light.
+// On a phone the whole cable runs through a few pixels, and at full light it is one white bar.
 const WAYS = {
-  name: { bend: cable, glow: [0.34, 0.07] },
+  name: { bend: cable, glow: [0.34, 0.07], narrowGlow: [0.1, 0.07] },
   ring: { bend: iris, glow: [0, 0.2] },
   door: { bend: fan, glow: [0.03, 0.16] },
 };
@@ -81,11 +83,15 @@ export function createStrands(count) {
   let kind = "";
   let strength = 0;
   let grow = 0;
+  // What is on the screen, so that strands the screen can no longer afford fade instead of vanishing.
+  let shown = 1;
 
   return {
     // Moves on by `elapsed` seconds towards the strands of `next`. True while something is still changing.
-    step(next, elapsed) {
-      const wanted = hasStrands(next) ? next : "";
+    // `every` leaves strands out when the screen has to wait for them; 0 lets go of all of them.
+    step(next, elapsed, every = 1) {
+      if (every) shown = every;
+      const wanted = every && hasStrands(next) ? next : "";
       if (kind !== wanted) {
         strength = Math.max(0, strength - elapsed / FADE_S);
         if (strength > 0) return true;
@@ -97,12 +103,12 @@ export function createStrands(count) {
       grow = Math.min(1, grow + elapsed / GROW_S);
       return grow < 1 || strength < 1;
     },
-    // `every` leaves strands out when the screen has to wait for them.
-    build({ spots, box, every = 1, time }) {
+    build({ spots, box, every = shown, narrow = false, time }) {
       if (!kind || !box || strength <= 0) return null;
-      const { bend, glow } = WAYS[kind];
+      const { bend, glow, narrowGlow = glow } = WAYS[kind];
+      const share = every || shown;
       let drawn = 0;
-      for (let i = 0; i < count; i += every) {
+      for (let i = 0; i < count; i += share) {
         if (!spots.placed(i)) continue;
         const at = drawn * PER_STRAND;
         const x = spots.x[i];
@@ -111,12 +117,12 @@ export function createStrands(count) {
         bend({ out: data, at, x, y, seed, box });
         data[at + 6] = x;
         data[at + 7] = y;
-        data[at + 8] = strength * Math.sqrt(every);
+        data[at + 8] = strength * Math.sqrt(share);
         data[at + 9] = spots.tone[i];
         data[at + 10] = seed;
         drawn += 1;
       }
-      return drawn ? { data, count: drawn, grow, time, glow } : null;
+      return drawn ? { data, count: drawn, grow, time, glow: narrow ? narrowGlow : glow } : null;
     },
   };
 }

@@ -32,6 +32,10 @@ export function animates(id) {
   return listed === undefined || listed.split(" ").includes(id);
 }
 
+/* False while React takes over a page that arrived as finished HTML (data-page, startPage.jsx): the visitor
+   has been reading it since the first paint, so nothing on it may start from the beginning again. */
+export const firstLook = () => Boolean(window.folioReady) || !document.querySelector("[data-page]");
+
 /* A shared duration in milliseconds, at the pace chosen in Settings. The steps are tokens.css's. */
 const TIMES = [200, 350, 600, 850];
 export const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)";

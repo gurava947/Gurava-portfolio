@@ -256,6 +256,54 @@ async function answer() {
   });
 }
 
+// The menu of a phone: how long after the tap its sheet stands still, and the longest wait between two frames
+// on the way there. The page behind it is long, so this is where a window can make a phone stop.
+async function menu() {
+  say("\n## From a tap on the phone's menu button until the menu stands still, in ms (middle of five rounds, least to most)");
+  say("| page | menu ready | longest wait between frames | styles | layout | paint |");
+  say("|---|---|---|---|---|---|");
+  const browser = await chromium.launch({ channel: "chrome" });
+  const items = ALL.filter(({ path, screen }) => path === "/" && screen.touch);
+  const rounds = new Map(items.map((item) => [nameOf(item), [[], [], [], [], []]]));
+  for (let round = 0; round < 5; round += 1) {
+    for (const item of items) {
+      const opened = await open(browser, item);
+      const { page } = opened;
+      await page.waitForTimeout(2500);
+      await browser.startTracing(page, { categories: ["devtools.timeline"] });
+      const times = await page.evaluate(() => new Promise((done) => {
+        const from = performance.now();
+        let last = from;
+        let longest = 0;
+        const turn = () => {
+          const now = performance.now();
+          longest = Math.max(longest, now - last);
+          last = now;
+          const sheet = document.querySelector("dialog[open]");
+          const moving = !sheet || getComputedStyle(sheet).transform !== "none" || getComputedStyle(sheet).opacity !== "1";
+          if (moving && now - from < 8000) requestAnimationFrame(turn);
+          else done([now - from, longest]);
+        };
+        document.querySelector(".site-menu-button").click();
+        requestAnimationFrame(turn);
+      }));
+      const { traceEvents } = JSON.parse((await browser.stopTracing()).toString());
+      const spent = (name) => traceEvents.reduce((sum, event) => (event.ph === "X" && event.name === name ? sum + event.dur / 1000 : sum), 0);
+      [...times, spent("UpdateLayoutTree"), spent("Layout"), spent("Paint")].forEach((value, i) => rounds.get(nameOf(item))[i].push(value));
+      await opened.context.close();
+    }
+  }
+  await browser.close();
+  rounds.forEach((columns, name) => {
+    const cells = columns.map((all) => {
+      all.sort((a, b) => a - b);
+      return `${all[2].toFixed(0)} (${all[0].toFixed(0)} to ${all.at(-1).toFixed(0)})`;
+    });
+    say(`| ${name} | ${cells.join(" | ")} |`);
+  });
+}
+
+await menu();
 await reach();
 await work();
 await recolor();
