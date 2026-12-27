@@ -371,9 +371,19 @@ async function journey(screen, slow) {
       await page.locator("dialog[open]").waitFor({ timeout: 3000 });
       await page.waitForTimeout(900);
       const session = await context.newCDPSession(page);
-      const swipe = (yDistance) => session.send("Input.synthesizeScrollGesture", {
-        x: Math.round(screen.width / 2), y: Math.round(screen.height * 0.6), yDistance, speed: 900, preventFling: true, gestureSourceType: "touch",
-      });
+      // One real finger, moved in steps. It rests before it lifts, so nothing runs on.
+      const swipe = async (distance) => {
+        const x = Math.round(screen.width / 2);
+        const from = Math.round(screen.height * 0.6);
+        const touch = (type, y) => session.send("Input.dispatchTouchEvent", { type, touchPoints: y === undefined ? [] : [{ x, y }] });
+        await touch("touchStart", from);
+        for (let i = 1; i <= 10; i += 1) {
+          await touch("touchMove", from + (distance * i) / 10);
+          await page.waitForTimeout(16);
+        }
+        await page.waitForTimeout(60);
+        await touch("touchEnd");
+      };
       await swipe(-300);
       expect((await page.evaluate(() => window.scrollY)) === 0, "the page behind the menu scrolled");
       expect(await page.evaluate(() => Boolean(document.querySelector("dialog[open]"))), "a swipe up closed the menu");

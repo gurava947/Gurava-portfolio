@@ -215,6 +215,7 @@ async function answer() {
   const browser = await chromium.launch({ channel: "chrome" });
   const items = ALL.filter(({ path }) => path === "/");
   const rounds = new Map(items.map((item) => [nameOf(item), [[], [], []]]));
+  const busy = [];
   for (let round = 0; round < 5; round += 1) {
     for (const item of items) {
       const opened = await open(browser, item);
@@ -224,6 +225,14 @@ async function answer() {
         new PerformanceObserver((list) => list.getEntries().forEach((entry) => {
           if (entry.interactionId) window.taps.push([entry.interactionId, entry.duration]);
         })).observe({ type: "event", durationThreshold: 16 });
+        // What kept the page busy around the first tap, by script.
+        window.busy = [];
+        try {
+          new PerformanceObserver((list) => list.getEntries().forEach((frame) => {
+            const scripts = frame.scripts.map((script) => `${script.sourceURL.split("/").pop()} ${script.sourceFunctionName || script.invoker} ${Math.round(script.duration)}`);
+            window.busy.push(`${Math.round(frame.duration)} ms (styles and layout ${Math.round(frame.startTime + frame.duration - (frame.styleAndLayoutStart || frame.startTime + frame.duration))}): ${scripts.join(", ") || "no script"}`);
+          })).observe({ type: "long-animation-frame" });
+        } catch { /* An older browser. */ }
       });
       const button = page.locator(".theme-toggle").first();
       const tap = () => (item.screen.touch ? button.tap() : button.click());
@@ -239,6 +248,7 @@ async function answer() {
       const [first, later, pair] = rounds.get(nameOf(item));
       await tap();
       first.push((await waits()).at(-1) ?? 0);
+      if (round === 0) busy.push(`- ${nameOf(item)}: ${(await page.evaluate(() => window.busy.splice(0))).slice(0, 5).join("; ") || "nothing over 50 ms"}`);
       await tap();
       later.push((await waits()).at(-1) ?? 0);
       const theme = await page.evaluate(() => document.documentElement.dataset.theme);
@@ -257,6 +267,8 @@ async function answer() {
     });
     say(`| ${name} | ${cells.join(" | ")} |`);
   });
+  say("\nLong frames after the first tap, first round:");
+  busy.forEach((line) => say(line));
 }
 
 // The menu of a phone: how long after the tap its sheet stands still, and the longest wait between two frames

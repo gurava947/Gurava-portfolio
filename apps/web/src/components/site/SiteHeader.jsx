@@ -12,6 +12,7 @@ const SiteMenu = lazy(loadMenu);
 const NAME = PORTFOLIO.hero.name.join(" ");
 // How far from the pointer an icon still grows, in pixels.
 const REACH = 110;
+const MENU_AFTER_MS = 5000;
 
 // Icons grow as the pointer comes near, like a dock. The places are measured once per visit.
 function useDock() {
@@ -116,8 +117,17 @@ export default function SiteHeader({ active = "", site, profile, collections, co
   const dock = useDock();
   useShortcuts(onNavigate);
 
-  // Fetched ahead on a phone, so the first tap on the button does not wait for the connection.
-  useEffect(() => (window.matchMedia?.("(max-width: 767.98px)").matches ? whenIdle(loadMenu) : undefined), []);
+  // Fetched ahead on a phone, so the first tap on the button does not wait for the connection. The first
+  // seconds belong to the page itself, and a tap in them must not wait for this.
+  useEffect(() => {
+    if (!window.matchMedia?.("(max-width: 767.98px)").matches) return undefined;
+    let cancel = () => {};
+    const later = window.setTimeout(() => { cancel = whenIdle(loadMenu); }, MENU_AFTER_MS);
+    return () => {
+      window.clearTimeout(later);
+      cancel();
+    };
+  }, []);
 
   const closeProfile = () => {
     setProfileOpen(false);
