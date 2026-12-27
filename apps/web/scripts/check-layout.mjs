@@ -394,6 +394,16 @@ async function journey(screen, slow) {
       await page.waitForFunction(() => !document.querySelector("dialog"), null, { timeout: 3000 });
       expect((await place()) === before, `the page moved from ${before} to ${await place()} while the menu closed`);
     });
+    await step("a finger on a link in the menu opens that page", async () => {
+      await press(page.locator(".site-menu-button"));
+      const link = page.locator('dialog[open] a[href="/resume"]').first();
+      await link.waitFor({ timeout: 3000 });
+      await page.waitForTimeout(900);
+      await link.tap({ timeout: 3000 });
+      await page.waitForURL("**/resume", { timeout: 5000 });
+      await page.goBack();
+      await page.waitForURL((url) => url.pathname === "/", { timeout: 5000 });
+    });
   }
   await step("the menu opens Projects", async () => {
     await page.evaluate(() => window.scrollTo(0, 0));

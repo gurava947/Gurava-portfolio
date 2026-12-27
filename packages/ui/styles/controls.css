@@ -563,6 +563,8 @@ button.ui-chip:hover {
   box-shadow: var(--shadow-4), var(--glass-edge);
   color: var(--theme-text);
   overscroll-behavior: contain;
+  /* It may open inside a part that lets touches through, like the header. */
+  pointer-events: auto;
 }
 
 /* Nothing in it can scroll, so a finger on it must not scroll the page behind. Two fingers still zoom. */
