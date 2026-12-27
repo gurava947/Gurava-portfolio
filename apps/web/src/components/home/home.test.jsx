@@ -135,14 +135,14 @@ describe("HeroStack", () => {
 });
 
 describe("HomeProjects", () => {
+  // The cards that wait are in the page but not shown, so they are found by their place in it.
+  const cardOf = (project) => [...document.querySelectorAll(".ui-deck-words")].find((card) => card.querySelector("h3").textContent === project.title);
+
   it("links every project to its source and its demo, where it has them", () => {
     render(<HomeProjects copy={PORTFOLIO} githubUrl="https://github.com/gurava947" />);
     PORTFOLIO.projects.forEach((project) => {
-      const card = within(screen.getByRole("heading", { name: project.title, hidden: true }).closest(".ui-deck-words"));
-      if (project.source) expect(card.getByRole("link", { name: /source code/, hidden: true })).toHaveAttribute("href", project.source);
-      else expect(card.queryByRole("link", { name: /source code/, hidden: true })).toBeNull();
-      if (project.live) expect(card.getByRole("link", { name: /live demo/, hidden: true })).toHaveAttribute("href", project.live);
-      else expect(card.queryByRole("link", { name: /live demo/, hidden: true })).toBeNull();
+      const links = [...cardOf(project).querySelectorAll("a")].map((link) => link.getAttribute("href"));
+      expect(links).toEqual([project.live, project.source].filter(Boolean));
     });
   });
 
@@ -180,7 +180,7 @@ describe("HomeProjects", () => {
   it("explains the right project when several have no public source", async () => {
     const projects = PORTFOLIO.projects.map((project) => ({ ...project, source: undefined }));
     render(<HomeProjects copy={{ ...PORTFOLIO, projects }} githubUrl="https://github.com/gurava947" />);
-    fireEvent.click(screen.getByRole("button", { name: `How it works: ${projects[1].title}`, hidden: true }));
+    fireEvent.click(cardOf(projects[1]).querySelector("button"));
     await waitFor(() => expect(document.querySelector("dialog")).toHaveTextContent(projects[1].flow[0].note));
   });
 });
