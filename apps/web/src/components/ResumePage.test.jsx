@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { RESUME_CONTENT } from "../data/resume";
 import ResumePage from "./ResumePage";
 import { downloadResumePdf } from "../utils/resumePdf";
 
@@ -93,12 +94,13 @@ describe("ResumePage", () => {
     print.mockRestore();
   });
 
-  it("keeps projects without supplied destinations as non-links", () => {
+  it("links each project to the pages it has, and to nothing else", () => {
     render(<ResumePage profile={profile} certificates={certificates} />);
 
-    const cardWallet = screen.getByRole("heading", { name: "AI-Powered Digital Card Wallet - Prototype" });
-    expect(cardWallet.closest("article").querySelector("a")).toBeNull();
-    expect(screen.getAllByRole("link", { name: /Live demo/ }).map((link) => link.getAttribute("href"))).toContain("https://guravaportfolio.vercel.app/");
+    RESUME_CONTENT.projects.forEach((project) => {
+      const card = screen.getByRole("heading", { name: project.title }).closest("article");
+      expect([...card.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual(project.links.map(({ url }) => url));
+    });
   });
 
   it("shows the skills in the groups of the home page", () => {

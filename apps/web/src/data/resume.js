@@ -68,31 +68,37 @@ export const RESUME_CONTENT = {
       ],
     },
     {
-      title: "InChat - Two-Person Real-Time Messaging",
-      description: "A two-person real-time messaging app with messaging, presence, read receipts, media, voice notes, and calls.",
-      technologies: ["React/Vite", "Node.js/Express", "Socket.IO", "Redis", "WebRTC"],
+      title: "InChat - Real-Time Messaging App",
+      description: "A real-time messaging app with chats, groups, media, voice notes, stories, and voice and video calls.",
+      technologies: ["React/Vite", "TypeScript", "Node.js/Express", "PostgreSQL", "Supabase", "WebRTC"],
       links: [
-        { label: "Live demo", url: "https://chat-main-final-app.vercel.app/" },
+        { label: "Live demo", url: "https://barth-in-chat-app.vercel.app/" },
       ],
     },
     {
       title: "AI-Powered Digital Card Wallet - Prototype",
       dates: "July 2026 - Present",
       description: "AI-powered digital-card-management prototype.",
-      technologies: [],
-      links: [],
+      technologies: ["React", "TypeScript", "Tailwind CSS"],
+      links: [
+        { label: "Live demo", url: "https://card-wallet-ai.vercel.app/" },
+      ],
     },
     {
       title: "Certificate Management System - Demo Prototype",
       description: "A full-stack certificate management prototype focused on certificate records, search, and validation.",
-      technologies: [],
-      links: [],
+      technologies: ["React", "TypeScript", "Supabase"],
+      links: [
+        { label: "Live demo", url: "https://certifacte-chi.vercel.app/" },
+      ],
     },
     {
       title: "Good Hands Candidate Information System",
       description: "A responsive candidate-information and onboarding prototype for facility-management workflows.",
-      technologies: [],
-      links: [],
+      technologies: ["React", "TypeScript", "Tailwind CSS"],
+      links: [
+        { label: "Live demo", url: "https://good-hands-candidate-information-sy.vercel.app/" },
+      ],
     },
   ],
   education: [

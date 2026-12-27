@@ -122,12 +122,13 @@ describe("HeroStack", () => {
 });
 
 describe("HomeProjects", () => {
-  it("links every project to its source, and to a demo when there is one", () => {
+  it("links every project to its source and its demo, where it has them", () => {
     render(<HomeProjects copy={PORTFOLIO} githubUrl="https://github.com/gurava947" />);
     PORTFOLIO.projects.forEach((project, index) => {
       if (index) fireEvent.click(screen.getByRole("button", { name: "Next" }));
       const card = within(screen.getByRole("heading", { name: project.title }).closest(".ui-deck-words"));
-      expect(card.getByRole("link", { name: /source code/ })).toHaveAttribute("href", project.source);
+      if (project.source) expect(card.getByRole("link", { name: /source code/ })).toHaveAttribute("href", project.source);
+      else expect(card.queryByRole("link", { name: /source code/ })).toBeNull();
       if (project.live) expect(card.getByRole("link", { name: /live demo/ })).toHaveAttribute("href", project.live);
       else expect(card.queryByRole("link", { name: /live demo/ })).toBeNull();
     });
@@ -142,8 +143,16 @@ describe("HomeProjects", () => {
     expect(document.querySelector(".ui-deck")).toBeNull();
     PORTFOLIO.projects.forEach((project) => {
       const card = within(screen.getByRole("heading", { name: project.title }).closest("article"));
-      expect(card.getByRole("link", { name: /source code/ })).toHaveAttribute("href", project.source);
+      expect(card.queryAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([project.live, project.source].filter(Boolean));
     });
+  });
+
+  it("explains the right project when several have no public source", () => {
+    const projects = PORTFOLIO.projects.map((project) => ({ ...project, source: undefined }));
+    render(<HomeProjects copy={{ ...PORTFOLIO, projects }} githubUrl="https://github.com/gurava947" />);
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: `How it works: ${projects[1].title}` }));
+    expect(document.querySelector("dialog")).toHaveTextContent(projects[1].flow[0].note);
   });
 });
 

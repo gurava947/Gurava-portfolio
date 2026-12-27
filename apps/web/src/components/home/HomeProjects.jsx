@@ -12,7 +12,7 @@ function ProjectLinks({ project, howAction, onExplain }) {
     <p className="folio-project-links">
       <button type="button" className="ui-button is-primary" onClick={onExplain} aria-label={`${howAction}: ${project.title}`}>{howAction}</button>
       {project.live && <ExternalLink href={project.live} label={`${project.title} live demo (opens in a new tab)`}>Live demo</ExternalLink>}
-      <ExternalLink href={project.source} label={`${project.title} source code on GitHub (opens in a new tab)`}>Source code</ExternalLink>
+      {project.source && <ExternalLink href={project.source} label={`${project.title} source code on GitHub (opens in a new tab)`}>Source code</ExternalLink>}
     </p>
   );
 }
@@ -77,7 +77,7 @@ export default function HomeProjects({ copy, githubUrl }) {
   const [explained, setExplained] = useState(null);
   const beside = (step) => copy.projects[(copy.projects.indexOf(explained) + step + copy.projects.length) % copy.projects.length];
   const { projects: layout } = useContext(ExperienceContext);
-  const items = useMemo(() => copy.projects.map((project) => ({ ...project, id: project.source, note: project.tools.slice(0, 2).join(", ") })), [copy.projects]);
+  const items = useMemo(() => copy.projects.map((project) => ({ ...project, id: project.title, note: project.tools.slice(0, 2).join(", ") })), [copy.projects]);
   return (
     <HomeSection id="projects" title={copy.projectsTitle} note={copy.projectsNote} form="loop">
       {layout === "stack" ? (
@@ -95,7 +95,7 @@ export default function HomeProjects({ copy, githubUrl }) {
         </ol>
       ) : (
         <CardDeck label={copy.projectsTitle} items={items} art={(project) => <ProjectArt name={project.art} />}>
-          {(project) => <DeckProject project={project} howAction={copy.projectHowAction} onExplain={() => setExplained(copy.projects.find(({ source }) => source === project.source))} />}
+          {(project) => <DeckProject project={project} howAction={copy.projectHowAction} onExplain={() => setExplained(copy.projects.find(({ title }) => title === project.title))} />}
         </CardDeck>
       )}
       <details className="folio-accordion folio-glass">
