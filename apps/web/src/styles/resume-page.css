@@ -35,7 +35,9 @@
   gap: 14px clamp(16px, 5vw, 80px);
 }
 
+/* The place is kept free from the first paint, because the photo loads after it. */
 .resume-portrait {
+  aspect-ratio: 1;
   grid-row: 1 / span 2;
   grid-column: 2;
 }

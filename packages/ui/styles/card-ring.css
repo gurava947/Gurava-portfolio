@@ -2,7 +2,9 @@
 
 .ui-ring {
   --step: 62svh;
-  --ring: min(50vw, 760px);
+  --card: min(900px, 66vw);
+  /* Wide enough that two cards never touch (ringPath.test.js). */
+  --ring: calc(var(--card) * 0.93);
   /* One screen to look at, and a piece of scroll for each card after the first. */
   height: calc(100svh + (var(--count) - 1) * var(--step));
   margin-inline: calc(-1 * clamp(12px, 2vw, 24px));
@@ -46,7 +48,7 @@
 
 .ui-ring-cards {
   display: grid;
-  width: min(100%, 900px, 66vw);
+  width: min(100%, var(--card));
 }
 
 /* Solid, so the words of one card never show through another. */
@@ -224,15 +226,11 @@
 @media (max-width: 991.98px) {
   .ui-ring {
     --step: 56svh;
-    --ring: min(74vw, 520px);
+    --card: min(560px, 82vw);
   }
 
   .ui-ring-scene {
     perspective: 1000px;
-  }
-
-  .ui-ring-cards {
-    width: min(100%, 560px, 88vw);
   }
 
   .ui-ring-cards > li {

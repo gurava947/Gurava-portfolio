@@ -1,5 +1,8 @@
+import { CAREER } from "./career";
+
+// The resume: what career.js says, and what only the resume page and the PDF need.
 export const RESUME_CONTENT = {
-  name: "Guravaiah Kukka",
+  ...CAREER,
   // The line under the name on the PDF. Job sites compare it with the title of the job.
   title: "MERN Stack Developer",
   headline: "MERN Stack Developer Intern | Open to Full-Stack Engineer Roles",
@@ -33,24 +36,6 @@ export const RESUME_CONTENT = {
     "Supabase Auth",
     "MongoDB (learning)",
   ],
-  // The same skills, grouped for the home page. resume.test.js keeps the two lists in step.
-  skillGroups: [
-    { label: "Frontend", skills: ["React.js", "TypeScript", "JavaScript", "HTML/CSS", "Next.js (App Router)"] },
-    { label: "Backend", skills: ["Node.js", "Express.js", "REST APIs", "Socket.IO", "WebRTC", "Python", "Pyodide"] },
-    { label: "Data", skills: ["SQL", "PostgreSQL", "Supabase", "Supabase Auth", "Row-Level Security (RLS)", "Redis", "MongoDB (learning)"] },
-    { label: "Tools and delivery", skills: ["Git/GitHub", "API testing", "GitHub Actions", "CI/CD", "Docker", "Kubernetes", "Nginx", "Vercel"] },
-  ],
-  experience: {
-    title: "MERN Stack Developer Intern",
-    company: "NxtWave",
-    location: "Hyderabad, Telangana, India",
-    workMode: "Hybrid",
-    dates: "December 2024 - Present",
-    highlights: [
-      "Building responsive web applications using HTML5, CSS3, JavaScript, and React.js.",
-      "Gaining hands-on experience in full-stack web development and practical developer tools.",
-    ],
-  },
   // The first three are the ones on the one-page PDF. `points` say what was built, and come from the README
   // of each project.
   projects: [
@@ -131,20 +116,6 @@ export const RESUME_CONTENT = {
         { label: "Live demo", url: "https://guravaportfolio.vercel.app/" },
         { label: "Source code", url: "https://github.com/gurava947/Gurava-portfolio" },
       ],
-    },
-  ],
-  education: [
-    {
-      qualification: "Bachelor of Computer Applications (BCA)",
-      focus: "Computer Programming, Specific Applications",
-      institution: "Dr. R.C. Reddy Degree College",
-      dates: "August 2021 - 2026",
-    },
-    {
-      qualification: "Intermediate",
-      focus: "MPC (Mathematics, Physics, Chemistry)",
-      institution: "Sri Srinivasa Junior College",
-      dates: "April 2017 - April 2020",
     },
   ],
 };

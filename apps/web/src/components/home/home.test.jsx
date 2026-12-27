@@ -177,20 +177,21 @@ describe("HomeProjects", () => {
     });
   });
 
-  it("explains the right project when several have no public source", () => {
+  it("explains the right project when several have no public source", async () => {
     const projects = PORTFOLIO.projects.map((project) => ({ ...project, source: undefined }));
     render(<HomeProjects copy={{ ...PORTFOLIO, projects }} githubUrl="https://github.com/gurava947" />);
     fireEvent.click(screen.getByRole("button", { name: `How it works: ${projects[1].title}` }));
-    expect(document.querySelector("dialog")).toHaveTextContent(projects[1].flow[0].note);
+    await waitFor(() => expect(document.querySelector("dialog")).toHaveTextContent(projects[1].flow[0].note));
   });
 });
 
 describe("How a project works", () => {
-  it("opens with the first step and explains the one that is picked", () => {
+  it("opens with the first step and explains the one that is picked", async () => {
     render(<HomeProjects copy={PORTFOLIO} githubUrl="https://github.com/gurava947" />);
     expect(document.querySelector("dialog")).toBeNull();
     const [project] = PORTFOLIO.projects;
     fireEvent.click(screen.getByRole("button", { name: `How it works: ${project.title}` }));
+    await waitFor(() => expect(document.querySelector("dialog")).not.toBeNull());
 
     const steps = within(document.querySelector("dialog ol")).getAllByRole("button", { hidden: true });
     expect(steps[0]).toHaveAttribute("aria-current", "step");
@@ -202,10 +203,11 @@ describe("How a project works", () => {
     project.points.forEach((point) => expect(document.querySelector("dialog")).toHaveTextContent(point));
   });
 
-  it("goes on to the next project in the same window, from its first step", () => {
+  it("goes on to the next project in the same window, from its first step", async () => {
     render(<HomeProjects copy={PORTFOLIO} githubUrl="https://github.com/gurava947" />);
     const [first, second] = PORTFOLIO.projects;
     fireEvent.click(screen.getByRole("button", { name: `How it works: ${first.title}` }));
+    await waitFor(() => expect(document.querySelector("dialog")).not.toBeNull());
     const opened = document.querySelector("dialog");
     fireEvent.click(within(opened).getAllByRole("button", { hidden: true }).find((node) => node.getAttribute("aria-label") === `Next: ${second.title}`));
     expect(document.querySelector("dialog")).toBe(opened);

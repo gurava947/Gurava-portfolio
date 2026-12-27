@@ -12,8 +12,8 @@ const TABLET = { name: "tablet", width: 768, height: 1024, touch: true };
 const DESKTOP = { name: "desktop", width: 1440, height: 900 };
 
 // Each stop is the part of the page to bring to the middle of the screen; "top" is the page as it opens,
-// "press x" goes to the top and presses x, and "down n" scrolls n pixels further.
-const HOME = ["top", "#stack", "#about .folio-about-text", ".kinetic", ".folio-skills", "#projects", "down 900", "down 700", ".folio-accordion", "#experience .folio-timeline", ".library-map-discs", "#achievements", ".game-field", ".doorway", ".folio-contact"];
+// "press x" goes to the top and presses x, "tap x" presses x where it is, and "down n" scrolls n pixels further.
+const HOME = ["top", "#stack", "#about .folio-about-text", ".kinetic", ".folio-skills", "#projects", "down 900", "down 700", "tap .ui-ring-names li:last-child button", ".folio-accordion", "#experience .folio-timeline", ".library-map-discs", "#achievements", ".game-field", ".doorway", ".folio-contact"];
 const STOPS = [
   [PHONE, "/", HOME],
   [DESKTOP, "/", HOME],
@@ -82,7 +82,12 @@ async function state(page, name) {
       }
       return `${canvas.className || "?"} ${canvas.width}x${canvas.height} at ${Math.round(box.left)},${Math.round(box.top)} ${Math.round(box.width)}x${Math.round(box.height)} painted ${painted}${context?.isContextLost?.() ? " LOST" : ""}`;
     });
-    return `${frames * 2} frames a second, ${canvases.join("; ")}, lit: ${document.querySelector("[data-lit]")?.className || "none"}, stage ${document.documentElement.dataset.three3dKind || "none"}`;
+    const ring = [...document.querySelectorAll(".ui-ring-cards > li")].map((card) => {
+      const box = card.getBoundingClientRect();
+      const style = getComputedStyle(card);
+      return `${Math.round(box.left)},${Math.round(box.top)} ${Math.round(box.width)}x${Math.round(box.height)} light ${Number(style.opacity).toFixed(2)} ${style.visibility}${card.inert ? "" : " front"}`;
+    }).join(" / ");
+    return `${ring && `ring ${ring}, `}${frames * 2} frames a second, ${canvases.join("; ")}, lit: ${document.querySelector("[data-lit]")?.className || "none"}, stage ${document.documentElement.dataset.three3dKind || "none"}`;
   });
   console.log(`STATE ${name}: ${found}`);
 }
@@ -175,6 +180,9 @@ for (const [screen, path, stops] of STOPS) {
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
       await page.locator(stop.slice(6)).first().click();
       await page.waitForTimeout(1500);
+    } else if (stop.startsWith("tap ")) {
+      await page.locator(stop.slice(4)).first().click();
+      await page.waitForTimeout(3000);
     } else if (stop.startsWith("down ")) {
       for (let left = Number(stop.slice(5)); left > 0; left -= 300) {
         await page.mouse.wheel(0, Math.min(left, 300));

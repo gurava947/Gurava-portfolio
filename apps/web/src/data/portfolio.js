@@ -1,4 +1,4 @@
-import { RESUME_CONTENT } from "./resume";
+import { CAREER } from "./career";
 
 // Everything the home page says about Guravaiah lives here, in data/resume.js (experience, education,
 // skills) and in catalog/source/site.json (email and profile links). Components hold no personal text.
@@ -255,18 +255,18 @@ export const PORTFOLIO = {
     Data: ["Certificate Management System", "InChat"],
     "Tools and delivery": ["InChat", "Practice.folio"],
   },
-  skillGroups: RESUME_CONTENT.skillGroups,
+  skillGroups: CAREER.skillGroups,
 
   timelineTitle: "Experience and education",
   timeline: [
     {
       kind: "Work",
-      title: RESUME_CONTENT.experience.title,
-      place: `${RESUME_CONTENT.experience.company}, ${RESUME_CONTENT.experience.location}`,
-      dates: RESUME_CONTENT.experience.dates,
-      points: RESUME_CONTENT.experience.highlights,
+      title: CAREER.experience.title,
+      place: `${CAREER.experience.company}, ${CAREER.experience.location}`,
+      dates: CAREER.experience.dates,
+      points: CAREER.experience.highlights,
     },
-    ...RESUME_CONTENT.education.map((item) => ({
+    ...CAREER.education.map((item) => ({
       kind: "Education",
       title: item.qualification,
       place: item.institution,

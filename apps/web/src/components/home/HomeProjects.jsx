@@ -4,11 +4,12 @@ import { ExperienceContext, useAnimation } from "../../hooks/useAnimation";
 import ExternalLink from "@portfolio/ui/ExternalLink";
 import HomeSection from "./HomeSection";
 import ProjectArt from "./ProjectArt";
-import ProjectDialog from "./ProjectDialog";
 import { usePointerVars } from "./usePointerVars";
 
 // The ring is what a visitor sees first. The deck loads when Settings or the device asks for it.
 const CardDeck = lazy(() => import("@portfolio/ui/CardDeck"));
+const loadDialog = () => import("./ProjectDialog");
+const ProjectDialog = lazy(loadDialog);
 
 // The least height of a window in which a card and the names under it fit, in pixels.
 const RING_FITS = "(min-height: 600px)";
@@ -32,7 +33,7 @@ function useRing() {
 function ProjectLinks({ project, howAction, onExplain }) {
   return (
     <p className="folio-project-links">
-      <button type="button" className="ui-button is-primary" onClick={onExplain} aria-label={`${howAction}: ${project.title}`}>{howAction}</button>
+      <button type="button" className="ui-button is-primary" onPointerEnter={loadDialog} onFocus={loadDialog} onClick={onExplain} aria-label={`${howAction}: ${project.title}`}>{howAction}</button>
       {project.live && <ExternalLink href={project.live} label={`${project.title} live demo (opens in a new tab)`}>Live demo</ExternalLink>}
       {project.source && <ExternalLink href={project.source} label={`${project.title} source code on GitHub (opens in a new tab)`}>Source code</ExternalLink>}
     </p>
@@ -143,14 +144,16 @@ export default function HomeProjects({ copy, githubUrl }) {
         </div>
       </details>
       {explained && (
-        <ProjectDialog
-          project={explained}
-          title={copy.projectHowTitle.replace("{title}", explained.title)}
-          previous={beside(-1)}
-          next={beside(1)}
-          onShow={setExplained}
-          onClose={() => setExplained(null)}
-        />
+        <Suspense fallback={null}>
+          <ProjectDialog
+            project={explained}
+            title={copy.projectHowTitle.replace("{title}", explained.title)}
+            previous={beside(-1)}
+            next={beside(1)}
+            onShow={setExplained}
+            onClose={() => setExplained(null)}
+          />
+        </Suspense>
       )}
     </HomeSection>
   );

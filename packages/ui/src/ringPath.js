@@ -3,8 +3,8 @@
 
 // The share of the way between two cards, at each end of it, in which nothing turns.
 const REST = 0.24;
-// How far a card at the side turns away, in degrees.
-const TURN = 52;
+// A card seen from its edge shows nothing, so it stops a little before that, in degrees.
+const MOST = 88;
 const STEPS = 12;
 
 const within = (value) => Math.min(1, Math.max(0, value));
@@ -24,7 +24,10 @@ export function placeAt(progress, count) {
 export function poseAt(away, count) {
   const angle = (away / count) * Math.PI * 2;
   const front = (1 + Math.cos(angle)) / 2;
-  return { x: Math.sin(angle), z: Math.cos(angle) - 1, turn: Math.sin(angle) * TURN, light: 0.14 + 0.86 * front ** 1.6 };
+  // A card in the front half lies along the ring, so it never cuts into the one beside it. In the back half
+  // it turns the other way, or its words would be mirrored.
+  const round = (Math.asin(Math.sin(angle)) * 180) / Math.PI;
+  return { x: Math.sin(angle), z: Math.cos(angle) - 1, turn: Math.max(-MOST, Math.min(MOST, round)), light: 0.14 + 0.86 * front ** 1.6 };
 }
 
 // One card's whole way as keyframes. --ring is the radius, which the stylesheet sets for each screen.

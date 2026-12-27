@@ -35,6 +35,22 @@ describe("poseAt", () => {
   it("never turns a card so far that its words would be mirrored", () => {
     for (let away = -5; away <= 5; away += 0.1) expect(Math.abs(poseAt(away, 6).turn)).toBeLessThan(90);
   });
+
+  // The stylesheet makes the ring 0.93 of a card's width (card-ring.css). Cards that cross cut into each other.
+  it("never lets a card cut into the ones beside it", () => {
+    const half = 0.5 / 0.93;
+    const ends = (away) => {
+      const { x, z, turn } = poseAt(away, 6);
+      const angle = (turn * Math.PI) / 180;
+      return [-half, half].map((at) => [x + at * Math.cos(angle), z - at * Math.sin(angle)]);
+    };
+    const side = ([a, b], [c, d], [e, f]) => Math.sign((c - a) * (f - b) - (d - b) * (e - a));
+    for (let away = -2; away <= 1; away += 0.02) {
+      const [a, b] = ends(away);
+      const [c, d] = ends(away + 1);
+      expect(side(a, b, c) !== side(a, b, d) && side(c, d, a) !== side(c, d, b), `at ${away.toFixed(2)}`).toBe(false);
+    }
+  });
 });
 
 it("gives every card frames that begin and end where the scroll begins and ends", () => {

@@ -5,7 +5,7 @@ import { afterNextPaint, animates, whenIdle } from "@portfolio/ui/motion";
 import { useSlidingPill } from "@portfolio/ui/slidingPill";
 import { SITE_LINKS } from "../../config/siteLinks";
 import { PORTFOLIO } from "../../data/portfolio";
-import photo from "../../assets/profile/guravaiah-kukka-small.webp";
+import photo from "../../assets/profile/guravaiah-kukka-small.webp?no-inline";
 import { ExperienceContext } from "../../hooks/useAnimation";
 
 const ProfilePopover = lazy(() => import("../ProfilePopover"));

@@ -140,15 +140,18 @@
   position: absolute;
   z-index: -2;
   bottom: calc(-1 * clamp(150px, 22svh, 210px));
-  left: 52%;
-  width: min(430px, 48svh, 34vw);
+  /* Between the words on the left and the last name on the right, so it covers neither. */
+  left: 44.5%;
+  width: min(400px, 46svh, 29vw);
+  /* Kept free from the first paint, because the photo loads after it. */
+  aspect-ratio: 1;
   pointer-events: none;
   translate: -50% 0;
 }
 
 .has-portrait .hero-lights-halo {
   top: 68%;
-  left: 52%;
+  left: 44.5%;
 }
 
 .hero-lights-intro .folio-statement {

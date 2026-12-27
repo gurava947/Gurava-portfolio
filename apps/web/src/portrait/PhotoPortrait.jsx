@@ -1,7 +1,7 @@
 import "../styles/portrait.css";
 import { useContext, useEffect, useRef } from "react";
 import photoUrl from "../assets/profile/guravaiah-kukka.webp?no-inline";
-import { RESUME_CONTENT } from "../data/resume";
+import { CAREER } from "../data/career";
 import { ExperienceContext, useAnimation, useInView } from "../hooks/useAnimation";
 import { arrival, portraitState, sampleDots } from "./dots";
 
@@ -127,7 +127,7 @@ export default function PhotoPortrait({ className = "", count = 2400 }) {
 
   return (
     <span className={`photo-portrait ${className}`.trim()}>
-      <canvas ref={canvasRef} role="img" aria-label={`Photo of ${RESUME_CONTENT.name}`} />
+      <canvas ref={canvasRef} role="img" aria-label={`Photo of ${CAREER.name}`} />
     </span>
   );
 }
