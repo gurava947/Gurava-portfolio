@@ -55,6 +55,10 @@ export function arrival(t, order) {
   return 1 - (1 - own) ** 3;
 }
 
+// How much of the photo has left when `gone` of its pixels are scrolled past. On a slow device it stays whole:
+// drawing two thousand dots again for each frame of a scroll is what such a phone has no time for.
+export const leaveAmount = ({ gone, size, slow }) => (slow ? 0 : clamp(gone / (size * 0.8)));
+
 // `gather` runs once from 0 to 1. `leave` follows the scroll: 0 in place, 1 gone.
 // Gives how much of the photo and of the dots to show, and how far apart the dots are.
 export function portraitState(gather, leave) {

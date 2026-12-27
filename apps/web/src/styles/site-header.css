@@ -497,6 +497,23 @@ main:focus {
 
 /* ---------- Movement ---------- */
 
+/* The narrowest phones: one half of the theme switch, so the name has room. */
+@media (max-width: 359.98px) {
+  .theme-toggle {
+    width: 42px;
+    grid-template-columns: 1fr;
+  }
+
+  .theme-toggle[data-mode]::before {
+    transform: none;
+  }
+
+  .theme-toggle[data-mode="light"] .ui-icon:last-child,
+  .theme-toggle[data-mode="dark"] .ui-icon:first-child {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .site-link .ui-icon {
     transition: transform var(--time-1) var(--ease-out);

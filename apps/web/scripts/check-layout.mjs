@@ -363,6 +363,25 @@ async function journey(screen, slow) {
     await page.waitForFunction(() => !document.querySelector("dialog[open]"), null, { timeout: 3000 });
     expect(await page.evaluate(() => document.activeElement?.textContent.includes("How it works") || document.activeElement?.getAttribute("aria-label")?.includes("How it works")), "focus did not return");
   });
+  await step("every button on every project card takes the tap", async () => {
+    const names = page.locator(".ui-ring-names button");
+    const missed = [];
+    // Card by card, and once more a little further on, where the card in front has begun to turn.
+    for (let index = 0; index < await names.count(); index += 1) {
+      await press(names.nth(index));
+      await page.waitForTimeout(1200);
+      for (const further of [0, 60]) {
+        await page.evaluate((by) => window.scrollBy({ top: by, behavior: "instant" }), further);
+        await page.waitForTimeout(200);
+        missed.push(...await page.evaluate(() => [...document.querySelectorAll(".ui-ring-cards > [data-front] :is(a, button)")].filter((node) => {
+          const box = node.getBoundingClientRect();
+          const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+          return !node.contains(hit);
+        }).map((node) => node.getAttribute("aria-label") || node.textContent)));
+      }
+    }
+    expect(missed.length === 0, `not reached: ${missed.join("; ")}`);
+  });
   if (screen.width < 768) {
     await step("the menu holds the page still, and a pull closes it", async () => {
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));

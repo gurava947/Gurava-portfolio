@@ -13,7 +13,7 @@ const DESKTOP = { name: "desktop", width: 1440, height: 900 };
 
 // Each stop is the part of the page to bring to the middle of the screen; "top" is the page as it opens,
 // "press x" goes to the top and presses x, "tap x" presses x where it is, and "down n" scrolls n pixels further.
-const HOME = ["top", "#stack", "#about .folio-about-text", ".kinetic", ".folio-skills", "#projects", "down 900", "down 700", "tap .ui-ring-names li:last-child button", ".folio-accordion", "#experience .folio-timeline", ".library-map-discs", "#achievements", ".game-field", ".doorway", ".folio-contact"];
+const HOME = ["top", "#stack", "#about .folio-about-text", ".kinetic", ".folio-skills", "#projects", "down 900", "down 700", "tap .ui-ring-names li:last-child button", "tap .ui-ring-cards > [data-front] .ui-button", "tap .ui-dialog[open] .ui-round", ".folio-accordion", "#experience .folio-timeline", ".library-map-discs", "#achievements", ".game-field", ".doorway", ".folio-contact"];
 const STOPS = [
   [PHONE, "/", HOME],
   [DESKTOP, "/", HOME],

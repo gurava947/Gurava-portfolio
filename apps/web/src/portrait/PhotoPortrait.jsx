@@ -3,7 +3,7 @@ import { useContext, useEffect, useRef } from "react";
 import photoUrl from "../assets/profile/guravaiah-kukka.webp?no-inline";
 import { CAREER } from "../data/career";
 import { ExperienceContext, useAnimation, useInView } from "../hooks/useAnimation";
-import { arrival, portraitState, sampleDots } from "./dots";
+import { arrival, leaveAmount, portraitState, sampleDots } from "./dots";
 
 const GATHER_MS = 2100;
 // The canvas is larger than the photo by this much on each side, so the dots have somewhere to fly.
@@ -11,6 +11,9 @@ const ROOM = 0.22;
 const SAMPLE = 180;
 // Dark to light. Drawing the dots in groups keeps the canvas from changing its colour for every one.
 const GROUPS = 4;
+
+// Set while the lights find that this device runs short of time (lights/engine.js). It can change at any moment.
+const isSlow = () => document.documentElement.dataset.glass === "flat";
 
 const readColors = () => {
   const style = window.getComputedStyle(document.documentElement);
@@ -40,7 +43,7 @@ export default function PhotoPortrait({ className = "", count = 2400 }) {
     const canvas = canvasRef.current;
     const context = canvas?.getContext?.("2d");
     if (!context || !inView) return undefined;
-    const slow = document.documentElement.dataset.glass === "flat";
+    const slow = isSlow();
     const photo = new Image();
     let dots = null;
     let colors = [];
@@ -48,6 +51,7 @@ export default function PhotoPortrait({ className = "", count = 2400 }) {
     let last = 0;
     let place = { top: 0, size: 1 };
     let stopped = false;
+    let whole = false;
 
     const measure = () => {
       const box = canvas.parentElement.getBoundingClientRect();
@@ -66,7 +70,7 @@ export default function PhotoPortrait({ className = "", count = 2400 }) {
       last = now;
       if (animated) gathered.current = Math.min(1, gathered.current + delta / GATHER_MS);
       else gathered.current = 1;
-      const leave = animated ? Math.min(1, Math.max(0, (window.scrollY - place.top + window.innerHeight * 0.14) / (place.size * 0.8))) : 0;
+      const leave = animated ? leaveAmount({ gone: window.scrollY - place.top + window.innerHeight * 0.14, size: place.size, slow: isSlow() }) : 0;
       const state = portraitState(gathered.current, leave);
       const side = canvas.width;
       const size = side / (1 + ROOM * 2);
@@ -93,11 +97,15 @@ export default function PhotoPortrait({ className = "", count = 2400 }) {
         }
       }
       context.globalAlpha = 1;
+      whole = state.photo === 1;
       if (state.moving) frame = window.requestAnimationFrame(draw);
       else last = 0;
     };
     const redraw = () => {
       if (dots && !frame) frame = window.requestAnimationFrame(draw);
+    };
+    const onScroll = () => {
+      if (!whole || !isSlow()) redraw();
     };
     const onSize = () => {
       measure();
@@ -116,12 +124,12 @@ export default function PhotoPortrait({ className = "", count = 2400 }) {
 
     const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(onSize);
     resize?.observe(document.body);
-    if (animated) window.addEventListener("scroll", redraw, { passive: true });
+    if (animated) window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       stopped = true;
       window.cancelAnimationFrame(frame);
       resize?.disconnect();
-      window.removeEventListener("scroll", redraw);
+      window.removeEventListener("scroll", onScroll);
     };
   }, [animated, inView, count]);
 

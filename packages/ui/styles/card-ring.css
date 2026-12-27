@@ -51,6 +51,17 @@
   width: min(100%, var(--card));
 }
 
+/* These two are flat planes through the front of the ring. A card that has turned a little lies behind them,
+   and a tap meant for its buttons would land on the plane. */
+.ui-ring-scene,
+.ui-ring-cards {
+  pointer-events: none;
+}
+
+.ui-ring-cards > [data-front] {
+  pointer-events: auto;
+}
+
 /* Solid, so the words of one card never show through another. */
 .ui-ring-cards > li {
   position: relative;
