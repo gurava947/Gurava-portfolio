@@ -13,7 +13,7 @@ const DESKTOP = { name: "desktop", width: 1440, height: 900 };
 
 // Each stop is the part of the page to bring to the middle of the screen; "top" is the page as it opens,
 // "press x" goes to the top and presses x, "tap x" presses x where it is, and "down n" scrolls n pixels further.
-const HOME = ["top", "#stack", "#about .folio-about-text", ".kinetic", ".folio-skills", "#projects", "down 900", "down 700", "tap .ui-ring-names li:last-child button", "tap .ui-ring-cards > [data-front] .ui-button", "tap .ui-dialog[open] .ui-round", ".folio-accordion", "#experience .folio-timeline", ".library-map-discs", "#achievements", ".game-field", ".doorway", ".folio-contact"];
+const HOME = ["top", "#stack", "#about .folio-about-text", ".kinetic", ".folio-skills", "#projects", "tap .ui-deck-waiting li:not([hidden]) button", "tap .ui-deck-cards > [data-state=active] .ui-button", "tap .ui-dialog[open] .ui-round", ".folio-accordion", "#experience .folio-timeline", ".library-map-discs", "#achievements", ".game-field", ".doorway", ".folio-contact"];
 const STOPS = [
   [PHONE, "/", HOME],
   [DESKTOP, "/", HOME],
@@ -34,7 +34,7 @@ const STOPS = [
   [DESKTOP, "/settings?section=pages", ["top", ".settings-panel-rows"]],
   [PHONE, "/settings?section=pages", ["top"]],
   [DESKTOP, "/settings?section=cards", ["top", ".settings-panel-rows"]],
-  [TABLET, "/", ["top", "#projects", "down 900"]],
+  [TABLET, "/", ["top", "#projects"]],
   [TABLET, "/projects", ["top"]],
   [TABLET, "/settings?section=type", ["top"]],
   [PHONE, "/no-such-page", ["top"]],
@@ -82,12 +82,7 @@ async function state(page, name) {
       }
       return `${canvas.className || "?"} ${canvas.width}x${canvas.height} at ${Math.round(box.left)},${Math.round(box.top)} ${Math.round(box.width)}x${Math.round(box.height)} painted ${painted}${context?.isContextLost?.() ? " LOST" : ""}`;
     });
-    const ring = [...document.querySelectorAll(".ui-ring-cards > li")].map((card) => {
-      const box = card.getBoundingClientRect();
-      const style = getComputedStyle(card);
-      return `${Math.round(box.left)},${Math.round(box.top)} ${Math.round(box.width)}x${Math.round(box.height)} light ${Number(style.opacity).toFixed(2)} ${style.visibility}${card.inert ? "" : " front"}`;
-    }).join(" / ");
-    return `${ring && `ring ${ring}, `}${frames * 2} frames a second, ${canvases.join("; ")}, lit: ${document.querySelector("[data-lit]")?.className || "none"}, stage ${document.documentElement.dataset.three3dKind || "none"}`;
+    return `${frames * 2} frames a second, ${canvases.join("; ")}, lit: ${document.querySelector("[data-lit]")?.className || "none"}, stage ${document.documentElement.dataset.three3dKind || "none"}`;
   });
   console.log(`STATE ${name}: ${found}`);
 }

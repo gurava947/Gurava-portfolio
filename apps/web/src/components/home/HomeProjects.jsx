@@ -1,13 +1,13 @@
 import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from "react";
-import CardRing from "@portfolio/ui/CardRing";
+import CardDeck from "@portfolio/ui/CardDeck";
 import { ExperienceContext, useAnimation } from "../../hooks/useAnimation";
 import ExternalLink from "@portfolio/ui/ExternalLink";
 import HomeSection from "./HomeSection";
 import ProjectArt from "./ProjectArt";
 import { usePointerVars } from "./usePointerVars";
 
-// The ring is what a visitor sees first. The deck loads when Settings or the device asks for it.
-const CardDeck = lazy(() => import("@portfolio/ui/CardDeck"));
+// Only for a visitor who chose it in Settings: it moves large cards on every frame of a scroll.
+const CardRing = lazy(() => import("@portfolio/ui/CardRing"));
 const loadDialog = () => import("./ProjectDialog");
 const ProjectDialog = lazy(loadDialog);
 
@@ -15,7 +15,7 @@ const ProjectDialog = lazy(loadDialog);
 const RING_FITS = "(min-height: 600px)";
 
 function useRing() {
-  const chosen = useContext(ExperienceContext).projects === "ring";
+  const chosen = useContext(ExperienceContext).projects === "round";
   const turns = useAnimation("three-d");
   const stays = useAnimation("sticky");
   const [fits, setFits] = useState(true);

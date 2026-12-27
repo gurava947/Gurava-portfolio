@@ -425,9 +425,9 @@ const PAGES = {
           shelves: ["Project shelves", "The first design of this site"],
         }), SKETCH),
         choice("experience.projects", "Projects", named({
-          ring: ["Turning ring", "Scrolling turns the cards around a column of light"],
           deck: ["One deck", "Cards that open to the full width"],
           stack: ["One by one", "Each project pins while you scroll"],
+          round: ["Turning ring", "Scrolling turns the cards in 3D. The heaviest one for a phone"],
         }), SKETCH),
         choice("look.featured", "Featured builds", FEATURED_STYLES),
         choice("experience.results", "Certificates", named({ scores: ["Scores", "A list of courses with results"], cards: ["Cards", "Pictures of the certificates"] }), SKETCH),

@@ -28,7 +28,7 @@ const SKETCHES = {
     off: <><Page />{boxes([[20, 18, 56, 7], [28, 31, 40, 5], [38, 42, 20, 7]])}</>,
   },
   "experience.projects": {
-    ring: <><Page /><ellipse className="is-line" cx="48" cy="31" rx="42" ry="9" /><path d="M8 22l16-4v24l-16-4zM88 22l-16-4v24l16-4z" /><Box at={[27, 11, 42, 38]} className="is-fill" /></>,
+    round: <><Page /><ellipse className="is-line" cx="48" cy="31" rx="42" ry="9" /><path d="M8 22l16-4v24l-16-4zM88 22l-16-4v24l16-4z" /><Box at={[27, 11, 42, 38]} className="is-fill" /></>,
     deck: <><Page /><Box at={[6, 7, 84, 46]} className="is-fill" />{boxes([[48, 33, 11, 15], [62, 33, 11, 15], [76, 33, 11, 15]])}</>,
     stack: <><Page />{boxes([[14, 8, 68, 24], [11, 15, 74, 26]])}<Box at={[8, 23, 80, 29]} className="is-fill" /></>,
   },

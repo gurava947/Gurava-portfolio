@@ -364,23 +364,24 @@ async function journey(screen, slow) {
     expect(await page.evaluate(() => document.activeElement?.textContent.includes("How it works") || document.activeElement?.getAttribute("aria-label")?.includes("How it works")), "focus did not return");
   });
   await step("every button on every project card takes the tap", async () => {
-    const names = page.locator(".ui-ring-names button");
+    const next = page.locator('#projects .ui-round[aria-label="Next"]');
     const missed = [];
-    // Card by card, and once more a little further on, where the card in front has begun to turn.
-    for (let index = 0; index < await names.count(); index += 1) {
-      await press(names.nth(index));
-      await page.waitForTimeout(1200);
-      for (const further of [0, 60]) {
-        await page.evaluate((by) => window.scrollBy({ top: by, behavior: "instant" }), further);
-        await page.waitForTimeout(200);
-        missed.push(...await page.evaluate(() => [...document.querySelectorAll(".ui-ring-cards > [data-front] :is(a, button)")].filter((node) => {
+    let tried = 0;
+    for (let card = await page.locator(".ui-deck-cards > li").count(); card > 0; card -= 1) {
+      await press(next);
+      await page.waitForTimeout(1100);
+      const buttons = page.locator('.ui-deck-cards > [data-state="active"] :is(a, button)');
+      for (let index = 0; index < await buttons.count(); index += 1) {
+        tried += 1;
+        await buttons.nth(index).scrollIntoViewIfNeeded();
+        const name = await buttons.nth(index).evaluate((node) => {
           const box = node.getBoundingClientRect();
-          const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
-          return !node.contains(hit);
-        }).map((node) => node.getAttribute("aria-label") || node.textContent)));
+          return node.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)) ? "" : node.getAttribute("aria-label") || node.textContent;
+        });
+        if (name) missed.push(name);
       }
     }
-    expect(missed.length === 0, `not reached: ${missed.join("; ")}`);
+    expect(tried > 0 && missed.length === 0, `${tried} tried, not reached: ${missed.join("; ")}`);
   });
   if (screen.width < 768) {
     await step("the menu holds the page still, and a pull closes it", async () => {

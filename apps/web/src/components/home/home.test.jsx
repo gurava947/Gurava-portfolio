@@ -138,11 +138,11 @@ describe("HomeProjects", () => {
   it("links every project to its source and its demo, where it has them", () => {
     render(<HomeProjects copy={PORTFOLIO} githubUrl="https://github.com/gurava947" />);
     PORTFOLIO.projects.forEach((project) => {
-      const card = within(screen.getByRole("heading", { name: project.title }).closest(".ui-ring-words"));
-      if (project.source) expect(card.getByRole("link", { name: /source code/ })).toHaveAttribute("href", project.source);
-      else expect(card.queryByRole("link", { name: /source code/ })).toBeNull();
-      if (project.live) expect(card.getByRole("link", { name: /live demo/ })).toHaveAttribute("href", project.live);
-      else expect(card.queryByRole("link", { name: /live demo/ })).toBeNull();
+      const card = within(screen.getByRole("heading", { name: project.title, hidden: true }).closest(".ui-deck-words"));
+      if (project.source) expect(card.getByRole("link", { name: /source code/, hidden: true })).toHaveAttribute("href", project.source);
+      else expect(card.queryByRole("link", { name: /source code/, hidden: true })).toBeNull();
+      if (project.live) expect(card.getByRole("link", { name: /live demo/, hidden: true })).toHaveAttribute("href", project.live);
+      else expect(card.queryByRole("link", { name: /live demo/, hidden: true })).toBeNull();
     });
   });
 
@@ -152,14 +152,14 @@ describe("HomeProjects", () => {
     </ExperienceContext.Provider>
   );
 
-  it("lays the cards on one deck when it is chosen, or when nothing may turn or stay in place", async () => {
-    const { rerender } = render(withProjects({ projects: "deck" }));
+  it("shows the cards that open, and turns them on a ring only when a visitor chose that and allows it", async () => {
+    const { rerender } = render(withProjects({}));
     const isDeck = () => Boolean(document.querySelector(".ui-deck")) && !document.querySelector(".ui-ring");
-    await waitFor(() => expect(isDeck()).toBe(true));
-    rerender(withProjects({}));
-    expect(isDeck()).toBe(false);
+    expect(isDeck()).toBe(true);
+    rerender(withProjects({ projects: "round" }));
+    await waitFor(() => expect(document.querySelector(".ui-ring")).not.toBeNull());
     [{ off: ["three-d"] }, { off: ["sticky"] }, { motion: "off" }].forEach((changes) => {
-      rerender(withProjects(changes));
+      rerender(withProjects({ projects: "round", ...changes }));
       expect(isDeck()).toBe(true);
     });
   });
@@ -180,7 +180,7 @@ describe("HomeProjects", () => {
   it("explains the right project when several have no public source", async () => {
     const projects = PORTFOLIO.projects.map((project) => ({ ...project, source: undefined }));
     render(<HomeProjects copy={{ ...PORTFOLIO, projects }} githubUrl="https://github.com/gurava947" />);
-    fireEvent.click(screen.getByRole("button", { name: `How it works: ${projects[1].title}` }));
+    fireEvent.click(screen.getByRole("button", { name: `How it works: ${projects[1].title}`, hidden: true }));
     await waitFor(() => expect(document.querySelector("dialog")).toHaveTextContent(projects[1].flow[0].note));
   });
 });

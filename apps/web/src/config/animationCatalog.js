@@ -48,7 +48,7 @@ export const ANIMATION_CATALOG = [
     items: [
       { id: "timeline", label: "Timeline", where: "The opening, the hero, the menu and the counters" },
       { id: "morph", label: "Morphing", where: "A project card opens from its place, and the 3D shape changes with each section" },
-      { id: "three-d", label: "3D", where: "The ring of project cards, the layer stack, the skills globe and the shelf" },
+      { id: "three-d", label: "3D", where: "The layer stack, the skills globe, the shelf and the turning ring of projects" },
       { id: "particle", label: "Particles", where: "The project lights, the dots that become your photo, and sparks where you tap" },
       { id: "webgl", label: "WebGL / Three.js", where: "The live 3D scene behind the page" },
       { id: "lottie", label: "Lottie", where: "The message drawing in Contact" },
