@@ -76,6 +76,19 @@ describe("the glass strands", () => {
     expect(start(true)).toBeLessThan(start(false) / 2);
   });
 
+  it("lie side by side on a phone instead of on top of each other", () => {
+    const phone = { left: 10, top: 80, width: 370, height: 120 };
+    const strands = grown("name");
+    const levels = (narrow) => {
+      const built = strands.build({ spots, box: phone, narrow, time: 0 });
+      return Array.from({ length: built.count }, (_, i) => strand(built, i)[1]);
+    };
+    const spread = (all) => Math.max(...all) - Math.min(...all);
+    expect(spread(levels(true))).toBeGreaterThan(spread(levels(false)) * 2);
+    // The lowest one stays in the room lights.css keeps free under the name.
+    expect(Math.max(...levels(true))).toBeLessThan(phone.top + phone.height + cableDrop(phone.height) + 14);
+  });
+
   it("takes the name apart only once it leaves the top of the screen", () => {
     expect(leaving({ top: 150, height: 300 })).toBe(0);
     expect(leaving({ top: -80, height: 300 })).toBeGreaterThan(0.3);

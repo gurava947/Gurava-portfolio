@@ -109,14 +109,26 @@ function report(page, name) {
   report(page, "moments");
   const session = await context.newCDPSession(page);
   await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  // One finger, moved in steps. It rests before it lifts, so the page does not run on.
+  const swipe = async (distance) => {
+    const touch = (type, y) => session.send("Input.dispatchTouchEvent", { type, touchPoints: y === undefined ? [] : [{ x: 195, y }] });
+    await touch("touchStart", 600);
+    for (let i = 1; i <= 10; i += 1) {
+      await touch("touchMove", 600 - (distance * i) / 10);
+      await page.waitForTimeout(16);
+    }
+    await page.waitForTimeout(60);
+    await touch("touchEnd");
+    console.log(`STATE moment: a swipe of ${distance} left the page at ${await page.evaluate(() => Math.round(window.scrollY))}`);
+  };
   await page.goto(`${origin}/`, { waitUntil: "commit" });
   await page.locator("main h1").first().waitFor();
   await print(page, "moment-start");
   await page.waitForTimeout(7000);
   await print(page, "moment-written");
-  await session.send("Input.synthesizeScrollGesture", { x: 195, y: 500, yDistance: -90, speed: 500, preventFling: true, gestureSourceType: "touch" });
+  await swipe(90);
   await print(page, "moment-leaving");
-  await session.send("Input.synthesizeScrollGesture", { x: 195, y: 500, yDistance: -170, speed: 500, preventFling: true, gestureSourceType: "touch" });
+  await swipe(170);
   await page.waitForTimeout(400);
   await print(page, "moment-flying");
   await page.waitForTimeout(2500);

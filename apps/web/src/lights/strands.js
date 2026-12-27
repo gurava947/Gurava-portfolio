@@ -23,8 +23,8 @@ const smooth = (value) => value * value * (3 - 2 * value);
 // How far below the name the cable runs. lights.css keeps this much room free.
 export const cableDrop = (height) => Math.min(58, Math.max(30, height * 0.13));
 
-function cable({ out, at, x, y, seed, box }) {
-  const thick = Math.min(22, Math.max(9, box.height * 0.05));
+function cable({ out, at, x, y, seed, box, narrow }) {
+  const thick = narrow ? 26 : Math.min(22, Math.max(9, box.height * 0.05));
   const level = box.top + box.height + cableDrop(box.height) + (((seed * 7.7) % 1) - 0.5) * thick;
   const from = -70;
   out[at] = from;
@@ -60,9 +60,9 @@ function fan({ out, at, x, y, seed, box }) {
 }
 
 // `glow` is how bright a strand is at its start and at its light.
-// On a phone the whole cable runs through a few pixels, and at full light it is one white bar.
+// On a phone the cable is short and close to the text, and at full light it is one white bar.
 const WAYS = {
-  name: { bend: cable, glow: [0.34, 0.07], narrowGlow: [0.1, 0.07] },
+  name: { bend: cable, glow: [0.34, 0.07], narrowGlow: [0.04, 0.07] },
   ring: { bend: iris, glow: [0, 0.2] },
   door: { bend: fan, glow: [0.03, 0.16] },
 };
@@ -114,7 +114,7 @@ export function createStrands(count) {
         const x = spots.x[i];
         const y = spots.y[i];
         const seed = spots.seed[i];
-        bend({ out: data, at, x, y, seed, box });
+        bend({ out: data, at, x, y, seed, box, narrow });
         data[at + 6] = x;
         data[at + 7] = y;
         data[at + 8] = strength * Math.sqrt(share);

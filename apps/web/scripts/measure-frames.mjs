@@ -80,7 +80,10 @@ async function scroll({ page, session }, screen) {
     };
     window.frameLoop = window.requestAnimationFrame(tick);
   });
+  const from = await page.evaluate(() => window.scrollY);
   await gesture((speed * MEASURED_MS) / 1000);
+  const travelled = (await page.evaluate(() => window.scrollY)) - from;
+  if (travelled < 500) say(`WARNING: the page moved only ${Math.round(travelled)} px, so these frames are not scrolling`);
   return page.evaluate(() => {
     window.cancelAnimationFrame(window.frameLoop);
     return window.frameTimes;
