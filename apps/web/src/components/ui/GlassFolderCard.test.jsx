@@ -36,4 +36,11 @@ describe("GlassFolderCard", () => {
     expect(screen.getByRole("heading", { name: shelf.label })).toBeInTheDocument();
     expect(screen.getByText(`${shelf.count} builds`)).toBeInTheDocument();
   });
+
+  it("never cuts the description short, as it is the only text on the card", () => {
+    const css = readFileSync("src/components/ui/GlassFolderCard.css", "utf8");
+    const rules = [...css.matchAll(/\.collection-folder-copy p \{([^}]*)\}/g)].map(([, body]) => body).join("");
+    expect(rules).toContain("line-height");
+    expect(rules).not.toMatch(/line-clamp|overflow: hidden/);
+  });
 });

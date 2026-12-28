@@ -333,14 +333,10 @@
 }
 
 .collection-folder-copy p {
-  display: -webkit-box;
   margin: 0;
-  overflow: hidden;
   color: var(--theme-muted-text);
   font-size: var(--text-2);
   line-height: 1.6;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 .collection-folder-action {
