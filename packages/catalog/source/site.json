@@ -119,10 +119,6 @@
       "title": "Three ways of building",
       "note": "Jump into the shelf that matches the work you want to see.",
       "action": "Browse the shelf",
-      "purposeLabel": "Why this shelf exists",
-      "contentsLabel": "What is inside",
-      "nextLabel": "What gets added",
-      "experienceLabel": "How it feels to use",
       "countLabel": "{count} builds",
       "totalLabel": "builds across three shelves"
     },
@@ -225,39 +221,15 @@
   "collectionsPage": {
     "python": {
       "label": "Python",
-      "description": "Practice questions solved in Python 3.10. Every one runs here in your browser.",
-      "purpose": "Every Python question from the CCBP 4.0 track, solved, and ready to run without any setup.",
-      "contents": [
-        "One card for each question",
-        "A playground where you can change the code and run it",
-        "The expected output and the idea behind each answer"
-      ],
-      "next": "Data-structure sets and the remaining worksheet modules as each one is completed.",
-      "experience": "Open a card, read the question and run the code on the same page."
+      "description": "Practice questions solved in Python 3.10. Every one runs here in your browser."
     },
     "static": {
       "label": "Static Web",
-      "description": "Websites made with HTML, CSS and Bootstrap, from single sections to complete pages.",
-      "purpose": "HTML and CSS from an empty file to a finished page.",
-      "contents": [
-        "HTML structure, CSS selectors and the box model, in module order",
-        "Bootstrap components: menus, cards, carousels and grids",
-        "Full pages with several sections"
-      ],
-      "next": "An accessibility pass and a small design-system pass over the components that repeat.",
-      "experience": "Open the running page from its picture, then come back to the same place."
+      "description": "Websites made with HTML, CSS and Bootstrap, from single sections to complete pages."
     },
     "responsive": {
       "label": "Responsive Web",
-      "description": "Sections and full pages that fit every screen, made with Bootstrap grids, flex layouts and breakpoints.",
-      "purpose": "The same section on a phone, a tablet and a desktop.",
-      "contents": [
-        "Bootstrap grid behaviour and flex rules, section by section",
-        "Breakpoint work shown across three device widths",
-        "Full responsive pages"
-      ],
-      "next": "The remaining component sections from the responsive module and more full-page builds.",
-      "experience": "Change the screen size and see the page rearrange itself."
+      "description": "Sections and full pages that fit every screen, made with Bootstrap grids, flex layouts and breakpoints."
     }
   },
   "detail": {

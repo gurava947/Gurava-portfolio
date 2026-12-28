@@ -13,7 +13,7 @@ const DESKTOP = { name: "desktop", width: 1440, height: 900 };
 
 // Each stop is the part of the page to bring to the middle of the screen; "top" is the page as it opens,
 // "press x" goes to the top and presses x, "tap x" presses x where it is, and "down n" scrolls n pixels further.
-const HOME = ["top", "#stack", "#about .folio-about-text", ".kinetic", ".folio-skills", "#projects", "tap .ui-deck-waiting li:not([hidden]) button", "tap .ui-deck-cards > [data-state=active] .ui-button", "tap .ui-dialog[open] .ui-round", ".folio-accordion", "#experience .folio-timeline", ".library-map-discs", "#achievements", ".game-field", ".doorway", ".folio-contact"];
+const HOME = ["top", "#stack", "#about .folio-about-text", ".kinetic", ".folio-skills", "#projects", "tap .ui-deck-waiting li:not([hidden]) button", "tap .ui-deck-cards > [data-state=active] .ui-button", "tap .ui-dialog[open] .ui-round", ".folio-accordion", "#experience .folio-timeline", ".library-map-discs", ".collection-folder-copy", "#achievements", ".game-field", ".doorway", ".folio-contact"];
 const STOPS = [
   [PHONE, "/", HOME],
   [DESKTOP, "/", HOME],
@@ -34,7 +34,7 @@ const STOPS = [
   [DESKTOP, "/settings?section=pages", ["top", ".settings-panel-rows"]],
   [PHONE, "/settings?section=pages", ["top"]],
   [DESKTOP, "/settings?section=cards", ["top", ".settings-panel-rows"]],
-  [TABLET, "/", ["top", "#projects"]],
+  [TABLET, "/", ["top", "#projects", ".collection-folder-copy"]],
   [TABLET, "/projects", ["top"]],
   [TABLET, "/settings?section=type", ["top"]],
   [PHONE, "/no-such-page", ["top"]],
